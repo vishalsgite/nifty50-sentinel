@@ -1,0 +1,99 @@
+{
+  "phase": "SNT-02L",
+  "disposition": "BLOCKED",
+  "pilotBrokerConnectivity": "DEFERRED",
+  "source": {
+    "revision": "2f8af4b2a7d3765b8ad96e3531efb3b70c3d8584",
+    "cleanAtEntry": true,
+    "remoteMainMatched": true,
+    "privateRemote": true,
+    "matchedSnt02rBlobs": 8,
+    "retainedJarSha256": "b1be22bcd1f3f3f1e99b1aa7bbda015a3ed9c7950d7d4e197a54d45d0ba67f90",
+    "retainedJarBytes": 48473274
+  },
+  "cutoff": "2026-12-18T22:11:38+05:30",
+  "candidatePilot": {
+    "start": "2026-12-21T10:00:00+05:30",
+    "endExclusive": "2026-12-21T10:15:00+05:30",
+    "durationSeconds": 900,
+    "approval": "MISSING",
+    "calendarEdition": "MISSING",
+    "plannedCashInstruments": 50,
+    "plannedIndependentSockets": 1,
+    "requestedDirectKiteRestCalls": 0
+  },
+  "infrastructure": {
+    "dockerStartupAuthorized": true,
+    "dockerEngineVersion": "29.9.3",
+    "launchedExistingBssAndDb": true,
+    "bssDbVersion": "16.15",
+    "bssDbFsync": true,
+    "bssDbSynchronousCommit": true,
+    "bssDbFullPageWrites": true,
+    "retainedKafkaStarted": false,
+    "retainedKafkaTls": false,
+    "retainedKafkaOffsetsReplication": 1,
+    "retainedKafkaTransactionReplication": 1,
+    "approvedSentinelSql": false,
+    "approvedSentinelKafka": false,
+    "windowsClockSynchronized": false,
+    "readOnlyTimePeerOffsetsSeconds": [1.1405940, 1.1424103, 1.1384281],
+    "s1Started": false
+  },
+  "bss": {
+    "tlsLivenessHttp": 200,
+    "tlsReadinessHttp": 200,
+    "sentinelStatusHttp": 200,
+    "consumer": "sentinel",
+    "state": "ACTIVE",
+    "usableAtCheck": true,
+    "generation": 1,
+    "generationExpiresAt": "2026-12-19T06:00:00+05:30",
+    "tlsCertificateExpiresAt": "2026-12-19T11:16:31+05:30",
+    "ceiling": 1,
+    "s1Slots": 1,
+    "sentinelSlots": 0,
+    "heldClaims": 0,
+    "credentialFetches": 0,
+    "sentinelClaims": 0
+  },
+  "reference": {
+    "preflightMarketState": "CLOSED",
+    "qualifiedPilotRoster": false,
+    "pilotDateKiteMaster": false,
+    "pilotDateCalendarEdition": false,
+    "writtenSentinelRights": false,
+    "retainedKiteMasterDate": "2026-12-16"
+  },
+  "acquisition": {
+    "actualDurationSeconds": 0,
+    "sockets": 0,
+    "subscriptionRequests": 0,
+    "fullRequests": 0,
+    "receivedObservations": 0,
+    "observedInstruments": 0,
+    "liveProcessingQualification": "NOT TESTED",
+    "durableSqlIds": null,
+    "committedKafkaLogicalIds": null,
+    "physicalRedeliveries": null,
+    "pending": null,
+    "missing": null,
+    "unexpected": null,
+    "latencySamples": 0,
+    "tradingCalls": 0
+  },
+  "retainedPerformance": {
+    "ratePerSecond": 250,
+    "sqlP99TargetMs": 250,
+    "combinedP99TargetMs": 250,
+    "sqlP99Ms": [
+      163.5,
+      183.9
+    ],
+    "combinedP99Ms": [
+      296.8,
+      505.1
+    ],
+    "combinedGate": "FAIL"
+  }
+}
