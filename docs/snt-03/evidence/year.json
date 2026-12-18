@@ -1,0 +1,23 @@
+{
+  "instruments": 50,
+  "dailyRangeCalendarDays": 365,
+  "dailySessions": 260,
+  "minuteSessions": 1,
+  "rows": 31750,
+  "committedIdentities": 31750,
+  "windows": 13050,
+  "initialOpenRequestBacklog": 13050,
+  "sqlStageRowsPerSec": 363.7498456726836,
+  "corpusRowsPerSec": 204.4322944511881,
+  "elapsedMs": 155308.1429,
+  "planningAndEnqueueMs": 3783.0019,
+  "sampledJvmHeapPeakBytes": 150955792,
+  "jvmProcessCpuMs": 24390.625,
+  "historyTablesAndIndexGrowthBytes": 32112640,
+  "queryOneListing375RowsP95Ms": 21.7942,
+  "queryOneListingDailyRangeP95Ms": 18.6685,
+  "adjust375RowsP95Ms": 5.1053,
+  "liveSqlBaselineP95Ms": 20.992,
+  "liveSqlOverlapP95Ms": 14.2512,
+  "liveSqlRowsPerTrial": 150
+}

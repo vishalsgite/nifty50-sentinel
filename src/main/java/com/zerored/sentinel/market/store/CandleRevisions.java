@@ -91,6 +91,18 @@ public class CandleRevisions {
                 json.readValue(rs.getString("body"),Candle.class)),scope.name(),security,bucket.minutes(),sql(bucket.from()),limit);
     }
 
+    public Revision latestBefore(Scope scope, UUID security, Bucket bucket, Instant knownBefore) {
+        if (!ReferenceFormat.instant(knownBefore)) throw new IllegalArgumentException("Invalid candle comparison cut");
+        return jdbc.query("SELECT * FROM " + prefix + """
+                market_candle_revision WHERE scope=? AND security_id=? AND minutes=? AND bucket_from=?
+                  AND source_cut<? AND recorded_at<? ORDER BY revision DESC LIMIT 1
+                """, (rs,i) -> new Revision(rs.getLong("revision"),rs.getObject("predecessor",Long.class),
+                rs.getObject("source_cut",OffsetDateTime.class).toInstant(),
+                rs.getObject("recorded_at",OffsetDateTime.class).toInstant(),rs.getString("evidence_sha256"),
+                json.readValue(rs.getString("body"),Candle.class)),scope.name(),security,bucket.minutes(),sql(bucket.from()),
+                sql(knownBefore),sql(knownBefore)).stream().findFirst().orElse(null);
+    }
+
     private List<Observation> input(Observation changed, Bucket bucket, Instant cut, Instant now, int cap) {
         var rows = jdbc.query("""
                 SELECT o.body FROM %1$smarket_observation o JOIN %1$smarket_outbox x ON x.id=o.id

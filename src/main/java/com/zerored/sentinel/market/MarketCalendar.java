@@ -79,6 +79,21 @@ public final class MarketCalendar {
         }
     }
 
+    public List<Window> windowsBetween(Instant from, Instant to) {
+        return windows.stream().filter(window -> !window.from().isBefore(from) && !window.to().isAfter(to)).toList();
+    }
+
+    public boolean qualifiedFor(Scope scope, CalendarReference reference, Instant from, Instant to,
+                                Instant knownBefore, Instant now) {
+        return edition != null && reference != null && scope == edition.scope() && edition.id().equals(reference.id())
+                && edition.version().equals(reference.version()) && edition.evidence().equals(reference.evidence())
+                && edition.zone().equals(reference.zone()) && !from.isBefore(edition.effectiveFrom())
+                && !to.isAfter(edition.effectiveTo()) && edition.knownAt().isBefore(knownBefore)
+                && now.isBefore(edition.expiresAt())
+                && windows.stream().noneMatch(window -> window.from().isBefore(to) && from.isBefore(window.to())
+                        && (window.from().isBefore(from) || window.to().isAfter(to)));
+    }
+
     /** The full source-second must fall inside an evidenced interval. */
     public SessionWindow classify(MarketRoster roster, Instant sourceSecond, Instant received) {
         if (sourceSecond == null || !known(roster, received)) return unknown();

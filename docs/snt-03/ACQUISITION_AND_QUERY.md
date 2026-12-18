@@ -1,0 +1,16 @@
+# Acquisition and query contract
+
+All routes start with `/api/v1/history`. They are registered only while the synthetic fixture profile is explicitly enabled. Use separate operator and read bearer roles, no shared browser caching, private ingress and the Sentinel-owned SQL endpoint. Responses wrapping typed data have schema version 1 and scope `SYNTHETIC`.
+
+| Method and path | Contract |
+| --- | --- |
+| POST `/jobs` | Operator-only JSON containing id, mode, from, toExclusive, listings (empty for effective historical membership), intervals, referenceKnownBefore, priority and optional notBefore. Returns 202 with stable job ID. Exact replay attaches no new work. A conflicting intent using the same ID is rejected. |
+| GET `/jobs/{id}` | Count accepted windows, completed states and current leases with cancellation status. An executed window can be terminal while its durable read witness is pending. |
+| DELETE `/jobs/{id}` | Operator cancellation, idempotent for a known job. Shared work can continue for another due job. Every running completion rechecks its exact lease and current job membership. |
+| GET `/jobs/{id}/coverage` | Explicit knownBefore, bounded limit and optional cursor after (last returned windowId). Returns per-window expected/accepted, missing and conflicting source slots, rejected/duplicate/partial counts and witness. Use status alongside coverage for due or unwitnessed work. |
+| GET `/candles` | One canonical listing, basis, interval and bounded half-open trade-date range, with an explicit exclusive knowledge cutoff. Results include company, issuer, security, listing, ISIN, symbol, token, original provider values, source timestamp, price basis, revision and predecessor IDs, reference/calendar binding, acquisition and witness times. Optional adjustmentAnchor selects a split projection with action lineage. Optional compareLive provides an exact comparable as-of live revision comparison for up to 50 rows. |
+| GET `/daily-return` | One listing and two adjacent evidenced daily sessions. Uses explicit knownBefore and verified unadjusted bases. Returns a policy-tagged cash-inclusive holding-period return or typed withholding. Any intervening trading or unresolved calendar day blocks the pair. |
+
+For a truncated candle result, narrow the explicit date range while retaining the same knowledge cut. The enabled interface is a fixture contract for SNT-04, SNT-05, SNT-07, SNT-08, SNT-09 and future Service 3 or dashboard consumers. Consumers bind revision IDs, source and policy, coverage, basis and as-of clocks. Only the authorized synthetic scope is exposed in this release.
+
+Modes share a canonical request manifest. Full and incremental enumerate the caller's effective dates and link matching requests, including previously settled results. Repair reuses witnessed complete outcomes for the same plan key and requests the remaining unqualified windows. Reconcile creates an explicit refresh bound to the job ID and exact provenance. Overlap and rebalance do not turn today's roster into historical membership. Enqueue and payload size are bounded. Distinct provider observations stay in separate source/basis streams and queries identify the requested stream. [As-of rules](IDENTITY_AND_AVAILABILITY.md)

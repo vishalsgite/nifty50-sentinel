@@ -56,7 +56,7 @@ public final class ReferenceFormat {
         return value != null && value.matches(expression);
     }
 
-    static boolean numeric(BigDecimal value) {
+    public static boolean numeric(BigDecimal value) {
         if (value == null) return true;
         if ((long) value.precision() - value.scale() > MAX_INTEGER_DIGITS && value.signum() != 0) return false;
         return value.stripTrailingZeros().scale() <= MAX_DECIMAL_SCALE;

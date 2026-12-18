@@ -1,0 +1,10 @@
+{
+  "partialResultRows": 0,
+  "deadlockSqlState": "40P01",
+  "durableRowsAfterRecovery": 2,
+  "retainedPayloadFenceCommitAndWitnessMs": 13.7899,
+  "terminatedSessionSqlState": "57P01",
+  "sourceCorrectionExamples": 1,
+  "sourceCorrectionReceiptToWitnessMs": 12.634,
+  "bootJarSha256": "e8226e201664d2ad79d901e27720a913d48cccfb392d09c4cf14f2b15dc0e7f5"
+}
