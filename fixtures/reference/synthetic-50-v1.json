@@ -1,0 +1,1807 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "indexId": "NIFTY_50",
+    "scope": "SYNTHETIC",
+    "sourceId": "demo-fixture",
+    "sourceVersion": "fixture-v1",
+    "change": "ORIGINAL",
+    "document": "snt01-synthetic-authority-v1",
+    "authority": "SENTINEL_TEST",
+    "rightsVersion": "local-fixture-v1",
+    "observedThrough": "2026-12-14T00:00:00Z",
+    "publishedThrough": "2026-12-14T01:00:00Z",
+    "precision": "MICROSECOND"
+  },
+  "slices": [
+    {
+      "effectiveFrom": "2026-12-14T03:45:00Z",
+      "calendar": {
+        "id": "fixture-nse-cash",
+        "version": "v1",
+        "zone": "Asia/Kolkata",
+        "evidence": "fixture-calendar-v1"
+      },
+      "taxonomy": {
+        "id": "fixture-taxonomy",
+        "version": "v1",
+        "evidence": "snt01-fixture-construction",
+        "sectors": [
+          {
+            "id": "fixture-finance",
+            "name": "Synthetic Finance",
+            "industries": [
+              {
+                "id": "fixture-credit",
+                "name": "Synthetic Finance Industry"
+              }
+            ]
+          },
+          {
+            "id": "fixture-tech",
+            "name": "Synthetic Technology",
+            "industries": [
+              {
+                "id": "fixture-software",
+                "name": "Synthetic Technology Industry"
+              }
+            ]
+          },
+          {
+            "id": "fixture-industry",
+            "name": "Synthetic Industry",
+            "industries": [
+              {
+                "id": "fixture-materials",
+                "name": "Synthetic Industry Industry"
+              }
+            ]
+          }
+        ]
+      },
+      "weights": {
+        "basis": "EXACT_FREE_FLOAT",
+        "completeness": "COMPLETE",
+        "unit": "DECIMAL_FRACTION",
+        "observedThrough": "2026-12-14T00:00:00Z",
+        "publishedThrough": "2026-12-14T01:00:00Z",
+        "priceBasis": "SYNTHETIC_CASH",
+        "divisor": 2000,
+        "evidence": "fixture-weight-arithmetic-v1"
+      },
+      "members": [
+        {
+          "companyId": "37fbcd3d-41cd-53e0-8ef6-b39ceaaca236",
+          "companyName": "Sentinel Fixture Company 01",
+          "issuerId": "026af37d-bf11-5436-80e6-dafbb1aee091",
+          "issuerName": "Sentinel Fixture Issuer 01",
+          "securityId": "bd111cf3-8a55-5d54-9fc4-170433f52c7d",
+          "isin": "ZZ0000000016",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "04b878ba-a22f-5953-b7d1-82a4d91f8843",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX01",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0001",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [
+            {
+              "id": "7edce744-cb76-5d47-bf1c-d979bf35017b",
+              "exchange": "BSE",
+              "segment": "CASH",
+              "series": "EQ",
+              "symbol": "SNTALT01",
+              "status": "ACTIVE",
+              "aliases": [],
+              "mappings": []
+            }
+          ],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "c01d74b3-1143-5b26-b400-49f3b71dc011",
+          "companyName": "Sentinel Fixture Company 02",
+          "issuerId": "0b3037fe-f3e8-5dc7-a154-224c5aa3de6b",
+          "issuerName": "Sentinel Fixture Issuer 02",
+          "securityId": "e02cdf73-5e69-5fa3-a15e-8f52082e20df",
+          "isin": "ZZ0000000024",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "7c609b38-ad29-5d9d-b319-549e4c48d537",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX02",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0002",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "54727685-a125-5e34-96d7-601874645717",
+          "companyName": "Sentinel Fixture Company 03",
+          "issuerId": "3c5998ba-ef08-5f65-aaa9-c24ce253de49",
+          "issuerName": "Sentinel Fixture Issuer 03",
+          "securityId": "5e82950e-fb6e-5b86-9482-73831f034d39",
+          "isin": "ZZ0000000032",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "ad3d79f9-781c-5d30-a552-d48af2fb94fa",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX03",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0003",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "cd27dc6e-1a68-517f-ba88-3fd92e834c74",
+          "companyName": "Sentinel Fixture Company 04",
+          "issuerId": "b40acba6-3635-598c-a0a1-1a2820c01539",
+          "issuerName": "Sentinel Fixture Issuer 04",
+          "securityId": "a6fa4974-5e6b-59f1-bbe1-ccd7a5434a32",
+          "isin": "ZZ0000000040",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "8b3e4828-31aa-573a-b1e5-351e1a4ecffb",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX04",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0004",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "3722199c-01d3-5193-add6-40e922f195bb",
+          "companyName": "Sentinel Fixture Company 05",
+          "issuerId": "46db5519-544a-5805-a379-3b1ccd935bf7",
+          "issuerName": "Sentinel Fixture Issuer 05",
+          "securityId": "ec8651f6-f521-5b9c-9d7b-66adcb0a1743",
+          "isin": "ZZ0000000057",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "f6b8e5b6-c5fc-5041-9e7f-93d76581f39b",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX05",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0005",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "bcc7bc1a-0607-5107-b27e-0bda7253ae2a",
+          "companyName": "Sentinel Fixture Company 06",
+          "issuerId": "fc695b9b-60fd-51e7-ba10-83eafaf27916",
+          "issuerName": "Sentinel Fixture Issuer 06",
+          "securityId": "a6b93d99-efb0-52f4-ad00-9b36ec49c6a4",
+          "isin": "ZZ0000000065",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "f0ee0fa1-9693-5c5d-9629-4ea0f63ed433",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX06",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0006",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "b8b0e684-3f54-55df-ade0-d2870bb40c57",
+          "companyName": "Sentinel Fixture Company 07",
+          "issuerId": "dde99f7f-ce2a-558f-8b68-8ef815e2ac47",
+          "issuerName": "Sentinel Fixture Issuer 07",
+          "securityId": "873e26fa-8129-560e-90bd-20e8955b4631",
+          "isin": "ZZ0000000073",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "fb2e19b1-de93-5bb6-955e-c8fff8302287",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX07",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0007",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "421f1a22-d0a9-555b-a9bf-ad8a336f8c88",
+          "companyName": "Sentinel Fixture Company 08",
+          "issuerId": "c776385b-51fd-56e7-a1ce-a5aece5a64f5",
+          "issuerName": "Sentinel Fixture Issuer 08",
+          "securityId": "71ad34cb-40d9-598b-ad42-b9d71c1f477d",
+          "isin": "ZZ0000000081",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "d43a2977-1a23-5fe4-9ccb-ad52dd1a59ce",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX08",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0008",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "b2ecc072-709a-5403-9752-5f794634323e",
+          "companyName": "Sentinel Fixture Company 09",
+          "issuerId": "ffb4385a-3c1e-5528-8f85-dfa8aa7c1909",
+          "issuerName": "Sentinel Fixture Issuer 09",
+          "securityId": "4aaa7091-8708-5576-bc5c-943ebc5670ac",
+          "isin": "ZZ0000000099",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "6b853957-4a6f-53c3-8834-c9b183d4899c",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX09",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0009",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "4b58446c-bfd9-5cbb-8138-57ea7dcdb039",
+          "companyName": "Sentinel Fixture Company 10",
+          "issuerId": "238775b5-1316-5ee8-b4ad-f56344c5cd90",
+          "issuerName": "Sentinel Fixture Issuer 10",
+          "securityId": "2dab8d38-5a01-5a6e-91dd-2d63ca3b9751",
+          "isin": "ZZ0000000107",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "e085ba67-7eac-5fe1-9311-114ac515f43a",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX10",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0010",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "6f65b73d-43b1-5685-ad9b-9325d5820cb6",
+          "companyName": "Sentinel Fixture Company 11",
+          "issuerId": "d881e3b4-f35a-5af7-8b2b-855e4b8ba9fa",
+          "issuerName": "Sentinel Fixture Issuer 11",
+          "securityId": "5700bb59-85d0-52b1-a10a-b2ebd855d6ec",
+          "isin": "ZZ0000000115",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "89aac194-325a-5d28-af59-08ca048def22",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX11",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0011",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "3ebb78b6-2c3b-5218-81d4-f9932b742a06",
+          "companyName": "Sentinel Fixture Company 12",
+          "issuerId": "9ff17a63-0b27-545a-a1ee-18c481183b74",
+          "issuerName": "Sentinel Fixture Issuer 12",
+          "securityId": "60d8dea6-c59f-51c6-b1b8-4905834fcd11",
+          "isin": "ZZ0000000123",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "9a2e156d-ea33-56b2-bcd6-b6693a7023ff",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX12",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0012",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "81292068-ea9c-50cc-85ce-a1c6aab85f58",
+          "companyName": "Sentinel Fixture Company 13",
+          "issuerId": "2b966da3-ab02-545e-a778-cfcbe8ff0152",
+          "issuerName": "Sentinel Fixture Issuer 13",
+          "securityId": "ad697eeb-2b1f-5e05-acbd-f0d5da979950",
+          "isin": "ZZ0000000131",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "a4719ef8-ae47-5f90-a32c-3e48de718ae1",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX13",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0013",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "a6139758-bfd0-56c9-96f7-56ecc65cff35",
+          "companyName": "Sentinel Fixture Company 14",
+          "issuerId": "85b80d22-b33e-575a-8d74-bb5a687ed6c2",
+          "issuerName": "Sentinel Fixture Issuer 14",
+          "securityId": "7211982d-472a-5cad-b75a-a4da05f88e35",
+          "isin": "ZZ0000000149",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "678eced1-e360-5341-abab-897247f894fc",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX14",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0014",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "b0b5b6a1-11fe-5353-9777-ea68f3862460",
+          "companyName": "Sentinel Fixture Company 15",
+          "issuerId": "0a5542a6-0f79-5f10-8286-18703c1d4569",
+          "issuerName": "Sentinel Fixture Issuer 15",
+          "securityId": "815176ad-a0a8-5544-8491-c28a854fc493",
+          "isin": "ZZ0000000156",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "8ad62c30-356f-53e0-9b46-db88cddf4e12",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX15",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0015",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "9e8c496d-c579-545e-b558-5e7c30b43edc",
+          "companyName": "Sentinel Fixture Company 16",
+          "issuerId": "20eed654-8e52-5fa6-be83-c301ff9db5c4",
+          "issuerName": "Sentinel Fixture Issuer 16",
+          "securityId": "17a34aaa-bf3e-5f66-b66d-675c8e9bcf15",
+          "isin": "ZZ0000000164",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "cf28d158-87d4-5304-8359-b4509da6768d",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX16",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0016",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "42e8e8f9-5bcd-5069-9d80-fb136311ab12",
+          "companyName": "Sentinel Fixture Company 17",
+          "issuerId": "6ce1eded-8bc7-5405-ae89-720982a37fb7",
+          "issuerName": "Sentinel Fixture Issuer 17",
+          "securityId": "26198d2c-46db-5d5f-880b-0f1d4c9f65b0",
+          "isin": "ZZ0000000172",
+          "sectorId": "fixture-finance",
+          "industryId": "fixture-credit",
+          "primaryListing": {
+            "id": "02ea3d91-7b87-5b68-ba04-a87f907100d1",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX17",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0017",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "ae1a3f14-5924-5b53-aaf5-64e0f9140d85",
+          "companyName": "Sentinel Fixture Company 18",
+          "issuerId": "e667c74a-f1d2-5e01-8c24-7a11413e7720",
+          "issuerName": "Sentinel Fixture Issuer 18",
+          "securityId": "6d489ff1-d1b2-552c-a0ed-2929edc04544",
+          "isin": "ZZ0000000180",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "222d5648-3174-56bf-8fc9-7c918feea51d",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX18",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0018",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "6596a3ee-203f-5ed3-9b78-a8e4b7ccb8c0",
+          "companyName": "Sentinel Fixture Company 19",
+          "issuerId": "1309b3a8-34e9-5451-a77a-509e8f62a3ab",
+          "issuerName": "Sentinel Fixture Issuer 19",
+          "securityId": "59668a4c-ed5b-5554-8012-350b287d8955",
+          "isin": "ZZ0000000198",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "045247d6-4673-5abe-a9a2-aa7a151d3154",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX19",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0019",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "45db03d8-6bca-5daa-bf67-c91477cb3fb5",
+          "companyName": "Sentinel Fixture Company 20",
+          "issuerId": "2386ed2e-0c34-5506-bfa6-41ec5f6fd81f",
+          "issuerName": "Sentinel Fixture Issuer 20",
+          "securityId": "37ac5921-1731-5e0f-b80b-5cd144423496",
+          "isin": "ZZ0000000206",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "d30fa94a-28e8-5f23-8b74-8750f92c894b",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX20",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0020",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "726b1e67-f5bb-58dc-be90-e18dcbd42ef7",
+          "companyName": "Sentinel Fixture Company 21",
+          "issuerId": "d7e44954-2db7-5b25-91f6-3b4d449dd2bf",
+          "issuerName": "Sentinel Fixture Issuer 21",
+          "securityId": "0d119a32-c96b-5dfc-8504-a92f07fb7746",
+          "isin": "ZZ0000000214",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "b58c603c-96f9-546d-bd36-36671cfe900b",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX21",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0021",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "5a8d9e04-c681-583b-90a5-a8a0140bd9b6",
+          "companyName": "Sentinel Fixture Company 22",
+          "issuerId": "bd4297f9-4308-515d-ac88-c38ef5725903",
+          "issuerName": "Sentinel Fixture Issuer 22",
+          "securityId": "02554ad6-4f4f-5b62-85f8-ac744de88f00",
+          "isin": "ZZ0000000222",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "e2587ceb-7714-5a5f-aa7d-4361aa856793",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX22",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0022",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "ba774d49-13ea-5a25-8bf8-c887b8d6d568",
+          "companyName": "Sentinel Fixture Company 23",
+          "issuerId": "97d1588d-9344-5a61-9d68-4c2603a7ade5",
+          "issuerName": "Sentinel Fixture Issuer 23",
+          "securityId": "37ebca9b-011d-5ff8-b94d-be66e40a0614",
+          "isin": "ZZ0000000230",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "62c5a280-5d6a-5c5c-bd56-8a5c40b2a7d4",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX23",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0023",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "259f393e-a980-5f2e-b10d-427f9e62c5c1",
+          "companyName": "Sentinel Fixture Company 24",
+          "issuerId": "472f1478-24ac-581b-bfc5-a63d5ad71093",
+          "issuerName": "Sentinel Fixture Issuer 24",
+          "securityId": "8423b9a4-26d5-57f0-b88a-a100e865c5e2",
+          "isin": "ZZ0000000248",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "a7c6c17b-4672-55fd-a5a2-71289c411560",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX24",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0024",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "f3e60fab-0a10-50d7-bc0b-7ab889efe96a",
+          "companyName": "Sentinel Fixture Company 25",
+          "issuerId": "122eb487-f9ed-5bd5-b034-f9bff4e28cc2",
+          "issuerName": "Sentinel Fixture Issuer 25",
+          "securityId": "fc1aca0e-3d95-565b-a9c7-0e62984604c9",
+          "isin": "ZZ0000000255",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "d2afdd10-5f5d-579d-992c-b778cbf11954",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX25",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0025",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.01,
+            "sharesOutstanding": 1000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "b42e9d27-c8b9-5037-ad91-93bc0014604d",
+          "companyName": "Sentinel Fixture Company 26",
+          "issuerId": "7770cb40-b7e7-56cc-941f-317722ff7655",
+          "issuerName": "Sentinel Fixture Issuer 26",
+          "securityId": "0c9ebdd6-f1d8-5a9b-8516-8660fed9e93c",
+          "isin": "ZZ0000000263",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "1d151848-f1d7-5a0b-8cca-671155d3ee9f",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX26",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0026",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "ea94b234-f561-5aee-975a-5b45c80e554d",
+          "companyName": "Sentinel Fixture Company 27",
+          "issuerId": "15e444c2-41bd-5063-8a4a-ad5778e61a6d",
+          "issuerName": "Sentinel Fixture Issuer 27",
+          "securityId": "84151ed0-0ce7-5a7c-868d-2e9969602302",
+          "isin": "ZZ0000000271",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "ac8bf344-f298-5427-a14f-fa7b06f3f0d3",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX27",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0027",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "c8f38297-94c5-5974-9c8b-3f9df842cb5f",
+          "companyName": "Sentinel Fixture Company 28",
+          "issuerId": "091f7948-44ed-5bf6-9a68-d7af530612fe",
+          "issuerName": "Sentinel Fixture Issuer 28",
+          "securityId": "8f38f2db-d18a-5acb-b78c-9f04ee8ee650",
+          "isin": "ZZ0000000289",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "08733001-c4c2-51fe-97a5-2d32d6d35b45",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX28",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0028",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "0ebf2ede-b19f-54a9-bea3-8ad569e6bb96",
+          "companyName": "Sentinel Fixture Company 29",
+          "issuerId": "08916d50-c4e1-5eb8-8efb-62126617e2dc",
+          "issuerName": "Sentinel Fixture Issuer 29",
+          "securityId": "e2c0d6a1-2c7d-5555-b214-71280dd9cf3a",
+          "isin": "ZZ0000000297",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "defcda86-f42c-5c33-a526-db13f1409c66",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX29",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0029",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "73727c74-028e-5025-9cb9-246c11226ccb",
+          "companyName": "Sentinel Fixture Company 30",
+          "issuerId": "dced3d10-58f1-58bc-9258-d6ecc5c235f9",
+          "issuerName": "Sentinel Fixture Issuer 30",
+          "securityId": "dae95cfb-7aed-5727-aa40-375caf1d26c9",
+          "isin": "ZZ0000000305",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "dee21456-e752-5912-807e-a6735685f3f8",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX30",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0030",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "08708b19-04ce-5c64-b020-7b436d743ba5",
+          "companyName": "Sentinel Fixture Company 31",
+          "issuerId": "bbff78b4-3615-5b56-baff-c59a98229007",
+          "issuerName": "Sentinel Fixture Issuer 31",
+          "securityId": "7c3ec413-78fb-5515-addd-99bb10dc3fa3",
+          "isin": "ZZ0000000313",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "c51bed97-5dcb-5e1a-bbdb-ad043d748d11",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX31",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0031",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "cc95f9c5-c1a0-51c9-a06f-c4c2314b1a1f",
+          "companyName": "Sentinel Fixture Company 32",
+          "issuerId": "e696a95d-cc23-572f-88e3-ea18f319edc2",
+          "issuerName": "Sentinel Fixture Issuer 32",
+          "securityId": "f2913c52-0869-5ae2-b860-6dd36cbfd4cf",
+          "isin": "ZZ0000000321",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "4113f6d1-6de3-5f0d-81fe-f84468710126",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX32",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0032",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "cee177bc-4adf-5748-8132-7e4089a2c610",
+          "companyName": "Sentinel Fixture Company 33",
+          "issuerId": "8467c9a9-5150-556e-bb88-ac4d74ce90a1",
+          "issuerName": "Sentinel Fixture Issuer 33",
+          "securityId": "42534e13-edf1-5f3a-956a-501e855492b7",
+          "isin": "ZZ0000000339",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "fb98a8a7-4f77-591c-b4d1-1f161681f8ea",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX33",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0033",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "7115a132-1df1-51ad-99a5-7c7613e9c2ed",
+          "companyName": "Sentinel Fixture Company 34",
+          "issuerId": "d65654a2-f33c-50cb-b51c-363a10012dd2",
+          "issuerName": "Sentinel Fixture Issuer 34",
+          "securityId": "f7e450dc-fee3-5ffb-bc20-7898157f80af",
+          "isin": "ZZ0000000347",
+          "sectorId": "fixture-tech",
+          "industryId": "fixture-software",
+          "primaryListing": {
+            "id": "f8eeabd7-6891-521a-9b80-7b004f977cf1",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX34",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0034",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "3902ff63-18c1-5f2b-ae55-a8df546e386a",
+          "companyName": "Sentinel Fixture Company 35",
+          "issuerId": "1244c431-de90-530c-b08e-c2e023a9c130",
+          "issuerName": "Sentinel Fixture Issuer 35",
+          "securityId": "eb9a99cb-957f-5318-8fee-590c8048e1d3",
+          "isin": "ZZ0000000354",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "e6939fd5-bad0-582d-95aa-d21ebbabf537",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX35",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0035",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "ea453f52-bc8a-5bc7-8be0-22d9db612559",
+          "companyName": "Sentinel Fixture Company 36",
+          "issuerId": "775cd122-ed55-5918-8411-62fac6220cd8",
+          "issuerName": "Sentinel Fixture Issuer 36",
+          "securityId": "13acb58f-9ec1-5756-8f2b-6bb3e63c71fa",
+          "isin": "ZZ0000000362",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "6d8b1748-347f-5855-a8cf-ce67b0ae3bec",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX36",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0036",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "81b1a777-69ae-52d6-9dde-c73f39a99c86",
+          "companyName": "Sentinel Fixture Company 37",
+          "issuerId": "4586166e-5e18-5e38-a537-adaefade435a",
+          "issuerName": "Sentinel Fixture Issuer 37",
+          "securityId": "52df5a5f-38ef-590d-be2a-d4518b2e9838",
+          "isin": "ZZ0000000370",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "8d83d02e-6f94-5bed-b0f0-dfd8f7a527ea",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX37",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0037",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "c9a86500-7ac0-54c1-baab-e01568143130",
+          "companyName": "Sentinel Fixture Company 38",
+          "issuerId": "f2d69d53-a7dd-5493-9d7d-d9c4ddc1fe60",
+          "issuerName": "Sentinel Fixture Issuer 38",
+          "securityId": "0045e46e-7cec-5d5b-b9d3-42b31885bdcd",
+          "isin": "ZZ0000000388",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "ccde2c8c-7650-57bf-af05-2cf1d1f01037",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX38",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0038",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "76a40dec-e266-5032-b2e7-da12acbf0356",
+          "companyName": "Sentinel Fixture Company 39",
+          "issuerId": "6ccdb73a-ae68-5365-b30b-3f624b716176",
+          "issuerName": "Sentinel Fixture Issuer 39",
+          "securityId": "bd5b37b2-2ee8-57ff-b4ef-63c3d53cc375",
+          "isin": "ZZ0000000396",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "ee9a62cd-0812-5902-be09-62bb1645f418",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX39",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0039",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "25ba74a7-bdc2-57a3-b995-6f66ac7c35d2",
+          "companyName": "Sentinel Fixture Company 40",
+          "issuerId": "4a7915ab-f603-5313-a5b7-350e2cd722fd",
+          "issuerName": "Sentinel Fixture Issuer 40",
+          "securityId": "1f57f1aa-2116-5ad5-b52d-f6f99724b0b3",
+          "isin": "ZZ0000000404",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "5b1f6999-7fe7-5e03-bd86-5101f3396d9f",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX40",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0040",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "52339041-6286-53ee-b512-e3a738b8adec",
+          "companyName": "Sentinel Fixture Company 41",
+          "issuerId": "6acc4ab2-c072-560a-be5c-f9bd6cdc6380",
+          "issuerName": "Sentinel Fixture Issuer 41",
+          "securityId": "ff70bcbc-391a-5be0-bc7a-2aa1cce98ec9",
+          "isin": "ZZ0000000412",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "47803576-6cd1-5779-b923-6a9014450d36",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX41",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0041",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "c2ecabd1-8ca3-5abb-9c75-63c30e75bc86",
+          "companyName": "Sentinel Fixture Company 42",
+          "issuerId": "d10b606e-4000-5a0b-a163-753b553862aa",
+          "issuerName": "Sentinel Fixture Issuer 42",
+          "securityId": "7973336b-636a-594a-a535-0979d96289ff",
+          "isin": "ZZ0000000420",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "d675a15b-ae46-5f4b-9044-1e4a447c1750",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX42",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0042",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "65d9fe79-012d-5208-a095-9d30494aa428",
+          "companyName": "Sentinel Fixture Company 43",
+          "issuerId": "99a2fb3f-03c0-5a8f-9009-9ee6b8d998df",
+          "issuerName": "Sentinel Fixture Issuer 43",
+          "securityId": "f5730161-1ed5-5e36-b72c-5514c7fe7e96",
+          "isin": "ZZ0000000438",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "b3f64042-f2c2-56db-b977-6ceb30d18408",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX43",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0043",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "51ef47fa-bbc4-54bd-9283-3ffa7623b39c",
+          "companyName": "Sentinel Fixture Company 44",
+          "issuerId": "a4869ee3-14ff-5b26-a4aa-ec13c9a3002e",
+          "issuerName": "Sentinel Fixture Issuer 44",
+          "securityId": "d734a783-82cd-5746-8314-73f0805a606a",
+          "isin": "ZZ0000000446",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "c348706a-6d9d-5069-96be-0c5222b575f2",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX44",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0044",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "a905c522-543b-548b-9451-fef2df4bce0c",
+          "companyName": "Sentinel Fixture Company 45",
+          "issuerId": "02ad21d7-1f2e-589a-9d17-4ce4db629023",
+          "issuerName": "Sentinel Fixture Issuer 45",
+          "securityId": "1a0dba0d-c71c-51e4-bbce-ebff02ba8343",
+          "isin": "ZZ0000000453",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "967dfb8f-56d0-5200-87f8-c7921c9158b1",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX45",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0045",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "94409366-0d33-5d41-9cb0-653dbbd3b481",
+          "companyName": "Sentinel Fixture Company 46",
+          "issuerId": "a55192a6-48f6-5752-b420-339f9048d8a7",
+          "issuerName": "Sentinel Fixture Issuer 46",
+          "securityId": "0636336a-2042-56b6-8c0f-040ca75d21b7",
+          "isin": "ZZ0000000461",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "04148904-6bd0-555b-ad9e-9b9ca292b030",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX46",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0046",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "9d58daab-82cd-5e00-866c-e3855a22be63",
+          "companyName": "Sentinel Fixture Company 47",
+          "issuerId": "1711f97a-4e06-5c14-b6d7-63c87349bc09",
+          "issuerName": "Sentinel Fixture Issuer 47",
+          "securityId": "7bbd6a46-670a-564d-bc8c-3dfd2276f7b2",
+          "isin": "ZZ0000000479",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "56c91259-4202-5a26-bd24-f1dbfca110b2",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX47",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0047",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "1d950a81-53d9-525f-9021-6ac5a1796ba0",
+          "companyName": "Sentinel Fixture Company 48",
+          "issuerId": "2bbf0b93-7435-5522-941d-e92e3b115034",
+          "issuerName": "Sentinel Fixture Issuer 48",
+          "securityId": "08dcf6e7-878b-54ee-a2ee-b2ebd8c646be",
+          "isin": "ZZ0000000487",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "e2b36dda-a9f1-5577-8deb-4130a6564555",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX48",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0048",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "b481d7df-d0eb-5b1d-886c-fcff73fb79a3",
+          "companyName": "Sentinel Fixture Company 49",
+          "issuerId": "10255297-476a-50a4-a915-b339df1de872",
+          "issuerName": "Sentinel Fixture Issuer 49",
+          "securityId": "de817888-ccd9-59bf-92a2-67d3f47ce971",
+          "isin": "ZZ0000000495",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "f0e6a8af-def1-5c7d-b4a7-120e5c899f87",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX49",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0049",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        },
+        {
+          "companyId": "e1e40d12-d507-5719-85dc-d63a437e4c17",
+          "companyName": "Sentinel Fixture Company 50",
+          "issuerId": "4540437b-7235-5d59-84e5-1a540a3e0fc3",
+          "issuerName": "Sentinel Fixture Issuer 50",
+          "securityId": "a2956e7f-273e-556d-9a4e-0767ba7d2473",
+          "isin": "ZZ0000000503",
+          "sectorId": "fixture-industry",
+          "industryId": "fixture-materials",
+          "primaryListing": {
+            "id": "bc95c82e-c148-58e9-9303-6ac161ab878e",
+            "exchange": "NSE",
+            "segment": "CASH",
+            "series": "EQ",
+            "symbol": "SNTFIX50",
+            "status": "ACTIVE",
+            "aliases": [],
+            "mappings": [
+              {
+                "provider": "KITE",
+                "token": "FIXTURE-0050",
+                "evidence": "fixture-provider-map-v1"
+              }
+            ]
+          },
+          "alternateListings": [],
+          "position": {
+            "fraction": 0.03,
+            "sharesOutstanding": 3000,
+            "investibleWeightFactor": 0.5,
+            "adjustedShares": 1500,
+            "anchorPrice": 100
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "af15ce78-4fa0-5825-8560-e4ef56b89c07",
+      "revision": 1,
+      "kind": "SPLIT",
+      "status": "ANNOUNCED",
+      "issuerId": "026af37d-bf11-5436-80e6-dafbb1aee091",
+      "securityId": "bd111cf3-8a55-5d54-9fc4-170433f52c7d",
+      "announcedThrough": "2026-12-13T10:00:00Z",
+      "publishedThrough": "2026-12-13T10:01:00Z",
+      "effectiveAt": "2026-12-21T03:45:00Z",
+      "exDate": "2026-12-21",
+      "recordDate": "2026-12-21",
+      "evidence": "fixture-split-notice-v1",
+      "terms": {
+        "newShares": 2,
+        "oldShares": 1
+      }
+    }
+  ]
+}

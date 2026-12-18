@@ -1,0 +1,7 @@
+sentinel:
+  reference:
+    sources:
+      demo-fixture:
+        scope: SYNTHETIC
+        authority: SENTINEL_TEST
+        rights-version: local-fixture-v1

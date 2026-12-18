@@ -1,0 +1,4 @@
+*
+!Dockerfile
+!target/
+!target/nifty50-sentinel-0.1.0-SNAPSHOT.jar

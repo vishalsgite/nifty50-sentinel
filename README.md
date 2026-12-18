@@ -1,21 +1,44 @@
 # NIFTY 50 Sentinel
 
-NIFTY 50 Sentinel is an independent constituent intelligence and forecasting service for the 50 effective NSE cash equities in the NIFTY 50. Its intended outputs are horizon-specific company forecasts and an explainable NIFTY 50 price-index forecast with expected points and percentage change, calibrated uncertainty, company and sector contributions, and explicit coverage and abstention.
+NIFTY 50 Sentinel owns constituent reference, market intelligence and future forecasting for the effective NSE cash-equity constituents of the NIFTY 50. SNT-01 delivers a standalone reference service with effective and knowledge cuts, audited local imports and read-only versioned queries. Real constituent authority and market-data activation require their own evidence and owner approval. [SNT-01 documentation](docs/snt-01/README.md) [Phase tracker](docs/project/PHASE_EXECUTION_TRACKER.md) [Known limitations](docs/project/KNOWN_LIMITATIONS.md).
 
-## Repository status
+This repository owns its deployment, database, configuration and reference state. BSS owns Kite sessions and socket allocation. S1/S2 remain the market and derivatives lane, GMIE owns external news and context, and Service 3 owns downstream predictions and storage. Sentinel will supply lane C after its forecasts and consumer contract are qualified. [Architecture index](docs/architecture/README.md) [Pinned upstream revisions](docs/project/UPSTREAM_REVISIONS.md).
 
-This repository contains the SNT-00 documentation baseline. SNT-01 is queued as a separate implementation phase. Its foundation can use synthetic reference records and import fixtures. Real-data activation, historical evaluation, and claims of predictive skill are gated on evidence. [Phase execution tracker](docs/project/PHASE_EXECUTION_TRACKER.md) · [Known limitations](docs/project/KNOWN_LIMITATIONS.md).
+## Build and verify
 
-The proposed design gives Sentinel its own deployment, market-data connection, configuration-driven constituent authority, subscription state, storage, feature and model state, and output contracts. BSS remains the sole Kite authentication and session owner. S1 and S2 retain their existing responsibilities, GMIE owns external news and context interpretation, and Service 3 owns its downstream prediction and storage. Sentinel supplies lane C. [Architecture index](docs/architecture/README.md) · [Upstream pins](docs/project/UPSTREAM_REVISIONS.md).
+Use Java 21, Maven 3.9 and Docker with Linux containers for the isolated integration and packaging checks. Run from the repository root.
 
-## Start here
+```powershell
+mvn -B -ntp clean verify
+.\scripts\verify-snt-01.ps1 -Container
+.\scripts\verify-snt-01.ps1 -Timescale
+```
 
-| Topic | Document |
-| --- | --- |
-| Full documentation map | [Documentation index](docs/README.md) |
-| Product scope and published research | [SNT-00 research summary](docs/snt-00/SNT_00_RESEARCH_SUMMARY.md) |
-| User-facing forecast evidence | [Frontend explainability requirements](docs/product/FRONTEND_EXPLAINABILITY.md) |
-| Implementation and acceptance | [Implementation roadmap](docs/snt-00/IMPLEMENTATION_ROADMAP.md) · [Acceptance criteria and risk register](docs/snt-00/ACCEPTANCE_CRITERIA_AND_RISK_REGISTER.md) |
-| Working in this repository | [AGENTS.md](AGENTS.md) |
+The verification script expects the pinned PostgreSQL, TimescaleDB and Java runtime images in the local Docker cache. It creates an isolated test database with a random loopback port and removes only resources it created. `-Offline` uses the local Maven cache. If scripts are restricted by the host execution policy, run the [documented Maven and Docker equivalents](docs/snt-01/TEST_EVIDENCE.md#reproduce) from an approved terminal. The PostgreSQL integration Maven profile expects `SENTINEL_IT_DB_URL`, `SENTINEL_IT_DB_USER` and `SENTINEL_IT_DB_PASSWORD` from a disposable database. The build's default profile executes the unit suite.
 
-The proposed minimum initial predictive qualification gate is a 2% relative reduction in basket Brier score versus the strongest preregistered eligible baseline, with the paired improvement confidence requirement. The long-term objective is sustained incremental out-of-sample predictive value across direction, magnitude, calibration, coverage, freshness, and downstream use. [Evaluation protocol](docs/snt-00/QUANTITATIVE_RESEARCH_AND_EVALUATION.md).
+## Run locally with the synthetic fixture
+
+Set `SENTINEL_DB_NAME`, `SENTINEL_DB_URL`, `SENTINEL_DB_USER`, `SENTINEL_DB_PASSWORD` and `SENTINEL_REFERENCE_READ_BEARER` in your process or use an external Spring config. The included `.env.example` documents the Compose substitution names. Use an independent database and a generated bearer. For the default Compose port, the URL is `jdbc:postgresql://127.0.0.1:55432/sentinel`. [Configuration](docs/snt-01/CONFIGURATION.md).
+
+```powershell
+docker compose up -d sentinel-reference-db
+mvn -B -ntp package
+$env:SENTINEL_IMPORT_ROOT = (Resolve-Path fixtures/reference).Path
+$env:SENTINEL_IMPORT_FILE = 'synthetic-50-v1.json'
+$env:SENTINEL_IMPORT_SHA256 = '26f0bd0c9ddd9d6f00ae0f0c0eb9ab24133f51ae2220bb47260138963c8866cf'
+java -jar target/nifty50-sentinel-0.1.0-SNAPSHOT.jar --spring.profiles.active=local,import
+java -jar target/nifty50-sentinel-0.1.0-SNAPSHOT.jar --spring.profiles.active=local
+```
+
+The import emits one JSON result and exits. From a second terminal with the same read bearer, query the reference service. The separate weights route supplies weight quality, observed coverage and its basis.
+
+```powershell
+$headers = @{ Authorization = "Bearer $env:SENTINEL_REFERENCE_READ_BEARER" }
+Invoke-RestMethod 'http://127.0.0.1:8080/api/v1/reference/universe?scope=SYNTHETIC' -Headers $headers
+```
+
+The output labels the fixture `SYNTHETIC_FIXTURE`. Liveness and database readiness are exposed under `/actuator/health/liveness` and `/actuator/health/readiness`. [Reference query contract](docs/snt-01/REFERENCE_API.md) [Import and audit guide](docs/snt-01/REFERENCE_IMPORT.md).
+
+## Research and product requirements
+
+The [documentation index](docs/README.md) links all twelve preserved SNT-00 documents, the [implementation roadmap](docs/snt-00/IMPLEMENTATION_ROADMAP.md) and [Zerored V2 explainability requirements](docs/product/FRONTEND_EXPLAINABILITY.md). The 2% relative basket Brier improvement remains a proposed minimum initial qualification gate against the strongest preregistered eligible baseline, with a paired confidence requirement. The objective remains sustained incremental out-of-sample value across direction, magnitude, calibration, coverage, freshness and downstream use. [Evaluation protocol](docs/snt-00/QUANTITATIVE_RESEARCH_AND_EVALUATION.md).

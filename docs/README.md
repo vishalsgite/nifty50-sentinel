@@ -1,12 +1,13 @@
 # Sentinel documentation index
 
-The baseline preserves the twelve SNT-00 research documents together so their relative links and contents remain intact. The repository guides add permanent navigation, execution status and frontend requirements.
+The twelve published SNT-00 research documents retain their original contents and links. The repository guides connect that baseline to implemented phases, test evidence, operational controls and frontend requirements.
 
 ## Repository guides
 
 | Topic | Document |
 | --- | --- |
 | Project purpose and current boundary | [Repository README](../README.md) · [Agent instructions](../AGENTS.md) |
+| SNT-01 implemented foundation | [Reference architecture, configuration, schema, contracts and evidence](snt-01/README.md) |
 | Architecture entry points and ownership | [Architecture index](architecture/README.md) |
 | Presentation and forecast interpretability | [Frontend explainability requirements](product/FRONTEND_EXPLAINABILITY.md) |
 | Current gate status | [Known limitations](project/KNOWN_LIMITATIONS.md) |

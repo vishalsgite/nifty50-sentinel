@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: nifty50-sentinel
+  datasource:
+    url: ${SENTINEL_DB_URL}
+    username: ${SENTINEL_DB_USER}
+    password: ${SENTINEL_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${SENTINEL_DB_POOL_SIZE:8}
+      connection-timeout: ${SENTINEL_DB_POOL_TIMEOUT_MS:3000}
+  flyway:
+    enabled: true
+    clean-disabled: true
+server:
+  address: ${SENTINEL_BIND_ADDRESS:127.0.0.1}
+  port: ${SENTINEL_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+logging:
+  structured:
+    format:
+      console: ecs
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+  metrics:
+    tags:
+      application: ${spring.application.name}
+sentinel:
+  installation-id: ${SENTINEL_INSTALLATION_ID:sentinel}
+  storage:
+    database: ${SENTINEL_DB_NAME:sentinel}
+    schema: ${SENTINEL_DB_SCHEMA:sentinel}
+  access:
+    read-bearer: ${SENTINEL_REFERENCE_READ_BEARER:}
+    authoritative-reads: ${SENTINEL_AUTHORITATIVE_READS:false}
+  imports:
+    root: ${SENTINEL_IMPORT_ROOT:var/reference-import}
+    file: ${SENTINEL_IMPORT_FILE:}
+    sha256: ${SENTINEL_IMPORT_SHA256:}
+  provider:
+    live-enabled: false
+  messaging:
+    enabled: false
+  bss:
+    enabled: false
