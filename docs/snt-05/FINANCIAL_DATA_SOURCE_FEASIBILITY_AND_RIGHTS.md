@@ -1,0 +1,12 @@
+# Financial data source feasibility and rights
+
+The supported adapter accepts only a bounded synthetic V1 JSON financial filing. Provider research reviewed public documentation and landing pages. No issuer financial statements or provider payloads were collected.
+
+| Class | Authority and evidence needed | Activation disposition |
+| --- | --- | --- |
+| NSE / BSE financial results, revised results and exchange announcements | High authority as filed. Qualify receipt and revision metadata, per-document mappings and XBRL context. Confirm machine collection and storage terms with each venue. | BLOCKED on source-specific grants, historical timestamp and revision fixtures. [NSE](https://www.nseindia.com/companies-listing/corporate-filings-financial-results) · [BSE](https://www.bseindia.com/corporates/Comp_Resultsnew.aspx) · [NSE data policy](https://www.nseindia.com/static/market-data/nse-data-policy) |
+| Official issuer annual, interim, IR, segment and operating disclosures | Primary source for issuer-reported definitions and statements. Host availability and original filing times vary. An issuer PDF typically requires an explicit parsing/mapping review. | BLOCKED pending repeatable capture, revision history and collection, retention, analytical and training rights. |
+| XBRL / accounting and regulator references | Exchange XBRL may preserve structured facts. IAS 33 informs the share-basis policy. RBI reporting rules are a definition reference for regulated lenders. Neither replaces effective issuer-specific facts. | BLOCKED for operational intake, scheme coverage, scope and applicable rights. [IAS 33](https://www.ifrs.org/issued-standards/list-of-standards/ias-33-earnings-per-share.html/) · [RBI](https://rbi.org.in/SCRIPTS/BS_ViewMasDirections.aspx?id=13143) |
+| Retail data aggregators, including Screener | Potential facts and reconciliation aid. Public access and subscription pricing cannot establish original availability or training permission. | BLOCKED without a written API/retention/derivation agreement and proof of archived revisions. [Screener terms](https://www.screener.in/guides/terms/) |
+
+Oracle fixtures prove broker-free engineering. A low-cost real pilot would need authorization for exact endpoint and source, timings, document families, audit and restatement handling, storage, purge, non-display processing, derived-output recipients, training and costs. Procurement and production authorization are independent gates.

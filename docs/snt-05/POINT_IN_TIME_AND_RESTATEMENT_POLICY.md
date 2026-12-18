@@ -1,0 +1,7 @@
+# Point in time and restatements
+
+Market and knowledge cutoffs are independent. With identical cutoffs a fixture result is eligible only when both source availability and durable post-commit witness are strictly before the cut. At the exact release or witness instant a record remains withheld. Period end, date-only publication and receipt alone cannot establish availability.
+
+A later knowledge cutoff is labeled retrospective. A new revision may repair an already available fact for an earlier market cutoff if that fact had earlier qualified availability evidence. A field first disclosed after the market cutoff remains unavailable in that view. The filing timestamp remains attached to the correction. Retrospective outputs require a separate population from historical decisions. Exact point-in-time fixture results keep the original known fact.
+
+SQL witnesses only committed filing revisions with a witnessed predecessor. The calculation ledger separately witnesses calculation revisions and preserves earlier payloads until entitled retention expires. Operator repair can find current calculation heads that name the changed evidence ID and persist successors with the original market cutoff. The breadth and automatic triggering of correction propagation are open, particularly corrections introducing previously missing inputs. [Revision storage](../../src/main/java/com/zerored/sentinel/financial/FinancialStore.java) · [Calculation ledger](../../src/main/java/com/zerored/sentinel/intelligence/CalculationLedger.java)

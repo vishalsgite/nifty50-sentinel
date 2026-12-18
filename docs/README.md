@@ -7,6 +7,7 @@ The twelve published SNT-00 research documents retain their original contents an
 | Topic | Document |
 | --- | --- |
 | Project purpose and current boundary | [Repository README](../README.md) · [Agent instructions](../AGENTS.md) |
+| SNT-05 financial statements, valuation and catalysts | [Contracts and qualification](snt-05/README.md) |
 | SNT-04 technical intelligence | [Registry, evidence, limits and handoff](snt-04/README.md) |
 | SNT-03 historical corpus | [History contracts, verification and handoff](snt-03/README.md) |
 | SNT-02L actual broker qualification | [Preflight, blockers and resume checkpoint](snt-02l/README.md) |
@@ -17,6 +18,7 @@ The twelve published SNT-00 research documents retain their original contents an
 | Presentation and forecast interpretability | [Frontend explainability requirements](product/FRONTEND_EXPLAINABILITY.md) |
 | Current gate status | [Known limitations](project/KNOWN_LIMITATIONS.md) |
 | Upstream source and evidence pins | [Pinned upstream revisions](project/UPSTREAM_REVISIONS.md) |
+| Roadmap phase status | [Current roadmap status](project/ROADMAP_STATUS.md) |
 | Phase progress and evidence | [Phase execution tracker](project/PHASE_EXECUTION_TRACKER.md) |
 
 ## Preserved SNT-00 research

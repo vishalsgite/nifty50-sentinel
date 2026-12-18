@@ -1,0 +1,128 @@
+package com.zerored.sentinel.financial;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Executors;
+
+import com.zerored.sentinel.SentinelApplication;
+import com.zerored.sentinel.intelligence.CalculationLedger;
+import com.zerored.sentinel.reference.ReferenceFormat;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import static com.zerored.sentinel.financial.FinancialFacts.*;
+import static com.zerored.sentinel.financial.FinancialFixture.*;
+import static org.assertj.core.api.Assertions.*;
+
+class FinancialPostgresIT {
+    private static final String SOURCE="synthetic-fixture";
+    private static final tools.jackson.databind.json.JsonMapper JSON=ReferenceFormat.mapper();
+
+    @Test void fiftyConcurrentImportsExactReplaysRestatementAndRestart() throws Exception {
+        var url=System.getenv("SENTINEL_INTELLIGENCE_IT_URL");
+        if(!ReferenceFormat.matches(url,"jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{4,5}/sentinel_intelligence")) {
+            throw new IllegalStateException("Use an owned local intelligence fixture");
+        }
+        var schema="sentinel_f_"+UUID.randomUUID().toString().replace("-","");
+        var settings=Map.<String,Object>of("spring.datasource.url",url,"spring.datasource.username",System.getenv("SENTINEL_INTELLIGENCE_IT_USER"),
+                "spring.datasource.password",System.getenv("SENTINEL_INTELLIGENCE_IT_PASSWORD"),"sentinel.storage.database","sentinel_intelligence",
+                "sentinel.storage.schema",schema,"spring.main.banner-mode","off");
+        var selected=context(1,Sector.BANK);
+        var fiscal=LocalDate.of(2024,4,1);
+        var period=new Period(fiscal,fiscal,fiscal.plusMonths(3),1,PeriodKind.QUARTER);
+        Instant market;
+        UUID first,successor;
+        long importMs,restartMs;
+        var timings=new java.util.concurrent.ConcurrentLinkedQueue<Long>();
+        try(var app=start(settings);var pool=Executors.newFixedThreadPool(4)) {
+            var store=app.getBean(FinancialStore.class);
+            var launch=store.dbNow();
+            long batchStart=System.nanoTime();
+            var uploads=new ArrayList<java.util.concurrent.Future<FinancialStore.Admission>>();
+            for(int i=0;i<50;i++) {
+                var c=context(i,Sector.values()[i%Sector.values().length]);
+                var bytes=filing(c,period,1,null,launch.minusSeconds(3600),input(Code.OPERATING_REVENUE,500+i),
+                        input(Code.ASSETS,1_500+i),input(Code.LIABILITIES,701+i),input(Code.EQUITY,799));
+                uploads.add(pool.submit(()->{
+                    long started=System.nanoTime();
+                    var admitted=store.submit(bytes,launch.plusSeconds(3600),ignored->{});
+                    timings.add(System.nanoTime()-started);
+                    return admitted;
+                }));
+            }
+            for(var upload:uploads)assertThat(upload.get().status()).isEqualTo("ADMITTED");
+            importMs=java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-batchStart);
+            first=uploads.get(1).get().id();
+            assertThat(store.statements(selected.issuer(),SOURCE,selected,new Cut(store.dbNow(),store.dbNow()))).isEmpty();
+            assertThat(store.witness()).isEqualTo(50);
+            var found=store.statements(selected.issuer(),SOURCE,selected,new Cut(store.dbNow(),store.dbNow())).getFirst();
+            assertThat(found.fact(Code.OPERATING_REVENUE).normalized()).isEqualByComparingTo("501");
+            var release=found.fact(Code.OPERATING_REVENUE).publicationUpper();
+            assertThat(store.statements(selected.issuer(),SOURCE,selected,new Cut(release,store.dbNow()))).isEmpty();
+            assertThat(store.statements(selected.issuer(),SOURCE,selected,new Cut(release.minusNanos(1000),store.dbNow()))).isEmpty();
+            assertThat(store.statements(selected.issuer(),SOURCE,selected,new Cut(release.plusNanos(1000),store.dbNow()))).hasSize(1);
+            assertThat(store.statements(selected.issuer(),SOURCE,selected,new Cut(found.fact(Code.ASSETS).knownAt(),
+                    found.fact(Code.ASSETS).knownAt()))).isEmpty();
+            byte[] replay=filing(selected,period,1,null,launch.minusSeconds(3600),input(Code.OPERATING_REVENUE,501),
+                    input(Code.ASSETS,1501),input(Code.LIABILITIES,702),input(Code.EQUITY,799));
+            assertThat(store.submit(replay,launch.plusSeconds(3600),ignored->{}).id()).isEqualTo(first);
+            var reject=filing(selected,period,2,first,store.dbNow(),input(Code.ASSETS,8000));
+            assertThatThrownBy(()->store.submit(reject,launch.plusSeconds(3600),ignored->{})).isInstanceOf(IllegalArgumentException.class);
+            market=store.dbNow();
+            var release2=store.dbNow();
+            if(!release2.isAfter(market))release2=market.plusNanos(1000);
+            var later=filing(selected,period,2,first,release2,input(Code.OPERATING_REVENUE,551),input(Code.NET_PROFIT,20));
+            successor=store.submit(later,launch.plusSeconds(3600),ignored->{}).id();
+            assertThat(store.statements(selected.issuer(),SOURCE,selected,new Cut(market,store.dbNow())).getFirst()
+                    .fact(Code.OPERATING_REVENUE).normalized()).isEqualByComparingTo("501");
+            var ledger=app.getBean(CalculationLedger.class);
+            var sourceId=found.fact(Code.OPERATING_REVENUE).id().toString();
+            var calcId=ledger.append(new CalculationLedger.Draft("fundamental",selected.issuer(),"fixture.v1",market,store.dbNow(),
+                    List.of(sourceId),Map.of("revenue",501),null,launch.plusSeconds(3600)));
+            ledger.witness("fundamental");
+            assertThat(ledger.impacted("fundamental",sourceId,10)).extracting(CalculationLedger.Impact::id).containsExactly(calcId);
+        }
+        long restarting=System.nanoTime();
+        try(var app=start(settings)) {
+            var store=app.getBean(FinancialStore.class);
+            assertThat(store.witness()).isOne();
+            restartMs=java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-restarting);
+            var original=store.statements(selected.issuer(),SOURCE,selected,new Cut(market,market)).getFirst();
+            var corrected=store.statements(selected.issuer(),SOURCE,selected,new Cut(market,store.dbNow())).getFirst();
+            assertThat(original.fact(Code.OPERATING_REVENUE).normalized()).isEqualByComparingTo("501");
+            assertThat(corrected.fact(Code.OPERATING_REVENUE).normalized()).isEqualByComparingTo("551");
+            assertThat(corrected.fact(Code.OPERATING_REVENUE).filingId()).isEqualTo(successor);
+            assertThat(corrected.fact(Code.OPERATING_REVENUE).predecessor()).isEqualTo(original.fact(Code.OPERATING_REVENUE).id());
+            assertThat(corrected.fact(Code.NET_PROFIT)).isNull();
+            assertThat(corrected.fact(Code.ASSETS).id()).isEqualTo(original.fact(Code.ASSETS).id());
+            var jdbc=app.getBean(JdbcTemplate.class);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM "+schema+".financial_filing",Integer.class)).isEqualTo(51);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM "+schema+".financial_fact",Integer.class)).isEqualTo(202);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM "+schema+".financial_import_audit",Integer.class)).isEqualTo(53);
+            var bytes=jdbc.queryForObject("SELECT sum(pg_total_relation_size(oid)) FROM pg_class WHERE relnamespace=to_regnamespace(?) "
+                    +"AND relname IN ('financial_filing','financial_fact','financial_import_audit')",Long.class,schema);
+            var evidence=Map.of("test","FinancialPostgresIT","workers",4,"parallelPopulation",50,"importBatchMs",importMs,
+                    "documentImportMs",FinancialCapacityTest.timed(List.copyOf(timings)),"restartToWitnessMs",restartMs,"relationTotalBytes",bytes,
+                    "identityCounts",Map.of("filings",51,"factRevisions",202,"auditRows",53));
+            java.nio.file.Files.write(java.nio.file.Path.of("target","snt05-postgres.json"),JSON.writeValueAsBytes(evidence));
+        }
+    }
+
+    private static byte[] filing(Context c,Period p,int version,UUID prior,Instant publish,Input... facts) {
+        return JSON.writeValueAsBytes(new Filing(1,SOURCE,"fixture-release-"+version,version,prior,c,p,Audit.REVIEWED,publish,publish,null,List.of(facts)));
+    }
+
+    private static org.springframework.context.ConfigurableApplicationContext start(Map<String,Object> settings) {
+        var boot=new SpringApplication(SentinelApplication.class);
+        boot.setWebApplicationType(WebApplicationType.NONE);
+        boot.addInitializers(c->c.getEnvironment().getPropertySources().addFirst(new MapPropertySource("fixture-owned",settings)));
+        return boot.run();
+    }
+}

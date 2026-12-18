@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "feature": "sentinel.financial",
+  "providerMode": "SYNTHETIC_FIXTURE",
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "read-bearer": {
+      "type": "secret",
+      "requiredWhenEnabled": true
+    },
+    "operator-bearer": {
+      "type": "secret",
+      "requiredWhenEnabled": true,
+      "distinctFrom": "read-bearer"
+    },
+    "fixture-source": {
+      "type": "label",
+      "prefix": "synthetic-",
+      "requiredWhenEnabled": true
+    },
+    "fixture-expires-at": {
+      "type": "UTC instant, microsecond precision",
+      "requiredWhenEnabled": true
+    },
+    "retention": {
+      "type": "duration",
+      "default": "7d",
+      "maximum": "31d"
+    },
+    "max-price-age": {
+      "type": "duration",
+      "default": "30s",
+      "maximum": "5m"
+    },
+    "workers": {
+      "type": "integer",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 4
+    },
+    "sectors": {
+      "type": "map",
+      "key": "effective synthetic SNT-01 sector ID",
+      "value": "FinancialFacts.Sector",
+      "requiredWhenEnabled": true
+    }
+  },
+  "resources": {
+    "database": "Sentinel-owned PostgreSQL schema and existing DB volume",
+    "migration": "V7__financial_facts.sql",
+    "calculationLedger": "V6__calculation_revision.sql",
+    "maxFilingBytes": 524288,
+    "maxReportedFactsPerFiling": 250,
+    "maxQueryFacts": 10000,
+    "maxCorrectionCuts": 25,
+    "kafka": "no new topic"
+  },
+  "triggers": {
+    "import": "explicit authenticated request",
+    "calculation": "explicit authenticated request",
+    "correction": "bounded authenticated cut rebuild",
+    "automaticScheduling": "open"
+  },
+  "externalProviderActivation": "unavailable"
+}

@@ -1,0 +1,1 @@
+{"identityCounts":{"auditRows":53,"filings":51,"factRevisions":202},"restartToWitnessMs":665,"documentImportMs":{"p50":20.5521,"p95":114.4183,"cold":116.0667,"max":116.0667,"p99":116.0667},"workers":4,"parallelPopulation":50,"relationTotalBytes":499712,"test":"FinancialPostgresIT","importBatchMs":387}

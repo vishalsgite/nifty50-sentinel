@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "technicalParent": "f1bb0dfaa955d1a886c7130878c82cbcc21c2cd5",
+  "publishedEntry": "752ef15b9c9219d879cdb9ef7067c03b1a0b7f34",
+  "runs": [
+    {
+      "command": "mvn -B -ntp -o clean verify",
+      "tests": 96,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "description": "Clean packaged verification before final dividend-basis guard."
+    },
+    {
+      "command": "mvn -B -ntp -o verify",
+      "tests": 97,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "description": "Final packaged regression including dividend-basis withholding and prepared equivalence."
+    },
+    {
+      "command": "mvn -B -ntp -o -Ppostgres-it '-Dtest=TechnicalLedgerIT,FinancialPostgresIT' test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "description": "Isolated PostgreSQL 16.15, full migrations and restart. Technical ledger, 50 filing imports and financial custody."
+    },
+    {
+      "command": "python scripts/snt05_oracle.py",
+      "numericComparisons": 892,
+      "withheldChecks": 458,
+      "failures": 0
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# SNT-06 · GMIE integration checkpoint
+
+SNT-06 remains unstarted. Advance only after the independent combined SNT-04 / SNT-05 review and an explicit owner instruction. Review pinned commit(s), working tree, both numbered acceptance ledgers and the prior published revision. Resolve or record the accepted fixture scope and each open mandatory engineering gate required by the next approved profile.
+
+The preserved roadmap sequences GMIE integration next. Entry requires the pinned GMIE v1 synthetic constituent and R.3 v2 quote-context contracts, a recipient/audience profile, dated rights, all-50 effective company and sector/identity cases, temporal source publication and availability clocks, expiry, missingness, throttling, retries and replay fixtures. Real quote and company/sector profiles require separate explicit authorization and horizon-specific evidence. Use structured Sentinel financial facts for accounting evidence. GMIE remains the source for outside intelligence interpretation.
+
+SNT-04 automatic correction recovery, SNT-05 operational correction dispatch, remaining oracle/template coverage, real filing rights and live broker gates should enter the joint review with their exact current dispositions. The outstanding 250 ms combined target, full live session, source rights and predictive skill remain independent of GMIE fixture-only work. [Original roadmap](../snt-00/IMPLEMENTATION_ROADMAP.md#snt-06--gmie-integration)
