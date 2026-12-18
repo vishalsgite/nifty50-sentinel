@@ -41,7 +41,7 @@ class ReferenceReadAccess {
                 chain.doFilter(request, response);
             }
         });
-        registration.addUrlPatterns("/api/v1/reference/*", "/actuator/metrics", "/actuator/metrics/*");
+        registration.addUrlPatterns("/api/v1/reference/*", "/api/v1/market/*", "/actuator/metrics", "/actuator/metrics/*");
         registration.setName("referenceReadAccess");
         return registration;
     }

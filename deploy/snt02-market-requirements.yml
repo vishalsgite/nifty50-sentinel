@@ -1,0 +1,38 @@
+schema-version: 1
+service: nifty50-sentinel
+release-profile: broker-free
+activation-enabled: false
+postgresql:
+  ownership: dedicated Sentinel database and schema
+  migrations: src/main/resources/db/migration
+  migration-role: schema-owner
+  application-role: sentinel-market-runtime
+  journal-synchronous-commit: "on"
+  timescaledb: installer-owned extension before V3 for the hypertable variant
+  normalized-retention: approved-rights-policy
+  raw-retention: disabled
+kafka:
+  topic-pattern: sentinel.<installation>.market.observation.v1
+  fixture-topic-pattern: sentinel.snt02.<trial>.<run>
+  event-schema: docs/snt-02/market-event-v1.schema.json
+  partition-key: security-id
+  consumer-isolation: read_committed
+  published-identity: sentinel-observation-id
+  cleanup-policy: delete
+  retention-ms: gate-on-exact-rights
+  normal-replication-target: 3
+  normal-min-in-sync-replicas: 2
+  transactional-id: sentinel-<installation>-market-<scope>
+  credential-purpose: Sentinel-only Kafka transport
+broker-session-service:
+  consumer: sentinel
+  transport: authenticated HTTPS
+  allocation: explicit-positive-operator-approved
+  secrets: separately-provisioned-consumer-bearer
+calendar:
+  authority: owner-approved explicit dated edition
+  timezone: Asia/Kolkata
+  qualification: qualified scope, version, checksum and knowledge cut
+required-ingress:
+  health: private liveness and database readiness
+  status-and-metrics: private bearer-protected reads

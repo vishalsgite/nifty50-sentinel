@@ -2,6 +2,7 @@
 
 | Concern | Design reference |
 | --- | --- |
+| SNT-02 independent acquisition architecture | [Gateway, journal and publication](../snt-02/ARCHITECTURE.md) · [Market and candle contracts](../snt-02/MARKET_CONTRACTS.md) |
 | SNT-01 reference runtime and PostgreSQL ownership | [Foundation architecture](../snt-01/ARCHITECTURE.md) · [Database schema](../snt-01/DATABASE.md) · [Reference API v1](../snt-01/REFERENCE_API.md) |
 | Deployment, evidence ownership, storage, and bounded runtime workloads | [System architecture](../snt-00/SYSTEM_ARCHITECTURE.md) |
 | Identity, entitlement, effective reference inputs and publisher evidence | [Product requirements](../snt-00/PRODUCT_REQUIREMENTS.md) · [Data source feasibility and rights](../snt-00/DATA_SOURCE_FEASIBILITY_AND_RIGHTS.md) |

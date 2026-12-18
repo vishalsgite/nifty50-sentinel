@@ -1,0 +1,450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sentinel cash equity observation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "observation",
+    "sqlDurabilityObservedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "observation": {
+      "$ref": "#/$defs/observation"
+    },
+    "sqlDurabilityObservedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "scope": {
+      "type": "string",
+      "enum": [
+        "SYNTHETIC",
+        "AUTHORITATIVE"
+      ]
+    },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "owner",
+        "processEpoch"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "owner": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "processEpoch": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "stream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lease",
+        "epoch",
+        "generation",
+        "sessionId"
+      ],
+      "properties": {
+        "lease": {
+          "$ref": "#/$defs/lease"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stream",
+        "frame",
+        "packet"
+      ],
+      "properties": {
+        "stream": {
+          "$ref": "#/$defs/stream"
+        },
+        "frame": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "packet": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "instrument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "companyId",
+        "issuerId",
+        "securityId",
+        "listingId",
+        "isin",
+        "symbol",
+        "sectorId",
+        "qualifiedWeight"
+      ],
+      "properties": {
+        "token": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "companyId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "issuerId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "securityId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "listingId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "isin": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$"
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sectorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qualifiedWeight": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "depth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "displayedQuantity",
+        "pricePaise",
+        "displayedOrders"
+      ],
+      "properties": {
+        "displayedQuantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "pricePaise": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "displayedOrders": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        }
+      }
+    },
+    "quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "lastPricePaise",
+        "lastTradeQuantity",
+        "averagePricePaise",
+        "cumulativeVolume",
+        "aggregateBuyQuantity",
+        "aggregateSellQuantity",
+        "reportedOpenPaise",
+        "reportedHighPaise",
+        "reportedLowPaise",
+        "reportedClosePaise",
+        "lastTradeAt",
+        "exchangeAt",
+        "bids",
+        "asks"
+      ],
+      "properties": {
+        "token": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "lastPricePaise": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "lastTradeQuantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "averagePricePaise": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "cumulativeVolume": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "aggregateBuyQuantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "aggregateSellQuantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "reportedOpenPaise": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "reportedHighPaise": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "reportedLowPaise": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "reportedClosePaise": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "lastTradeAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "exchangeAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "bids": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/depth"
+          }
+        },
+        "asks": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/depth"
+          }
+        }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "from",
+        "to",
+        "calendarId",
+        "calendarVersion",
+        "evidence"
+      ],
+      "properties": {
+        "phase": {
+          "type": "string",
+          "enum": [
+            "PRE_OPEN",
+            "CONTINUOUS",
+            "SPECIAL_CONTINUOUS",
+            "CLOSING_AUCTION",
+            "CLOSED",
+            "HOLIDAY",
+            "UNKNOWN"
+          ]
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "calendarId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "calendarVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "indexId",
+        "scope",
+        "provider",
+        "delivery",
+        "instrument",
+        "referenceEdition",
+        "referenceSha256",
+        "rightsId",
+        "receivedAt",
+        "retainUntil",
+        "quote",
+        "session",
+        "fingerprint"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "indexId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "provider": {
+          "const": "KITE"
+        },
+        "delivery": {
+          "$ref": "#/$defs/delivery"
+        },
+        "instrument": {
+          "$ref": "#/$defs/instrument"
+        },
+        "referenceEdition": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "referenceSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rightsId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receivedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "retainUntil": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "quote": {
+          "$ref": "#/$defs/quote"
+        },
+        "session": {
+          "$ref": "#/$defs/session"
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}
