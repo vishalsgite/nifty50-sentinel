@@ -1,0 +1,159 @@
+package com.zerored.sentinel.technical;
+
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import com.zerored.sentinel.history.History.Interval;
+import com.zerored.sentinel.intelligence.Measures.Reason;
+import com.zerored.sentinel.intelligence.Measures.Result;
+import com.zerored.sentinel.market.MarketData.*;
+import com.zerored.sentinel.reference.ReferenceData.Scope;
+import com.zerored.sentinel.reference.ReferenceFormat;
+import org.junit.jupiter.api.Test;
+
+import static com.zerored.sentinel.technical.TechnicalInputs.*;
+import static org.assertj.core.api.Assertions.*;
+
+class TechnicalContractTest {
+    static final UUID EDITION=UUID.nameUUIDFromBytes("technical-fixture".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    static final Instant START=Instant.parse("2026-01-01T03:45:00Z");
+    static final Series DAILY=new Series(EDITION,EDITION,EDITION,Interval.DAILY,Source.SYNTHETIC_FIXTURE,
+            Basis.CASH_RAW,"fixture-basis","calendar-fixture");
+
+    @Test void decimalOracleAndStreamingReplayAgree() throws Exception {
+        var process=new ProcessBuilder(System.getProperty("sentinel.python","python"),"scripts/snt04_oracle.py")
+                .redirectErrorStream(true).start();
+        assertThat(process.waitFor()).withFailMessage("%s",new String(process.getInputStream().readAllBytes())).isZero();
+        var cases=ReferenceFormat.mapper().readTree(Files.readAllBytes(Path.of("target/snt04-decimal.json")));
+        int compared=0,withheld=0;
+        double maxAbs=0,maxRelative=0;
+        var engine=new TechnicalEngine(Windows.defaults());
+        for(var trial:cases) {
+            var rows=new ArrayList<Bar>();
+            for(var values:trial.path("bars")) {
+                int i=rows.size();
+                rows.add(daily(i,decimal(values.get(0)),decimal(values.get(1)),decimal(values.get(2)),decimal(values.get(3))));
+            }
+            var last=rows.getLast();
+            var cut=new Cut(last.to(),last.available().plusSeconds(1));
+            var stream=engine.start(DAILY);
+            for(var row:rows)stream.accept(row);
+            assertThat(stream.result(cut,null)).isEqualTo(engine.batch(DAILY,rows,cut,null));
+            var actual=map(stream.result(cut,null));
+            for(var entry:trial.path("expected").properties()) {
+                var result=actual.get(entry.getKey());
+                assertThat(result).describedAs(entry.getKey()).isNotNull();
+                if(entry.getValue().isNull()) {assertThat(result.value()).describedAs(entry.getKey()).isNull();withheld++;continue;}
+                double gold=decimal(entry.getValue());
+                assertThat(result.value()).describedAs(entry.getKey()).isNotNull();
+                double got=result.value().doubleValue(), error=Math.abs(got-gold);
+                assertThat(error).describedAs("%s %s %s",trial.path("case").asString(),entry.getKey(),rows.size())
+                        .isLessThanOrEqualTo(Math.max(result.definition().unit().startsWith("INR")?1e-8:1e-10,Math.abs(gold)*1e-9));
+                maxAbs=Math.max(maxAbs,error);
+                if(Math.abs(gold)>1e-8)maxRelative=Math.max(maxRelative,error/Math.abs(gold));
+                compared++;
+            }
+        }
+        Files.writeString(Path.of("target/snt04-oracle-summary.json"),ReferenceFormat.mapper().writeValueAsString(
+                java.util.Map.of("windows",cases.size(),"comparisons",compared,"withheld",withheld,"maxAbsolute",maxAbs,
+                        "maxRelativeOutsideNearZero",maxRelative)));
+    }
+
+    @Test void cutoffMissingSourceAndDeterministicReplayRemainExplicit() {
+        var engine=new TechnicalEngine(Windows.defaults());
+        var a=daily(0,10,11,9,10);
+        var b=daily(1,11,11,11,11);
+        var c=daily(2,13,13,13,13);
+        var state=engine.start(DAILY);
+        state.accept(a);
+        state.accept(a);
+        state.accept(c);
+        assertThat(map(state.result(new Cut(c.to(),c.available().plusSeconds(1)),null)).get("simple_return/").reason())
+                .isEqualTo(Reason.WARMUP);
+        assertThatThrownBy(()->state.accept(b)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(map(engine.batch(DAILY,List.of(a,b),new Cut(b.to(),b.available()),null)).get("simple_return/").value()).isNull();
+        assertThatThrownBy(()->state.result(new Cut(c.to(),c.available()),null)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test void independentlySolvedFitAndMidrank() {
+        var cut=new Cut(START.plusSeconds(1000),START.plusSeconds(1200));
+        var benchmark=new ArrayList<RelativeMath.Return>(); var subject=new ArrayList<RelativeMath.Return>();
+        for(int i=0;i<30;i++) {
+            Instant from=START.plusSeconds(i*10),to=from.plusSeconds(10);
+            benchmark.add(paired("m"+i,from,to,i/100.0));
+            subject.add(paired("s"+i,from,to,2*i/100.0+.01));
+        }
+        var end=cut.market();var from=end.minusSeconds(10);
+        var fit=RelativeMath.measured(paired("s",from,end,.53),paired("m",from,end,.25),null,subject,benchmark,
+                START.plusSeconds(500),cut,20,1e-14);
+        assertThat(fit.eligible()).isEqualTo(30);
+        var values=map(fit.values());
+        assertThat(values.get("beta/30").value().doubleValue()).isCloseTo(2,within(1e-12));
+        assertThat(values.get("residual/30").value().doubleValue()).isCloseTo(.02,within(1e-12));
+        assertThat(values.get("pearson/30").value().doubleValue()).isCloseTo(1,within(1e-12));
+        assertThat(values.get("relative_peers/").reason()).isEqualTo(Reason.NO_PEERS);
+        var ranks=RelativeMath.rank(List.of(new RelativeMath.Candidate(UUID.randomUUID(),end,cut.knowledge(),BigDecimal.TEN),
+                new RelativeMath.Candidate(UUID.randomUUID(),end,cut.knowledge(),BigDecimal.TEN),
+                new RelativeMath.Candidate(UUID.randomUUID(),end,cut.knowledge(),BigDecimal.ONE)),cut);
+        assertThat(ranks).extracting(RelativeMath.Rank::middleRank).containsExactly(BigDecimal.ONE,new BigDecimal("2.5"),new BigDecimal("2.5"));
+    }
+
+    @Test void bookCausalAndCrossedCases() {
+        var now=START.plusSeconds(20);
+        var valid=visible(9800,10200,now);
+        var cut=new Cut(now,now);
+        var healthy=Microstructure.inspect(valid,null,cut,Duration.ofSeconds(5));
+        var values=map(healthy.measures());
+        assertThat(values.get("midpoint/").value()).isEqualByComparingTo("100");
+        assertThat(values.get("weighted_midpoint/").value()).isEqualByComparingTo("101");
+        assertThat(values.get("imbalance_one/").value()).isEqualByComparingTo("0.5");
+        assertThat(values.get("spread_bps/").value()).isEqualByComparingTo("400");
+        assertThat(values.get("imbalance_five/").value()).isNull();
+        assertThat(values.get("book_age/").value()).isEqualByComparingTo("2");
+        assertThat(map(Microstructure.inspect(visible(10500,10200,now),null,cut,Duration.ofSeconds(5)).measures())
+                .get("midpoint/").reason()).isEqualTo(Reason.INVALID_INPUT);
+        assertThat(map(Microstructure.inspect(valid,null,cut,Duration.ofSeconds(1)).measures()).get("midpoint/").reason())
+                .isEqualTo(Reason.STALE);
+    }
+
+    private static Microstructure.Visible visible(int bid,int ask,Instant now) {
+        var session=new SessionWindow(Phase.CONTINUOUS,START,START.plusSeconds(300),"fixture","one","fixture");
+        var stream=new Stream(new Lease(Scope.SYNTHETIC,EDITION,1),1,1,EDITION);
+        var binding=new Binding(257,EDITION,EDITION,EDITION,EDITION,"ZZ","ABC","fixture",null);
+        var q=new Quote(257,10000,1,10100,100,100,50,10000,10100,9900,10000,
+                now.minusSeconds(3),now.minusSeconds(3),depth(bid,300),depth(ask,100));
+        var ob=new Observation(1,EDITION,"NIFTY_50",Scope.SYNTHETIC,"KITE",new Coordinate(stream,1,0),
+                binding,EDITION,"fixture","fixture",now.minusSeconds(2),now.plusSeconds(100),q,session,"fixture");
+        return new Microstructure.Visible(ob,now.minusSeconds(1));
+    }
+
+    private static List<Depth> depth(int price,long quantity) {
+        var empty=new Depth(0,null,0);
+        return List.of(new Depth(quantity,price,1),empty,empty,empty,empty);
+    }
+
+    private static RelativeMath.Return paired(String id,Instant from,Instant to,double result) {
+        return new RelativeMath.Return(id,from,to,to.plusSeconds(1),"minute","fixture",result);
+    }
+
+    static Bar daily(int i,double open,double high,double low,double close) {
+        var start=START.plusSeconds(i*86_400L);
+        return new Bar("daily-"+i,DAILY,EDITION,start,start.plusSeconds(21600),start.plusSeconds(21601),i,
+                LocalDate.of(2026,1,1).plusDays(i),i,"daily",0,1,open,high,low,close,100L,true);
+    }
+
+    private static double decimal(tools.jackson.databind.JsonNode text) {return new BigDecimal(text.asString()).doubleValue();}
+
+    static java.util.Map<String,Result> map(List<Result> list) {
+        var output=new java.util.HashMap<String,Result>();
+        for(var value:list)output.put(value.definition().key()+"/"+(value.window()==null?"":value.window()),value);
+        return output;
+    }
+}

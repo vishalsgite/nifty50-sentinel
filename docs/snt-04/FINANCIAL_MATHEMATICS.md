@@ -1,0 +1,5 @@
+# Financial mathematics
+
+The registry holds the exact formula and unit for each emitted metric. EMA is seeded from the first complete SMA; Wilder state seeds from the first complete arithmetic mean. RSI uses 50 for flat input, and directional zero is eligible only after complete Wilder warmup. The MACD signal seeds after the slow EMA first produces MACD. The price variance calculation centers by a real element and uses compensated two-pass summation. Annualization is withheld until the equivalent sampling windows and dated count have independent authority.
+
+Parkinson, Garman–Klass and Rogers–Satchell use positive coherent OHLC and distinguish per-period variance from its square root. Yang–Zhang uses separate overnight and intraday sample variances, the Rogers–Satchell mean and the declared sample weighting. Returns and range outputs retain their units, and a provider ATP or candle approximation has its own identity. [Yang–Zhang estimator](https://doi.org/10.1086/209650) · [Numerically stable variance methods](https://doi.org/10.1080/00031305.1983.10483115)

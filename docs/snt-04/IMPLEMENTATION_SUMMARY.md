@@ -1,0 +1,3 @@
+# Implementation summary
+
+The versioned registry describes 103 calculations across completed-bar trend, range, volatility, volume, cash book, relative and audit families. Mid-rank is a separate batch primitive. The bounded incremental state maintains recursive means and aligned volume history. A calculation revision records the input identifiers, configuration variant, effective market and knowledge cuts, digitized result definitions and predecessor. Sentinel uses its own historical and live journal tables. The actual service, source entitlements, market prediction and downstream promotion remain separate.

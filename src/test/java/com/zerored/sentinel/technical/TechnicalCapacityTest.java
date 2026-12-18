@@ -1,0 +1,84 @@
+package com.zerored.sentinel.technical;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import com.zerored.sentinel.history.History.Interval;
+import com.zerored.sentinel.reference.ReferenceFormat;
+import org.junit.jupiter.api.Test;
+
+import static com.zerored.sentinel.technical.TechnicalInputs.*;
+import static org.assertj.core.api.Assertions.assertThat;
+
+class TechnicalCapacityTest {
+    @Test void all50WarmupTwentyComparableSessionsAndSynchronizedCompletedCuts() throws Exception {
+        var engine=new TechnicalEngine(Windows.defaults());
+        var states=new ArrayList<TechnicalEngine.State>();
+        var series=new ArrayList<Series>();
+        for(int i=0;i<50;i++) {
+            UUID id=new UUID(0,100+i);
+            var subject=new Series(id,id,id,Interval.MINUTE,Source.SYNTHETIC_FIXTURE,Basis.CASH_RAW,"fixture","cal");
+            series.add(subject);
+            states.add(engine.start(subject));
+        }
+        long start=System.nanoTime(),updates=0,attempted=0,eligible=0;
+        var timings=new ArrayList<Long>();
+        var memory=java.lang.management.ManagementFactory.getMemoryMXBean();
+        long sampledHeap=0;
+        long cpu=ProcessHandle.current().info().totalCpuDuration().orElseThrow().toNanos();
+        for(int d=0;d<21;d++) {
+            for(int slot=0;slot<375;slot++) {
+                Instant open=TechnicalContractTest.START.plusSeconds(86_400L*d+60L*slot);
+                var cut=new Cut(open.plusSeconds(60),open.plusSeconds(62));
+                long cutStart=System.nanoTime();
+                for(int i=0;i<50;i++) {
+                    double price=110+i+(d%7)+slot/100.0;
+                    long volume=d<20?100+d:150;
+                    var b=new Bar("b"+d+"-"+slot,series.get(i),TechnicalContractTest.EDITION,open,open.plusSeconds(60),
+                            open.plusSeconds(61),d*375L+slot,LocalDate.of(2026,1,1).plusDays(d),d,
+                            "cash-375",slot,375,price,price+1,price-1,price,volume,true);
+                    states.get(i).accept(b);
+                    updates++;
+                    if(d==20) {
+                        var output=states.get(i).result(cut,1_000_000.0);
+                        attempted+=output.size();
+                        eligible+=output.stream().filter(x->x.value()!=null).count();
+                        if(slot==374)assertThat(TechnicalContractTest.map(output).get("rvol/20").value().doubleValue())
+                                .isCloseTo(150/109.5,org.assertj.core.api.Assertions.within(1e-12));
+                    }
+                }
+                if(d==20)timings.add(System.nanoTime()-cutStart);
+            }
+            sampledHeap=Math.max(sampledHeap,memory.getHeapMemoryUsage().getUsed());
+        }
+        long elapsed=System.nanoTime()-start;
+        long usedCpu=ProcessHandle.current().info().totalCpuDuration().orElseThrow().toNanos()-cpu;
+        assertThat(updates).isEqualTo(393_750);
+        assertThat(timings).hasSize(375);
+        assertThat(attempted).isGreaterThan(1_000_000);
+        var measures=new java.util.LinkedHashMap<String,Object>();
+        measures.put("listings",50); measures.put("priorSessions",20); measures.put("slotsPerSession",375);
+        measures.put("updatedBars",updates); measures.put("synchronizedTargetCuts",375);
+        measures.put("targetListingCutSets",375*50); measures.put("attempted",attempted);
+        measures.put("eligible",eligible); measures.put("unavailable",attempted-eligible);
+        measures.put("all50UpdateAndCalculateP50Ms",percentile(timings,.50));
+        measures.put("all50UpdateAndCalculateP95Ms",percentile(timings,.95));
+        measures.put("all50UpdateAndCalculateP99Ms",percentile(timings,.99));
+        measures.put("all50UpdateAndCalculateMaxMs",percentile(timings,1));
+        measures.put("elapsedMs",elapsed/1e6); measures.put("cpuMs",usedCpu/1e6); measures.put("sampledHeapBytes",sampledHeap);
+        var gc=java.lang.management.ManagementFactory.getGarbageCollectorMXBeans();
+        measures.put("processCumulativeGcMs",gc.stream().filter(bean->bean.getCollectionTime()>=0)
+                .mapToLong(java.lang.management.GarbageCollectorMXBean::getCollectionTime).sum());
+        Files.writeString(Path.of("target/snt04-capacity.json"),ReferenceFormat.mapper().writeValueAsString(measures));
+    }
+
+    private static double percentile(List<Long> values,double p) {
+        var sorted=values.stream().sorted().toList();
+        return sorted.get((int)Math.ceil(sorted.size()*p)-1)/1e6;
+    }
+}

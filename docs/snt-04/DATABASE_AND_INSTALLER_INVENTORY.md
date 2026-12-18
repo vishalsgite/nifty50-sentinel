@@ -1,0 +1,5 @@
+# Database and installer inventory
+
+Additive V6 adds `calculation_revision`. Stable identities, per-series unique input cuts and a unique predecessor constrain replay and successor order. The lookup index serves subject/variant/market cut, JSON GIN serves source-revision repair, and witness and retention indexes bound maintenance. The migration owner applies DDL. Runtime requires access to selected Sentinel reference/history/market data and calculation INSERT/SELECT/UPDATE. The bounded expiry operation can clear expired result values and the input-ID payload while retaining revision metadata and hashes. Deployment backup and purge qualification remain open.
+
+Settings under `sentinel.technical` configure default-off activation, read and operator secrets, calendar file/digest, fixture expiry, retention, history cap, book maximum age and numeric windows. No technical Kafka topic, external provider credential or additional infrastructure is required. [Machine-readable definitions](TECHNICAL_PARAMETER_CATALOGUE.md)

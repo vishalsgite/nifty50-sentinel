@@ -38,6 +38,8 @@ management:
     tags:
       application: ${spring.application.name}
 sentinel:
+  technical:
+    enabled: ${SENTINEL_TECHNICAL_FIXTURE_ENABLED:false}
   history:
     enabled: ${SENTINEL_HISTORY_FIXTURE_ENABLED:false}
   installation-id: ${SENTINEL_INSTALLATION_ID:sentinel}

@@ -1,0 +1,3 @@
+# Calculation output and explainability
+
+The fixture API exposes `GET /api/v1/technical/definitions`, `POST /cuts`, `GET /cuts`, `POST /corrections` and `GET /book` under `/api/v1/technical`. Reads and operator writes use separate bearer settings. Each persisted explanation carries a registry version and formula, exact lookback, source, canonical identities, coverage, market and knowledge cutoffs, bounded revision IDs and applicability reason. Proxies and estimates carry their own classification. The market-only sheet exposes expected and missing slots. Future consuming software needs its own recipient authority and cut/rights checks.

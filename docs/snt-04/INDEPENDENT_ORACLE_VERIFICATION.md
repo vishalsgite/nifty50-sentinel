@@ -1,0 +1,3 @@
+# Independent oracle verification
+
+Run `mvn -B -ntp -o clean verify` with Python 3 available for the Decimal reference program. The reference expands smoothing weights as an explicit dot product and independently computes OHLC estimators and arithmetic over 105 generated windows. Constant, rising, falling and volatile series are separate regimes. The tolerance is fixed in the [execution checkpoint](EXECUTION.md). The Java tests additionally check strict cut eligibility, streaming/batch replay equality, independently solved beta/residual, tie ranks and book validity. The isolated PostgreSQL test covers migration, replay, unavailable predecessor, same-market successors and restart. See the [machine summary](evidence/oracle.json).

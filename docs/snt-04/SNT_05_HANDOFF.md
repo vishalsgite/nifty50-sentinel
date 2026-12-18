@@ -1,0 +1,3 @@
+# SNT-05 entry
+
+Pin this technical definition and independent witnessed calculation revision contract. Finance may reuse the versioned result model and immutable cut persistence. Financial facts and valuation prices must independently satisfy source, issuer, listing, fiscal, currency, action and availability policy. The technical correction scheduling and performance gaps do not supply or qualify accounting facts. No technical result is needed to value a stock when the separate price and share evidence is missing. Preserve the authorization and operational performance gates. SNT-06 requires the independent combined review requested by the owner.
