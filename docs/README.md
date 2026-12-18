@@ -1,0 +1,25 @@
+# Sentinel documentation index
+
+The baseline preserves the twelve SNT-00 research documents together so their relative links and contents remain intact. The repository guides add permanent navigation, execution status and frontend requirements.
+
+## Repository guides
+
+| Topic | Document |
+| --- | --- |
+| Project purpose and current boundary | [Repository README](../README.md) · [Agent instructions](../AGENTS.md) |
+| Architecture entry points and ownership | [Architecture index](architecture/README.md) |
+| Presentation and forecast interpretability | [Frontend explainability requirements](product/FRONTEND_EXPLAINABILITY.md) |
+| Current gate status | [Known limitations](project/KNOWN_LIMITATIONS.md) |
+| Upstream source and evidence pins | [Pinned upstream revisions](project/UPSTREAM_REVISIONS.md) |
+| Phase progress and evidence | [Phase execution tracker](project/PHASE_EXECUTION_TRACKER.md) |
+
+## Preserved SNT-00 research
+
+| Domain | Documents |
+| --- | --- |
+| Product definition and findings | [Product requirements](snt-00/PRODUCT_REQUIREMENTS.md) · [Research summary](snt-00/SNT_00_RESEARCH_SUMMARY.md) |
+| Upstream reuse and integration | [Existing platform reuse matrix](snt-00/EXISTING_PLATFORM_REUSE_MATRIX.md) · [Upstream and downstream contracts](snt-00/UPSTREAM_AND_DOWNSTREAM_CONTRACTS.md) |
+| Financial inputs and permissions | [Financial parameter catalogue](snt-00/FINANCIAL_PARAMETER_CATALOGUE.md) · [Data source feasibility and rights](snt-00/DATA_SOURCE_FEASIBILITY_AND_RIGHTS.md) |
+| System and operational design | [System architecture](snt-00/SYSTEM_ARCHITECTURE.md) · [Performance and capacity plan](snt-00/PERFORMANCE_AND_CAPACITY_PLAN.md) |
+| Forecast definitions and evidence of skill | [Forecast targets and mathematics](snt-00/FORECAST_TARGETS_AND_MATHEMATICS.md) · [Quantitative research and evaluation](snt-00/QUANTITATIVE_RESEARCH_AND_EVALUATION.md) |
+| Delivery and approval | [Acceptance criteria and risk register](snt-00/ACCEPTANCE_CRITERIA_AND_RISK_REGISTER.md) · [Implementation roadmap](snt-00/IMPLEMENTATION_ROADMAP.md) |
