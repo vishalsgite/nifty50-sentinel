@@ -72,6 +72,8 @@ public final class FixtureBroker {
         }
         void rotate() { generation++; revision++; session = UUID.randomUUID(); }
         public void useSession(UUID sessionId) { session = sessionId; }
+        public void nextGeneration() { rotate(); }
+        public boolean hasClaim() { return group.owner(consumer) != null; }
         @Override public Status status() throws Unavailable {
             if (fault != 0) throw new Unavailable(fault);
             var now = clock.instant();
@@ -102,6 +104,7 @@ public final class FixtureBroker {
 
     public static final class Socket implements BrokerSocket {
         final List<Link> links = new CopyOnWriteArrayList<>();
+        private volatile boolean refused;
         boolean pending;
         boolean confirmClose = true;
 
@@ -109,10 +112,12 @@ public final class FixtureBroker {
             if (access.dataScope() != Scope.SYNTHETIC) throw new IllegalArgumentException("Fixture requires synthetic scope");
             var link = new Link(listener,access.session().generation());
             links.add(link);
-            if (!pending) link.open();
+            if (refused) link.refuse(Failure.REFUSED);
+            else if (!pending) link.open();
             return link.upgrade;
         }
         public Link latest() { return links.getLast(); }
+        public void refuseFutureUpgrades() { refused = true; }
 
         public final class Link implements Channel {
             final CompletableFuture<Upgrade> upgrade = new CompletableFuture<>();

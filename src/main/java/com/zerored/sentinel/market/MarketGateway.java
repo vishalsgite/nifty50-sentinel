@@ -18,6 +18,8 @@ import java.util.function.Supplier;
 import com.zerored.sentinel.market.bss.BrokerSessions;
 import com.zerored.sentinel.market.bss.SessionAuthority;
 import com.zerored.sentinel.market.store.MarketJournal;
+import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 
 import static com.zerored.sentinel.market.MarketData.*;
 import static com.zerored.sentinel.market.MarketNormalizer.*;
@@ -25,11 +27,17 @@ import static com.zerored.sentinel.market.MarketNormalizer.*;
 public final class MarketGateway {
     public enum State { WAITING, CONNECTING, RECONCILING, STREAMING, UNCERTAIN_CLOSURE, FENCED, STOPPING, STOPPED }
     public record Grant(String id, String referenceSource, Instant expiresAt, Duration retention,
-                        boolean allowUnclassified) {
+                        boolean allowUnclassified, Instant collectionEndsAt) {
+        public Grant(String id, String referenceSource, Instant expiresAt, Duration retention,
+                     boolean allowUnclassified) {
+            this(id, referenceSource, expiresAt, retention, allowUnclassified, expiresAt);
+        }
+
         public Grant {
             if (!com.zerored.sentinel.reference.ReferenceFormat.matches(id,"[A-Za-z0-9._-]{1,96}")
                     || !com.zerored.sentinel.reference.ReferenceFormat.matches(referenceSource,"[a-z][a-z0-9-]{0,47}")
-                    || expiresAt == null || retention == null || retention.isNegative() || retention.isZero()
+                    || expiresAt == null || collectionEndsAt == null || collectionEndsAt.isAfter(expiresAt)
+                    || retention == null || retention.isNegative() || retention.isZero()
                     || retention.compareTo(Duration.ofDays(3650)) > 0) {
                 throw new IllegalArgumentException("A bounded acquisition grant and reference source are required");
             }
@@ -66,6 +74,8 @@ public final class MarketGateway {
     private boolean bssClaim;
     private int granted;
     private boolean shuttingDown;
+    private boolean unopenedEpochUncertain;
+    private boolean releaseLeaseWhenClosed = true;
     private volatile boolean receive = true;
     private long recheck;
 
@@ -93,7 +103,7 @@ public final class MarketGateway {
             finishStop(now);
             return;
         }
-        if (!receive) return;
+        if (!receive || !disarmUnopenedEpoch()) return;
         if (!journal.owns(lease)) {
             retire(now, false);
             state = State.FENCED;
@@ -117,7 +127,8 @@ public final class MarketGateway {
             retire(now, true);
         }
         if (active == null) {
-            if (!now.isBefore(nextConnect) && charges.size() < authority.slots()) open(access, until, now);
+            if (!now.isBefore(nextConnect) && charges.size() < authority.slots()
+                    && charges.stream().noneMatch(Attempt::retirementWritesPending)) open(access, until, now);
             if (active == null) {
                 state = charges.isEmpty() ? State.WAITING : State.UNCERTAIN_CLOSURE;
                 return;
@@ -180,7 +191,7 @@ public final class MarketGateway {
         Instant until = authority.deadline(now);
         if (until == null || roster == null || !lease.scope().equals(roster.scope())
                 || !rights.referenceSource().equals(roster.source())) return null;
-        until = MarketRoster.earlier(until, rights.expiresAt());
+        until = MarketRoster.earlier(until, rights.collectionEndsAt());
         until = MarketRoster.earlier(until, roster.validUntil());
         until = MarketRoster.earlier(until, lastReference.plus(options.maximumOutage()));
         return now.isBefore(until) ? until : null;
@@ -202,15 +213,28 @@ public final class MarketGateway {
             delay(now);
             return;
         }
-        var stream = journal.open(lease, access.session().generation(), access.session().revision(),
-                access.session().sessionId(), until);
-        if (stream == null || !clock.instant().isBefore(until)) {
+        Stream stream;
+        try {
+            stream = journal.open(lease, access.session().generation(), access.session().revision(),
+                    access.session().sessionId(), until);
+        } catch (DataAccessException | TransactionException uncertain) {
+            // A commit may have armed an epoch even though no socket construction was attempted.
+            unopenedEpochUncertain = true;
+            delay(now);
+            return;
+        }
+        if (stream == null) {
             delay(now);
             return;
         }
         var slot = new Attempt(stream, now, roster, until);
         charges.add(slot);
         active = slot;
+        if (!clock.instant().isBefore(until)) {
+            slot.closed = true;
+            retire(clock.instant(), false);
+            return;
+        }
         try {
             broker.connect(access, slot).whenComplete((opened, failure) -> slot.upgrade = failure == null && opened != null
                     ? opened : new BrokerSocket.Upgrade(null, BrokerSocket.Failure.UNCERTAIN));
@@ -238,17 +262,51 @@ public final class MarketGateway {
                     || slot.channel != null && due(now, slot.traffic, options.idleTimeout()))) {
                 retire(now, true);
             }
-            if (slot.retired != null && slot.channel != null && !slot.closed) {
-                if (!slot.closeSent) {
-                    slot.closeSent = true;
-                    try { slot.channel.close(); } catch (RuntimeException ignored) { }
-                }
-                if (!slot.aborted && due(now, slot.retired, options.closeTimeout())) {
-                    slot.aborted = true;
-                    try { slot.channel.abort(); } catch (RuntimeException ignored) { }
-                }
+            if (slot.retired != null) {
+                driveClose(slot, now);
+                persistRetirement(slot);
             }
-            if (slot.closed) charges.remove(slot);
+            if (slot.closed && !slot.retirementWritesPending()) charges.remove(slot);
+        }
+    }
+
+    private void driveClose(Attempt slot, Instant now) {
+        if (slot.channel == null || slot.closed) return;
+        if (!slot.closeSent) {
+            slot.closeSent = true;
+            try { slot.channel.close(); } catch (RuntimeException ignored) { }
+        }
+        if (!slot.closed && !slot.aborted && due(now, slot.retired, options.closeTimeout())) {
+            slot.aborted = true;
+            try { slot.channel.abort(); } catch (RuntimeException ignored) { }
+        }
+    }
+
+    private void persistRetirement(Attempt slot) {
+        try {
+            if (!slot.disarmed) {
+                journal.disarm(slot.stream);
+                slot.disarmed = true;
+            }
+            if (slot.gapOwed) {
+                long lost = slot.overflow.get();
+                journal.gap(lease, slot.stream.epoch(), lost == 0 ? Reason.TRANSPORT_GAP : Reason.QUEUE_OVERFLOW,
+                        lost == 0 ? null : lost);
+                slot.gapOwed = false;
+            }
+        } catch (DataAccessException | TransactionException unavailable) {
+            // The charged attempt remains visible to the control loop for exact cleanup.
+        }
+    }
+
+    private boolean disarmUnopenedEpoch() {
+        if (!unopenedEpochUncertain) return true;
+        try {
+            journal.disarmUnopened(lease);
+            unopenedEpochUncertain = false;
+            return true;
+        } catch (DataAccessException | TransactionException unavailable) {
+            return false;
         }
     }
 
@@ -294,12 +352,9 @@ public final class MarketGateway {
         if (slot == null) return;
         active = null;
         slot.retired = now;
-        journal.disarm(slot.stream);
-        if (gap) {
-            long lost = slot.overflow.get();
-            journal.gap(lease, slot.stream.epoch(), lost == 0 ? Reason.TRANSPORT_GAP : Reason.QUEUE_OVERFLOW,
-                    lost == 0 ? null : lost);
-        }
+        slot.gapOwed = gap;
+        driveClose(slot, now);
+        persistRetirement(slot);
         delay(now);
     }
 
@@ -316,7 +371,12 @@ public final class MarketGateway {
 
     /** Call after stopping the receipt source and draining the intake queue. */
     public synchronized void stop() {
+        stop(true);
+    }
+
+    synchronized void stop(boolean releaseLease) {
         shuttingDown = true;
+        releaseLeaseWhenClosed = releaseLease;
         finishStop(clock.instant());
     }
 
@@ -328,7 +388,7 @@ public final class MarketGateway {
     private void finishStop(Instant now) {
         state = State.STOPPING;
         retire(now, false);
-        if (!charges.isEmpty()) return;
+        if (!charges.isEmpty() || !disarmUnopenedEpoch()) return;
         if (bssClaim || claiming) {
             try {
                 bss.release(lease.owner());
@@ -338,7 +398,12 @@ public final class MarketGateway {
                 return; // The exact claim and SQL owner remain in place until a safe retry or external fence.
             }
         }
-        if (journal.release(lease)) state = State.STOPPED;
+        if (!releaseLeaseWhenClosed) return;
+        try {
+            if (journal.release(lease) || !journal.owns(lease)) state = State.STOPPED;
+        } catch (DataAccessException | TransactionException unavailable) {
+            // The serialized loop can retry the exact owner release after storage recovers.
+        }
     }
 
     public void committed(Result result) {
@@ -378,12 +443,11 @@ public final class MarketGateway {
         private final Instant started;
         private final AtomicLong frames = new AtomicLong();
         private final AtomicLong overflow = new AtomicLong();
-    private final AtomicLong withheld = new AtomicLong();
         private final ConcurrentHashMap<Long, Instant> observed = new ConcurrentHashMap<>();
         private volatile Instant traffic;
         private volatile boolean closed, failed;
         private volatile BrokerSocket.Upgrade upgrade;
-        private boolean upgradeApplied, closeSent, aborted;
+        private boolean upgradeApplied, closeSent, aborted, disarmed, gapOwed;
         private Instant retired;
         private BrokerSocket.Channel channel;
         private final java.util.Map<Long,Binding> bindingHistory = new java.util.HashMap<>();
@@ -397,6 +461,10 @@ public final class MarketGateway {
             traffic = now;
             bindingHistory.putAll(basis.authorized());
             authorizedUntil = until;
+        }
+
+        private boolean retirementWritesPending() {
+            return retired != null && (!disarmed || gapOwed);
         }
 
         private boolean compatible(MarketRoster next) {

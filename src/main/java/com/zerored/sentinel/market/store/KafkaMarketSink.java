@@ -7,6 +7,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.List;
 import java.util.Properties;
 import java.util.Set;
@@ -17,7 +18,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import com.zerored.sentinel.reference.ReferenceFormat;
+import org.apache.kafka.clients.admin.Admin;
+import org.apache.kafka.clients.admin.DescribeTopicsOptions;
 import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.common.acl.AclOperation;
+import org.apache.kafka.common.config.ConfigResource;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
@@ -91,16 +96,51 @@ public final class KafkaMarketSink implements Sink {
         config.put(ProducerConfig.ENABLE_METRICS_PUSH_CONFIG, "false");
     }
 
+    public void verifyTopic(int replicas, int minimumInSync, Duration retention) {
+        var settings = new Properties();
+        settings.putAll(config);
+        settings.put("default.api.timeout.ms", Long.toString(deadline.toMillis()));
+        var resource = new ConfigResource(ConfigResource.Type.TOPIC, topic);
+        boolean secured = config.containsKey("security.protocol");
+        try (var admin = Admin.create(settings)) {
+            var options = new DescribeTopicsOptions().includeAuthorizedOperations(secured);
+            var description = admin.describeTopics(List.of(topic), options).topicNameValues().get(topic)
+                    .get(deadline.toMillis(), TimeUnit.MILLISECONDS);
+            var topicConfig = admin.describeConfigs(List.of(resource)).values().get(resource)
+                    .get(deadline.toMillis(), TimeUnit.MILLISECONDS);
+            var operations = description.authorizedOperations();
+            if (secured && (operations == null || !operations.contains(AclOperation.WRITE))) throw new IllegalStateException();
+            int configuredMinIsr = Integer.parseInt(topicConfig.get("min.insync.replicas").value());
+            if (configuredMinIsr < minimumInSync || description.isInternal() || description.partitions().isEmpty()
+                    || description.partitions().stream().anyMatch(p -> p.leader() == null
+                            || p.replicas().size() < replicas || p.isr().size() < configuredMinIsr)
+                    || !"delete".equals(topicConfig.get("cleanup.policy").value())) {
+                throw new IllegalStateException();
+            }
+            long topicRetention = Long.parseLong(topicConfig.get("retention.ms").value());
+            if (topicRetention <= 0 || topicRetention > retention.toMillis()) throw new IllegalStateException();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Sentinel Kafka preflight was interrupted");
+        } catch (ExecutionException | TimeoutException | RuntimeException unavailable) {
+            throw new IllegalStateException("Sentinel Kafka topic, retention, or replication readiness failed");
+        }
+    }
+
+    @Override public void prepare() {
+        if (producer == null) producer = new KafkaProducer<>(config, new StringSerializer(), new ByteArraySerializer());
+        if (!initialized) {
+            producer.initTransactions();
+            initialized = true;
+        }
+    }
+
     @Override public List<MarketJournal.Ack> publish(List<Delivery> events) throws DeliveryFailure {
         if (fenced) throw new DeliveryFailure(null, true);
         var sent = new ArrayList<Future<RecordMetadata>>(events.size());
         UUID current = null;
         try {
-            if (producer == null) producer = new KafkaProducer<>(config, new StringSerializer(), new ByteArraySerializer());
-            if (!initialized) {
-                producer.initTransactions();
-                initialized = true;
-            }
+            prepare();
             producer.beginTransaction();
             long end = System.nanoTime() + deadline.toNanos();
             for (var event : events) {

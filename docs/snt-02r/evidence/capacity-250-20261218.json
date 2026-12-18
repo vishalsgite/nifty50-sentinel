@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "scope": "SYNTHETIC",
+  "recordedDate": "2026-12-18",
+  "baselineRevision": "9ea61d708d5eac7bcf49ee5442acfdd7dd1a1bbb",
+  "fixture": "50 qualified synthetic cash listings. Uneven activity, variable depth and volume, exact adjacent repeats, and deterministic late source seconds.",
+  "workload": "18,750 offered observations at 250/sec for 75 seconds. Counts exclude 50 accepted warmup observations per trial.",
+  "sqlBoundary": "Complete frame callback to return of SQL commit.",
+  "combinedBoundary": "Complete frame callback to the later of persisted Kafka acknowledgement or independent read-committed Kafka receipt.",
+  "java": "21.0.9",
+  "postgres": "16.16",
+  "kafkaBroker": "3.9.0, RF=1",
+  "kafkaClient": "4.2.2",
+  "trials": [
+    {
+      "id": "candidate-targeted",
+      "sqlP99AtMost250Ms": true,
+      "combinedP99AtMost250Ms": false,
+      "unseenKafkaIds": 0,
+      "drainMs": 116,
+      "milliseconds": {
+        "receiveToBoth": {
+          "max": 417.6072,
+          "p95": 178.7864,
+          "n": 17308,
+          "p50": 91.6982,
+          "p99": 296.8024,
+          "missingStage": 0
+        },
+        "sqlTransaction": {
+          "max": 222.2131,
+          "p95": 47.1584,
+          "n": 17308,
+          "p50": 20.5226,
+          "p99": 85.9494,
+          "missingStage": 0
+        },
+        "receiveToSql": {
+          "max": 310.863,
+          "p95": 89.4154,
+          "n": 17308,
+          "p50": 45.9986,
+          "p99": 163.5023,
+          "missingStage": 0
+        },
+        "sqlToKafkaAck": {
+          "max": 278.3964,
+          "p95": 66.347,
+          "n": 17308,
+          "p50": 33.985,
+          "p99": 128.7366,
+          "missingStage": 0
+        },
+        "receiveToIndependentBoth": {
+          "max": 417.6072,
+          "p95": 178.7864,
+          "n": 17308,
+          "p50": 91.6982,
+          "p99": 296.8024,
+          "missingStage": 0
+        },
+        "receiveToNormalizeStart": {
+          "max": 222.1092,
+          "p95": 30.1583,
+          "n": 18750,
+          "p50": 7.8851,
+          "p99": 64.5604,
+          "missingStage": 0
+        },
+        "normalize": {
+          "max": 3.3752,
+          "p95": 0.2817,
+          "n": 18750,
+          "p50": 0.0781,
+          "p99": 0.6632,
+          "missingStage": 0
+        },
+        "normalizeToSqlStart": {
+          "max": 29.1102,
+          "p95": 25.9432,
+          "n": 18750,
+          "p50": 15.5685,
+          "p99": 26.9564,
+          "missingStage": 0
+        },
+        "offeredToReceive": {
+          "max": 55.5204,
+          "p95": 30.5244,
+          "n": 18750,
+          "p50": 14.8156,
+          "p99": 35.4871,
+          "missingStage": 0
+        },
+        "receiveToKafkaObserver": {
+          "max": 406.2433,
+          "p95": 166.5923,
+          "n": 17308,
+          "p50": 83.7954,
+          "p99": 275.9492,
+          "missingStage": 0
+        }
+      },
+      "unreconciled": 0,
+      "terminalIntakeBacklog": 0,
+      "rejected": 0,
+      "actualOfferedPerSec": 250,
+      "seconds": 75,
+      "gcMs": 184,
+      "heapPeakMiB": 69,
+      "rate": 250,
+      "offered": 18750,
+      "scheduledDuplicates": 1442,
+      "peakDurablePublicationBacklog": 90,
+      "retryBatches": 0,
+      "missing": 0,
+      "controlErrors": 0,
+      "duplicates": 1442,
+      "gcCount": 45,
+      "accepted": 17308,
+      "received": 18750,
+      "extraPhysicalKafka": 0,
+      "terminalPublicationBacklog": 0,
+      "peakQueuedFrames": 15,
+      "sqlObservationRelationDeltaBytes": 38764544,
+      "kafkaTopicLogBytes": 43749008,
+      "processCpuMs": 42609
+    },
+    {
+      "id": "candidate-confirmation",
+      "sqlP99AtMost250Ms": true,
+      "combinedP99AtMost250Ms": false,
+      "unseenKafkaIds": 0,
+      "drainMs": 96,
+      "milliseconds": {
+        "receiveToBoth": {
+          "p95": 168.7826,
+          "n": 17308,
+          "p50": 86.9152,
+          "p99": 505.068,
+          "missingStage": 0,
+          "max": 885.8054
+        },
+        "sqlTransaction": {
+          "p95": 41.2601,
+          "n": 17308,
+          "p50": 17.4197,
+          "p99": 112.3692,
+          "missingStage": 0,
+          "max": 241.9965
+        },
+        "receiveToSql": {
+          "p95": 84.0391,
+          "n": 17308,
+          "p50": 43.1139,
+          "p99": 183.915,
+          "missingStage": 0,
+          "max": 392.1765
+        },
+        "sqlToKafkaAck": {
+          "p95": 68.3893,
+          "n": 17308,
+          "p50": 33.0094,
+          "p99": 265.4453,
+          "missingStage": 0,
+          "max": 449.454
+        },
+        "receiveToIndependentBoth": {
+          "p95": 168.7826,
+          "n": 17308,
+          "p50": 86.9152,
+          "p99": 505.068,
+          "missingStage": 0,
+          "max": 885.8054
+        },
+        "receiveToNormalizeStart": {
+          "p95": 26.9732,
+          "n": 18750,
+          "p50": 6.7305,
+          "p99": 58.8578,
+          "missingStage": 0,
+          "max": 227.3115
+        },
+        "normalize": {
+          "p95": 0.2562,
+          "n": 18750,
+          "p50": 0.0766,
+          "p99": 0.6552,
+          "missingStage": 0,
+          "max": 8.3738
+        },
+        "normalizeToSqlStart": {
+          "p95": 25.7971,
+          "n": 18750,
+          "p50": 15.403,
+          "p99": 26.8595,
+          "missingStage": 0,
+          "max": 59.4853
+        },
+        "offeredToReceive": {
+          "p95": 30.4872,
+          "n": 18750,
+          "p50": 14.7463,
+          "p99": 35.7656,
+          "missingStage": 0,
+          "max": 71.5472
+        },
+        "receiveToKafkaObserver": {
+          "p95": 154.5834,
+          "n": 17308,
+          "p50": 78.5332,
+          "p99": 475.464,
+          "missingStage": 0,
+          "max": 838.1879
+        }
+      },
+      "unreconciled": 0,
+      "terminalIntakeBacklog": 0,
+      "rejected": 0,
+      "actualOfferedPerSec": 250,
+      "seconds": 75,
+      "gcMs": 362,
+      "heapPeakMiB": 79,
+      "rate": 250,
+      "offered": 18750,
+      "scheduledDuplicates": 1442,
+      "peakDurablePublicationBacklog": 175,
+      "retryBatches": 0,
+      "missing": 0,
+      "controlErrors": 0,
+      "duplicates": 1442,
+      "gcCount": 65,
+      "accepted": 17308,
+      "received": 18750,
+      "extraPhysicalKafka": 0,
+      "terminalPublicationBacklog": 0,
+      "peakQueuedFrames": 15,
+      "sqlObservationRelationDeltaBytes": 38772736,
+      "kafkaTopicLogBytes": 43784409,
+      "processCpuMs": 41703
+    },
+    {
+      "id": "unchanged-baseline-control",
+      "sqlP99AtMost250Ms": true,
+      "combinedP99AtMost250Ms": false,
+      "unseenKafkaIds": 0,
+      "drainMs": 96,
+      "milliseconds": {
+        "receiveToBoth": {
+          "p95": 178.809,
+          "n": 17308,
+          "p50": 90.8833,
+          "p99": 313.0287,
+          "missingStage": 0,
+          "max": 452.8667
+        },
+        "sqlTransaction": {
+          "p95": 40.7558,
+          "n": 17308,
+          "p50": 20.1455,
+          "p99": 73.4038,
+          "missingStage": 0,
+          "max": 133.3674
+        },
+        "receiveToSql": {
+          "p95": 83.4735,
+          "n": 17308,
+          "p50": 46.5519,
+          "p99": 135.2051,
+          "missingStage": 0,
+          "max": 245.568
+        },
+        "sqlToKafkaAck": {
+          "p95": 74.2298,
+          "n": 17308,
+          "p50": 33.9132,
+          "p99": 161.0028,
+          "missingStage": 0,
+          "max": 259.3631
+        },
+        "receiveToIndependentBoth": {
+          "p95": 178.809,
+          "n": 17308,
+          "p50": 90.8833,
+          "p99": 313.0287,
+          "missingStage": 0,
+          "max": 452.8667
+        },
+        "receiveToNormalizeStart": {
+          "p95": 29.4538,
+          "n": 18750,
+          "p50": 8.2141,
+          "p99": 51.1531,
+          "missingStage": 0,
+          "max": 121.4271
+        },
+        "normalize": {
+          "p95": 0.311,
+          "n": 18750,
+          "p50": 0.0793,
+          "p99": 0.659,
+          "missingStage": 0,
+          "max": 6.8487
+        },
+        "normalizeToSqlStart": {
+          "p95": 25.7795,
+          "n": 18750,
+          "p50": 15.4578,
+          "p99": 26.9103,
+          "missingStage": 0,
+          "max": 30.2525
+        },
+        "offeredToReceive": {
+          "p95": 30.4678,
+          "n": 18750,
+          "p50": 14.7782,
+          "p99": 35.3886,
+          "missingStage": 0,
+          "max": 40.1473
+        },
+        "receiveToKafkaObserver": {
+          "p95": 156.0485,
+          "n": 17308,
+          "p50": 83.5026,
+          "p99": 283.8602,
+          "missingStage": 0,
+          "max": 441.2464
+        }
+      },
+      "unreconciled": 0,
+      "terminalIntakeBacklog": 0,
+      "rejected": 0,
+      "actualOfferedPerSec": 250,
+      "seconds": 75,
+      "gcMs": 259,
+      "heapPeakMiB": 95,
+      "rate": 250,
+      "offered": 18750,
+      "scheduledDuplicates": 1442,
+      "peakDurablePublicationBacklog": 94,
+      "retryBatches": 0,
+      "missing": 0,
+      "controlErrors": 0,
+      "duplicates": 1442,
+      "gcCount": 41,
+      "accepted": 17308,
+      "received": 18750,
+      "extraPhysicalKafka": 0,
+      "terminalPublicationBacklog": 0,
+      "peakQueuedFrames": 7,
+      "sqlObservationRelationDeltaBytes": 38764544,
+      "kafkaTopicLogBytes": 43753269,
+      "processCpuMs": 43984
+    }
+  ]
+}

@@ -7,6 +7,7 @@ The twelve published SNT-00 research documents retain their original contents an
 | Topic | Document |
 | --- | --- |
 | Project purpose and current boundary | [Repository README](../README.md) · [Agent instructions](../AGENTS.md) |
+| SNT-02R guarded startup and pilot readiness | [Acceptance, activation, preflight, verification and pilot runbook](snt-02r/README.md) |
 | SNT-02 broker-free acquisition and durability | [Architecture, contracts, qualification and handoff](snt-02/README.md) |
 | SNT-01 implemented foundation | [Reference architecture, configuration, schema, contracts and evidence](snt-01/README.md) |
 | Architecture entry points and ownership | [Architecture index](architecture/README.md) |

@@ -25,6 +25,13 @@ public final class MarketIntake implements AutoCloseable {
         default void committed(Result receipt, long commitNanos) {}
         default void retry() {}
         default void unreconciled(List<Receipt> receipts) {}
+        default void unprocessedFrames(int frames) {}
+    }
+
+    public record Drain(boolean workerTerminated, long unprocessedFrames, long unverifiedReceipts) {
+        public boolean complete() {
+            return workerTerminated && unprocessedFrames == 0 && unverifiedReceipts == 0;
+        }
     }
 
     private final MarketJournal journal;
@@ -34,6 +41,8 @@ public final class MarketIntake implements AutoCloseable {
     private final Witness witness;
     private final ArrayBlockingQueue<Frame> queue;
     private final AtomicLong peak = new AtomicLong();
+    private final AtomicLong unverified = new AtomicLong();
+    private volatile int unprocessed;
     private final Thread worker;
     private volatile boolean accepting = true;
     private volatile int inFlight;
@@ -77,7 +86,7 @@ public final class MarketIntake implements AutoCloseable {
                         witness.retry();
                         Thread.sleep(Duration.ofMillis(100));
                     } else {
-                        witness.unreconciled(List.copyOf(batch));
+                        reportUnverified(batch);
                         try {
                             journal.gap(lease, null, Reason.TRANSPORT_GAP,
                                     batch.stream().map(r -> r.delivery().frame()).distinct().count());
@@ -88,10 +97,23 @@ public final class MarketIntake implements AutoCloseable {
                 }
             }
         } catch (InterruptedException cancelled) {
-            if (!batch.isEmpty()) witness.unreconciled(List.copyOf(batch));
-            inFlight = 0;
+            reportUnverified(batch);
             Thread.currentThread().interrupt();
+        } finally {
+            synchronized (this) {
+                accepting = false;
+                unprocessed = queue.size();
+                queue.clear();
+                inFlight = 0;
+            }
+            if (unprocessed > 0) witness.unprocessedFrames(unprocessed);
         }
+    }
+
+    private void reportUnverified(List<Receipt> batch) {
+        if (batch.isEmpty()) return;
+        unverified.addAndGet(batch.size());
+        witness.unreconciled(List.copyOf(batch));
     }
 
     private void fill(List<Receipt> batch) throws InterruptedException {
@@ -123,7 +145,9 @@ public final class MarketIntake implements AutoCloseable {
         return false;
     }
 
-    @Override public void close() {
+    public Drain drainStatus() { return new Drain(!worker.isAlive(), unprocessed, unverified.get()); }
+
+    public Drain drain() {
         synchronized (this) { accepting = false; }
         try {
             if (!worker.join(settings.drainTimeout())) worker.interrupt();
@@ -131,5 +155,8 @@ public final class MarketIntake implements AutoCloseable {
             worker.interrupt();
             Thread.currentThread().interrupt();
         }
+        return drainStatus();
     }
+
+    @Override public void close() { drain(); }
 }

@@ -30,8 +30,8 @@ public record SentinelSettings(
         @Valid @DefaultValue Bss bss) {
 
     public SentinelSettings {
-        if (provider.liveEnabled() || messaging.enabled() || bss.enabled()) {
-            throw new IllegalArgumentException("SNT-01 requires provider.live-enabled, messaging.enabled and bss.enabled to be false");
+        if (provider.liveEnabled() != messaging.enabled() || provider.liveEnabled() != bss.enabled()) {
+            throw new IllegalArgumentException("Provider, messaging and BSS live switches must agree");
         }
         if (access.authoritativeReads() && (access.readBearer().isEmpty()
                 || reference.sources().values().stream().noneMatch(s -> s.scope() == Scope.AUTHORITATIVE))) {

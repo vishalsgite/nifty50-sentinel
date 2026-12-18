@@ -1,0 +1,62 @@
+schema-version: 1
+service: nifty50-sentinel
+extends: snt02-market-requirements.yml
+default-release-profile: reference-only
+acquisition-defaults:
+  SENTINEL_PROVIDER_LIVE_ENABLED: false
+  SENTINEL_BSS_ENABLED: false
+  SENTINEL_MESSAGING_ENABLED: false
+  SENTINEL_ACQUISITION_ENABLED: false
+activation:
+  mode: owner-authorized-read-only-pilot
+  required-scope: AUTHORITATIVE
+  required-effective-cash-members: 50
+  owner-approval: exact-byte-ed25519-v1
+  key-pin: separately-provisioned-owner-public-key-sha256
+  signed-bindings:
+    - installation-and-index
+    - reference-source-and-artifact-sha256
+    - calendar-artifact-sha256-and-continuous-window
+    - rights-id-expiry-and-retention
+    - database-url-hash-database-schema-and-role
+    - kafka-bootstrap-and-observation-topic
+    - bss-https-endpoint-consumer-and-account
+    - broker-api-key-hash-and-socket-cap
+    - bounded-pending-observations
+  secret-values: protected-external-config-only
+  fixture-activation: separate-test-classpath
+database:
+  migration-versions: [1, 2, 3, 4]
+  roles: [migration-owner, reference-importer, acquisition-runtime, restricted-recovery-and-retention]
+  runtime-durability-settings:
+    synchronous_commit: "on"
+    fsync: "on"
+    full_page_writes: "on"
+  runtime-storage: durable-sentinel-postgresql-data-and-wal
+  raw-broker-payload-storage: disabled
+kafka:
+  topic: "<sentinel-topic-prefix>.observation.v1"
+  transactional-id: "sentinel-<installation>-market-authoritative"
+  transport: [SSL, SASL_SSL]
+  hostname-verification: required
+  topic-write-and-config-description: verified-preflight
+  replication-factor-minimum: 3
+  min-insync-replicas-minimum: 2
+  cleanup-policy: delete
+  kafka-and-backup-purge: owner-approved-and-independently-verified
+broker-session-service:
+  transport: approved-https-host-and-trust
+  consumer: sentinel
+  positive-exact-claim: required-before-upgrade
+  planned-physical-sockets: 1
+  uncertain-socket: retain-charge-and-escalate
+  manual-authentication-owner: bss
+readiness:
+  liveness: /actuator/health/liveness
+  application: /actuator/health/readiness
+  business-status: /api/v1/market/status
+  metrics: /actuator/metrics
+  ingress: private
+  broker-free: reference-readiness
+  active: owned-database-and-all-50-fresh-durable-coverage-and-publication
+shutdown-order: [stop-receipt, drain-intake, drain-outbox, confirm-socket-close, release-confirmed-bss-claim, release-exact-sql-owner]

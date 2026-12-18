@@ -199,6 +199,75 @@ class MarketGatewayTest {
         assertThat(rig.group.owner("mbdc-fixture")).isEqualTo(incumbent);
     }
 
+    @Test
+    void retriesExactDisarmAfterStorageOutageDuringStop() {
+        var rig = new Rig(1);
+        rig.cycle(3);
+        var committedDisarm = new java.util.concurrent.atomic.AtomicBoolean();
+        doThrow(new org.springframework.dao.DataAccessResourceFailureException("fixture storage interruption"))
+                .doAnswer(call -> {
+                    committedDisarm.set(true);
+                    return null;
+                }).when(rig.journal).disarm(any(Stream.class));
+        when(rig.journal.release(rig.lease)).thenAnswer(call -> committedDisarm.get());
+
+        rig.gateway.stopReceipt();
+        assertThatCode(rig.gateway::stop).doesNotThrowAnyException();
+        rig.cycle(4);
+        verify(rig.journal, times(2)).disarm(any(Stream.class));
+        assertThat(rig.socket.latest().closeCalls).isOne();
+        assertThat(rig.bss.releases).isOne();
+        assertThat(rig.gateway.health().state()).isEqualTo(MarketGateway.State.STOPPED);
+    }
+
+    @Test
+    void disarmsWhenTheDeadlinePassesDuringTheDatabaseOpen() {
+        var rig = new Rig(1);
+        var opened = new AtomicReference<Stream>();
+        when(rig.journal.open(eq(rig.lease), anyLong(), anyLong(), any(UUID.class), any(Instant.class)))
+                .thenAnswer(call -> {
+                    var stream = new Stream(rig.lease, 1, call.getArgument(1), call.getArgument(3));
+                    opened.set(stream);
+                    rig.clock.advance(10_000);
+                    return stream;
+                });
+        rig.cycle(1);
+        rig.gateway.stop();
+        rig.cycle(3);
+
+        assertThat(rig.socket.links).isEmpty();
+        verify(rig.journal).disarm(opened.get());
+        assertThat(rig.bss.releases).isOne();
+        assertThat(rig.gateway.health().state()).isEqualTo(MarketGateway.State.STOPPED);
+    }
+
+    @Test
+    void doesNotCreateASocketWhenTheSqlOpenOutcomeIsUnknown() {
+        var rig = new Rig(1);
+        when(rig.journal.open(eq(rig.lease), anyLong(), anyLong(), any(UUID.class), any(Instant.class)))
+                .thenThrow(new org.springframework.dao.DataAccessResourceFailureException("fixture commit acknowledgement lost"));
+
+        assertThatCode(() -> rig.cycle(1)).doesNotThrowAnyException();
+        assertThat(rig.socket.links).isEmpty();
+        rig.gateway.stop();
+        rig.cycle(3);
+        verify(rig.journal).disarmUnopened(rig.lease);
+        assertThat(rig.bss.releases).isOne();
+        assertThat(rig.gateway.health().state()).isEqualTo(MarketGateway.State.STOPPED);
+    }
+
+    @Test
+    void countsFramesWithheldAfterTheReceiptGateCloses() {
+        var rig = new Rig(1);
+        rig.cycle(3);
+        rig.gateway.stopReceipt();
+        rig.socket.latest().emit(frame(packet(token(1), T.getEpochSecond(), T.getEpochSecond(),
+                12500, 5, 200, 20, 30, 0)));
+
+        assertThat(rig.frames).isEmpty();
+        assertThat(rig.gateway.health().withheldFrames()).isOne();
+    }
+
     private static final class Rig {
         final MutableClock clock = new MutableClock();
         final Lease lease = new Lease(Scope.SYNTHETIC,UUID.randomUUID(),1);
@@ -208,10 +277,10 @@ class MarketGatewayTest {
         final AtomicReference<MarketRoster> roster = new AtomicReference<>(roster(T));
         final ArrayList<MarketNormalizer.Frame> frames = new ArrayList<>();
         final MarketGateway gateway;
+        final MarketJournal journal = mock(MarketJournal.class);
 
         Rig(int slots) {
             bss = new Bss(clock,"sentinel",slots,group);
-            var journal = mock(MarketJournal.class);
             var epochs = new AtomicLong();
             when(journal.owns(lease)).thenReturn(true);
             when(journal.open(eq(lease),anyLong(),anyLong(),any(UUID.class),any(Instant.class))).thenAnswer(i ->

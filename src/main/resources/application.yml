@@ -33,7 +33,7 @@ management:
         enabled: true
       group:
         readiness:
-          include: readinessState,db
+          include: readinessState,db,marketAcquisition
   metrics:
     tags:
       application: ${spring.application.name}
@@ -50,8 +50,10 @@ sentinel:
     file: ${SENTINEL_IMPORT_FILE:}
     sha256: ${SENTINEL_IMPORT_SHA256:}
   provider:
-    live-enabled: false
+    live-enabled: ${SENTINEL_PROVIDER_LIVE_ENABLED:false}
   messaging:
-    enabled: false
+    enabled: ${SENTINEL_MESSAGING_ENABLED:false}
   bss:
-    enabled: false
+    enabled: ${SENTINEL_BSS_ENABLED:false}
+  acquisition:
+    enabled: ${SENTINEL_ACQUISITION_ENABLED:false}

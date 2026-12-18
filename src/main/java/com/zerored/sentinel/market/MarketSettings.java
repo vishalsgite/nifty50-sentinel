@@ -19,7 +19,12 @@ public record MarketSettings(@DefaultValue("false") boolean enabled,
                              @Valid @DefaultValue Buffers buffers,
                              @Valid @DefaultValue Kafka kafka,
                              @Valid @DefaultValue Rights rights,
-                             @Valid @DefaultValue CalendarInput calendar) {
+                             @Valid @DefaultValue CalendarInput calendar,
+                             @DefaultValue ActivationApproval.Fileset approval,
+                             @DefaultValue("30s") Duration startupTimeout) {
+    public MarketSettings {
+        duration(startupTimeout, 1000, 120_000, "startup timeout");
+    }
     public record Broker(@DefaultValue("wss://ws.kite.trade/") URI websocket,
                          String owner, String account, String application, String apiKey, String consumerBearer,
                          @DefaultValue("1") @Min(1) @Max(3) int maximumSockets,

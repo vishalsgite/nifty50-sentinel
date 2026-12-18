@@ -6,8 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 import com.zerored.sentinel.market.MarketData.Event;
+import com.zerored.sentinel.market.MarketData.Observation;
 import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.TransactionException;
 
@@ -20,6 +22,7 @@ public final class MarketOutbox {
     public record Outcome(Status status, int acknowledged) {}
 
     public interface Sink extends AutoCloseable {
+        default void prepare() {}
         List<MarketJournal.Ack> publish(List<Delivery> events) throws DeliveryFailure;
         @Override void close();
     }
@@ -48,16 +51,23 @@ public final class MarketOutbox {
     private final int size;
     private final Clock clock;
     private final BooleanSupplier mayPublish;
+    private final Predicate<Observation> permittedObservation;
     private final Witness witness;
 
     public MarketOutbox(MarketJournal journal, Lease lease, Sink sink, int size, Clock clock,
                         BooleanSupplier mayPublish, Witness witness) {
+        this(journal, lease, sink, size, clock, mayPublish, observation -> true, witness);
+    }
+
+    public MarketOutbox(MarketJournal journal, Lease lease, Sink sink, int size, Clock clock,
+                        BooleanSupplier mayPublish, Predicate<Observation> permittedObservation, Witness witness) {
         this.journal = journal;
         this.lease = lease;
         this.sink = sink;
         this.size = size;
         this.clock = clock;
         this.mayPublish = mayPublish;
+        this.permittedObservation = permittedObservation;
         this.witness = witness;
     }
 
@@ -70,9 +80,12 @@ public final class MarketOutbox {
             Instant now = clock.instant();
             var batch = new ArrayList<Delivery>();
             for (var row : rows) {
-                if (now.isBefore(row.retainUntil())) batch.add(new Delivery(row.id(), row.key(),
-                        new Event(1, row.observation(), row.durableSeenAt())));
-                else journal.terminal(lease, row.id(), Reason.EXPIRED_RIGHTS);
+                if (!now.isBefore(row.retainUntil())) {
+                    journal.terminal(lease, row.id(), Reason.EXPIRED_RIGHTS);
+                } else {
+                    if (!permittedObservation.test(row.observation())) return new Outcome(Status.WITHHELD, 0);
+                    batch.add(new Delivery(row.id(), row.key(), new Event(1, row.observation(), row.durableSeenAt())));
+                }
             }
             if (batch.isEmpty()) return new Outcome(Status.QUARANTINED, 0);
             if (!mayPublish.getAsBoolean() || !journal.owns(lease)) return new Outcome(Status.WITHHELD, 0);

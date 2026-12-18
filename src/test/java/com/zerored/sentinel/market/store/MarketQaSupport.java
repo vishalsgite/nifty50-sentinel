@@ -69,6 +69,12 @@ final class MarketQaSupport implements AutoCloseable {
     }
 
     static ConfigurableApplicationContext start(String schema, Path files) {
+        return start(schema, files, Map.of(), context -> {});
+    }
+
+    static ConfigurableApplicationContext start(String schema, Path files, Map<String,Object> settings,
+            org.springframework.context.ApplicationContextInitializer<org.springframework.context.support.GenericApplicationContext>
+                    fixture) {
         String url = System.getenv("SENTINEL_IT_DB_URL");
         if (url == null || !url.matches("jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{2,5}/sentinel_it_[a-f0-9]{12}")
                 || !schema.matches("sentinel_snt02_[a-f0-9]{32}")) {
@@ -90,10 +96,12 @@ final class MarketQaSupport implements AutoCloseable {
         properties.put("sentinel.imports.root",files.toString());
         properties.put("spring.main.banner-mode","off");
         properties.put("logging.level.root","WARN");
+        properties.putAll(settings);
         var app = new SpringApplication(SentinelApplication.class);
         app.setAdditionalProfiles("integration");
         app.setWebApplicationType(WebApplicationType.NONE);
         app.addInitializers(c -> c.getEnvironment().getPropertySources().addFirst(new MapPropertySource("owned-market-fixture",properties)));
+        app.addInitializers(fixture);
         return app.run();
     }
 
@@ -148,10 +156,16 @@ final class MarketQaSupport implements AutoCloseable {
     }
 
     static String newTopic(String label) throws Exception {
+        return newTopic(label, Map.of());
+    }
+
+    static String newTopic(String label, Map<String,String> overrides) throws Exception {
         String name = "sentinel.snt02." + label + "." + UUID.randomUUID().toString().replace("-","");
         try (var admin = Admin.create(Map.of("bootstrap.servers",bootstrap(),"request.timeout.ms","5000",
                 "default.api.timeout.ms","12000"))) {
-            var topic = new NewTopic(name,3,(short)1).configs(Map.of("cleanup.policy","delete","retention.ms","3600000"));
+            var policy = new HashMap<>(Map.of("cleanup.policy","delete","retention.ms","3600000"));
+            policy.putAll(overrides);
+            var topic = new NewTopic(name,3,(short)1).configs(policy);
             admin.createTopics(List.of(topic)).all().get(14,TimeUnit.SECONDS);
         }
         return name;

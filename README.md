@@ -1,6 +1,6 @@
 # NIFTY 50 Sentinel
 
-NIFTY 50 Sentinel owns constituent reference, market intelligence and future forecasting for the effective NSE cash-equity constituents of the NIFTY 50. SNT-01 delivers a standalone reference service with effective and knowledge cuts, audited local imports and read-only versioned queries. SNT-02 adds a verified broker-free cash-equity acquisition foundation with BSS protocol handling, durable journaling, Kafka and candle revision components. Real constituent authority and live startup composition require their own evidence and owner approval. [SNT-02 engineering evidence](docs/snt-02/README.md). [SNT-01 documentation](docs/snt-01/README.md) [Phase tracker](docs/project/PHASE_EXECUTION_TRACKER.md) [Known limitations](docs/project/KNOWN_LIMITATIONS.md).
+NIFTY 50 Sentinel owns constituent reference, market intelligence and future forecasting for the effective NSE cash-equity constituents of the NIFTY 50. SNT-01 delivers a standalone reference service with effective and knowledge cuts, audited local imports and read-only versioned queries. SNT-02 adds a verified broker-free cash-equity acquisition foundation with BSS protocol handling, durable journaling, Kafka and candle revision components. SNT-02R adds default-disabled, owner-bound startup and verifies packaged activation, replay and shutdown using isolated fixtures. Pilot preflight, the real source/rights gates and separate owner approval remain open. [SNT-02R readiness](docs/snt-02r/README.md) [SNT-02 engineering evidence](docs/snt-02/README.md) [SNT-01 documentation](docs/snt-01/README.md) [Phase tracker](docs/project/PHASE_EXECUTION_TRACKER.md) [Known limitations](docs/project/KNOWN_LIMITATIONS.md).
 
 This repository owns its deployment, database, configuration and reference state. BSS owns Kite sessions and socket allocation. S1/S2 remain the market and derivatives lane, GMIE owns external news and context, and Service 3 owns downstream predictions and storage. Sentinel will supply lane C after its forecasts and consumer contract are qualified. [Architecture index](docs/architecture/README.md) [Pinned upstream revisions](docs/project/UPSTREAM_REVISIONS.md).
 
@@ -37,7 +37,7 @@ $headers = @{ Authorization = "Bearer $env:SENTINEL_REFERENCE_READ_BEARER" }
 Invoke-RestMethod 'http://127.0.0.1:8080/api/v1/reference/universe?scope=SYNTHETIC' -Headers $headers
 ```
 
-The output labels the fixture `SYNTHETIC_FIXTURE`. Liveness and database readiness are exposed under `/actuator/health/liveness` and `/actuator/health/readiness`. [Reference query contract](docs/snt-01/REFERENCE_API.md) [Import and audit guide](docs/snt-01/REFERENCE_IMPORT.md).
+The output labels the fixture `SYNTHETIC_FIXTURE`. Liveness and readiness are exposed under `/actuator/health/liveness` and `/actuator/health/readiness`. A provisioned, enabled acquisition also requires fresh all-50 delivery and healthy publication at readiness. [Reference query contract](docs/snt-01/REFERENCE_API.md) [Import and audit guide](docs/snt-01/REFERENCE_IMPORT.md).
 
 ## Research and product requirements
 

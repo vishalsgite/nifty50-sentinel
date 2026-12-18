@@ -34,6 +34,10 @@ public final class MarketMeters implements MarketIntake.Witness, MarketOutbox.Wi
         meters.counter("sentinel.market.ingest.unreconciled").increment(rows.size());
     }
 
+    @Override public void unprocessedFrames(int frames) {
+        meters.counter("sentinel.market.intake.unprocessed.frames").increment(frames);
+    }
+
     @Override public void kafkaAcknowledged(List<MarketOutbox.Delivery> events, long nanos) {
         meters.counter("sentinel.market.kafka.acknowledged").increment(events.size());
     }

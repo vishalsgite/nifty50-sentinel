@@ -97,6 +97,12 @@ public final class MarketCalendar {
         return unknown();
     }
 
+    boolean coversContinuous(MarketRoster roster, Instant from, Instant until, Instant at) {
+        var session = classify(roster, at.truncatedTo(ChronoUnit.SECONDS), at);
+        return session.continuous() && !from.isBefore(session.from()) && !until.isAfter(session.to())
+                && !until.isAfter(edition.expiresAt());
+    }
+
     private boolean known(MarketRoster roster, Instant received) {
         CalendarReference ref = roster.calendar();
         return edition != null && ref != null && edition.scope() == roster.scope() && edition.id().equals(ref.id())

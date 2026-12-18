@@ -42,9 +42,13 @@ class MarketCapacityIT {
     @Test
     void fiveClosedLoopMeasuredWorkloads() throws Exception {
         int limit = Integer.getInteger("sentinel.fixture.maximum-seconds",Integer.MAX_VALUE);
+        int selected = Integer.getInteger("sentinel.fixture.rate", 0);
+        assertThat(selected).isIn(0, 50, 100, 250, 500, 1000);
         int[][] plan = {{50,12},{100,12},{250,75},{500,60},{1000,12}};
         try (var rig = new MarketQaSupport(files)) {
-            for (int[] entry : plan) run(rig, entry[0], Math.min(entry[1],limit));
+            for (int[] entry : plan) {
+                if (selected == 0 || selected == entry[0]) run(rig, entry[0], Math.min(entry[1],limit));
+            }
         }
     }
 

@@ -49,13 +49,45 @@ public class MarketJournal {
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final String p;
+    private final SentinelSettings.Storage storage;
     private final JsonMapper json = ReferenceFormat.mapper();
 
     public MarketJournal(JdbcTemplate jdbc, PlatformTransactionManager manager, SentinelSettings settings) {
         this.jdbc = jdbc;
         tx = new TransactionTemplate(manager);
         tx.setTimeout(4);
-        p = settings.storage().schema() + ".";
+        storage = settings.storage();
+        p = storage.schema() + ".";
+    }
+
+    public void verifyDeploymentDatabase(String role) {
+        var matches = jdbc.queryForObject("""
+                SELECT current_database()=? AND current_user=? AND NOT pg_is_in_recovery()
+                   AND current_setting('transaction_read_only')='off' AND current_setting('synchronous_commit')='on'
+                   AND current_setting('fsync')='on' AND current_setting('full_page_writes')='on'
+                   AND has_schema_privilege(current_user,?,'USAGE')
+                """, Boolean.class, storage.database(), role, storage.schema());
+        if (!Boolean.TRUE.equals(matches)) throw new IllegalStateException("Sentinel database durability or role check failed");
+        if (jdbc.queryForObject("SELECT count(*) FROM " + p
+                + "flyway_schema_history WHERE version IN ('1','2','3','4') AND success", Integer.class) != 4) {
+            throw new IllegalStateException("Sentinel market migrations are incomplete");
+        }
+        for (var table : List.of("market_owner", "market_tail", "market_outbox", "market_receipt", "market_observation",
+                "market_gap")) {
+            var writable = jdbc.queryForObject("""
+                    SELECT relpersistence='p' AND has_table_privilege(current_user,oid,'SELECT')
+                       AND has_table_privilege(current_user,oid,'INSERT')
+                       AND (NOT ? OR has_table_privilege(current_user,oid,'UPDATE'))
+                    FROM pg_class WHERE oid=to_regclass(?)
+                    """, Boolean.class, List.of("market_owner","market_tail","market_outbox").contains(table), p + table);
+            if (!Boolean.TRUE.equals(writable)) throw new IllegalStateException("Sentinel journal permissions or persistence failed");
+        }
+        for (var sequence : List.of("market_outbox_sequence_seq", "market_gap_id_seq")) {
+            if (!Boolean.TRUE.equals(jdbc.queryForObject("SELECT has_sequence_privilege(current_user,?,'USAGE')",
+                    Boolean.class, p + sequence))) {
+                throw new IllegalStateException("Sentinel journal sequence permissions failed");
+            }
+        }
     }
 
     public Lease claim(Scope scope, UUID process) {
@@ -101,12 +133,31 @@ public class MarketJournal {
                 && before.now().isBefore(until);
     }
 
+    public boolean releaseUnstarted(Scope scope, UUID process) {
+        return jdbc.update("UPDATE " + p + """
+                market_owner SET owner_id=NULL WHERE scope=? AND owner_id=? AND authorized_until IS NULL
+                """, scope.name(), process) == 1;
+    }
+
+    public int pendingWithin(Scope scope, int limit) {
+        return Objects.requireNonNull(jdbc.queryForObject("SELECT count(*) FROM (SELECT 1 FROM " + p + """
+                market_outbox WHERE scope=? AND acknowledged_at IS NULL AND terminal_reason IS NULL LIMIT ?) AS bounded
+                """, Integer.class, scope.name(), (long) limit + 1));
+    }
+
     public void disarm(Stream stream) {
         var lease = stream.lease();
         jdbc.update("UPDATE " + p + """
                 market_owner SET authorized_until=NULL WHERE scope=? AND owner_id=? AND process_epoch=?
                 AND transport_epoch=?
                 """, lease.scope().name(), lease.owner(), lease.processEpoch(), stream.epoch());
+    }
+
+    /** Only for an ambiguous SQL open when the serialized owner has not attempted that socket. */
+    public void disarmUnopened(Lease lease) {
+        jdbc.update("UPDATE " + p + """
+                market_owner SET authorized_until=NULL WHERE scope=? AND owner_id=? AND process_epoch=?
+                """, lease.scope().name(), lease.owner(), lease.processEpoch());
     }
 
     public boolean release(Lease lease) {
