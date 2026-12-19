@@ -1,0 +1,59 @@
+{
+  "sealedSource": "48b2fb7c3a67463a22509fd513dbb70ef6790c68",
+  "testSource": "de719c80e8a3c2bafc2fa25e232f593d03271dde",
+  "sealedArtifactSha256": "6bbc351aad65eb71a9e9f24c109011e657501a8eca5c4293b288879d15c95f20",
+  "coherentMarketCut": {
+    "marketCut": "2026-12-19T06:40:18Z",
+    "readKnowledgeCut": "2026-12-19T06:40:42.178697Z",
+    "expected": 50,
+    "witnessed": 50,
+    "numericBookSpread": 50,
+    "withheldOpenReturnWarmup": 50,
+    "terminal": 0,
+    "incomplete": 0,
+    "laterThan150msFromCut": 50,
+    "archiveSamples": 50,
+    "http": 200,
+    "sqlSources": 50,
+    "kafkaSources": 50,
+    "maxima": {
+      "calculation_and_persistence_ms": 1495.717,
+      "explanation_http_ms": 363.5514,
+      "market_to_complete_witness_ms": 24103.644,
+      "obligation_ms": 375.825,
+      "pre_freeze_ms": 1124.722,
+      "queue_ms": 23986.824,
+      "source_to_kafka_ms": 1597.097,
+      "sql_ms": 1262.862
+    },
+    "technicalComponents": {
+      "assembly": {
+        "meanMs": 83.80309038461539,
+        "samples": 52,
+        "maxMs": 683.4439
+      },
+      "candle-rebuild": {
+        "meanMs": 96.79157115384615,
+        "samples": 52,
+        "maxMs": 684.7721
+      },
+      "mathematics": {
+        "meanMs": 1.6812615384615386,
+        "samples": 52,
+        "maxMs": 62.92
+      },
+      "result-publication": {
+        "meanMs": 108.50385686274511,
+        "samples": 51,
+        "maxMs": 777.2955
+      }
+    }
+  },
+  "linkedSuccessorAndWithdrawalDrill": {
+    "expectedLiveSuccessors": 3,
+    "correctionMs": 16065.3548,
+    "withdrawalReadWitnessMs": 64.5672,
+    "explanationUnderContention": 429
+  },
+  "correctionTestSource": "7620084691724c96e410c65eca4e4f448844216e"
+}

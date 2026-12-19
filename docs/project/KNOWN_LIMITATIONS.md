@@ -22,3 +22,5 @@ SNT-01 implements an independently owned reference foundation. Its engineering e
 | Service 3 and consumer delivery · G9 | Prove the versioned lane C recipient permissions, consumer availability before cuts, lineage, outcomes and frontend acceptance, plus separate downstream out-of-sample evaluation. [Interface contracts](../snt-00/UPSTREAM_AND_DOWNSTREAM_CONTRACTS.md) · [Frontend requirements](../product/FRONTEND_EXPLAINABILITY.md) |
 
 Owner decisions cover exact rights and cost, shared budgets, controlled live scope and trust, permitted recipients, and the preregistered release policy. Keep dependency, engineering and model evidence scoped to the recorded execution. [Phase tracker](PHASE_EXECUTION_TRACKER.md).
+
+SNT-04R/05R-C.1 records the current analytical lifecycle, source gates and [SNT-06 entry decision](../snt-04r-05r-c.1/CONSOLIDATED_ACCEPTANCE.md). Earlier limits and test results retain their original measured scope.

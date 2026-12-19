@@ -25,3 +25,5 @@ Use the existing owned durable PostgreSQL configuration, existing Kafka acquisit
 The addendum uses the existing observation/security clock index and existing technical ledger. A book block attaches to a technical one-minute result. The result inherits the earliest applicable source expiry, and V1–V8 remain intact. [Formula catalogue](MATHEMATICAL_FORMULA_CATALOGUE.md)
 
 V9–V11 repair, source-marker, batch dispatch and optional synthetic annualization settings are described in the [current Installer inventory](../snt-04r-05r-c/INSTALLER_CONFIGURATION_CHANGES.md).
+
+The [C.1 Installer inventory](../snt-04r-05r-c.1/INSTALLER_AND_ROADMAP.md) specifies grant restoration, reconciliation markers and expectation evidence for the successor stack.

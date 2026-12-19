@@ -1,0 +1,1079 @@
+{
+  "sealedSource": "48b2fb7c3a67463a22509fd513dbb70ef6790c68",
+  "sealedArtifactSha256": "6bbc351aad65eb71a9e9f24c109011e657501a8eca5c4293b288879d15c95f20",
+  "rates": [
+    250,
+    500
+  ],
+  "sustainedSeconds": 95,
+  "burstSeconds": 8,
+  "syntheticMarketLagSeconds": 920,
+  "dockerLogicalProcessors": 12,
+  "dockerMemoryBytes": 8162918400,
+  "fixtureTimingIssue": "Source schedule used a frame ordinal without transport epoch",
+  "modes": [
+    {
+      "mode": "acquisition",
+      "trials": [
+        {
+          "unseenKafkaIds": 0,
+          "drainMs": 30043,
+          "milliseconds": {
+            "receiveToBoth": {
+              "p99": 5053.7955,
+              "p50": 201.6895,
+              "n": 18075,
+              "p95": 2245.326,
+              "max": 7730.465,
+              "missingStage": 0
+            },
+            "sqlTransaction": {
+              "p99": 1073.3933,
+              "p50": 51.8519,
+              "n": 18075,
+              "p95": 383.84,
+              "max": 1681.103,
+              "missingStage": 0
+            },
+            "receiveToSql": {
+              "p99": 3680.6312,
+              "p50": 96.6648,
+              "n": 18075,
+              "p95": 1233.3519,
+              "max": 5703.0427,
+              "missingStage": 0
+            },
+            "sqlToKafkaAck": {
+              "p99": 1626.8777,
+              "p50": 68.3435,
+              "n": 18075,
+              "p95": 766.4825,
+              "max": 2776.1146,
+              "missingStage": 0
+            },
+            "receiveToIndependentBoth": {
+              "p99": 5053.7955,
+              "p50": 201.6895,
+              "n": 18075,
+              "p95": 2245.326,
+              "max": 7730.465,
+              "missingStage": 0
+            },
+            "receiveToNormalizeStart": {
+              "p99": 7001.469,
+              "p50": 31.887,
+              "n": 22433,
+              "p95": 4724.0945,
+              "max": 7919.8937,
+              "missingStage": 0
+            },
+            "normalize": {
+              "p99": 4.0595,
+              "p50": 0.0873,
+              "n": 22433,
+              "p95": 0.4179,
+              "max": 112.5865,
+              "missingStage": 0
+            },
+            "normalizeToSqlStart": {
+              "p99": 26.9668,
+              "p50": 15.2298,
+              "n": 22433,
+              "p95": 25.5035,
+              "max": 116.5542,
+              "missingStage": 0
+            },
+            "offeredToReceive": {
+              "p99": 17582.2549,
+              "p50": 17544.2604,
+              "n": 22433,
+              "p95": 17573.3794,
+              "max": 17989.5929,
+              "missingStage": 0
+            },
+            "receiveToKafkaObserver": {
+              "p99": 4886.371,
+              "p50": 180.7671,
+              "n": 18075,
+              "p95": 2036.7859,
+              "max": 7715.8914,
+              "missingStage": 0
+            }
+          },
+          "unreconciled": 0,
+          "terminalIntakeBacklog": 0,
+          "rejected": 2852,
+          "actualOfferedPerSec": 249,
+          "packetsPresentedToIntake": 22458,
+          "sourceLagSeconds": 920,
+          "mode": "acquisition",
+          "seconds": 95,
+          "gcMs": 592,
+          "heapPeakMiB": 59,
+          "rate": 250,
+          "offered": 23750,
+          "scheduledDuplicates": 1826,
+          "peakDurablePublicationBacklog": 521,
+          "retryBatches": 0,
+          "missing": 1317,
+          "witnessedCalculationRevisions": [],
+          "controlErrors": 0,
+          "duplicates": 1506,
+          "gatewayWithheldFrames": 325,
+          "decodedWithScheduledCoordinate": 22433,
+          "gcCount": 81,
+          "gatewayUnqueuedFrames": 3,
+          "accepted": 18075,
+          "received": 22433,
+          "extraPhysicalKafka": 0,
+          "terminalPublicationBacklog": 0,
+          "historyRevisions": 0,
+          "terminalCalculationWork": 0,
+          "peakQueuedFrames": 256,
+          "activeCalculationWork": 0,
+          "sqlObservationRelationDeltaBytes": 0,
+          "rejectionReasons": [
+            {
+              "reason": "FENCED",
+              "count": 2783
+            },
+            {
+              "reason": "NOT_DISPATCHED",
+              "count": 69
+            }
+          ],
+          "kafkaTopicLogBytes": 45346948,
+          "workDispositions": {
+            "leased": 0,
+            "terminal": 0,
+            "future": 0,
+            "ready": 0
+          },
+          "processCpuMs": 63812
+        },
+        {
+          "unseenKafkaIds": 0,
+          "drainMs": 140,
+          "milliseconds": {
+            "receiveToBoth": {
+              "p99": 1290.0087,
+              "p50": 430.3933,
+              "n": 3693,
+              "p95": 1225.1065,
+              "max": 1320.8356,
+              "missingStage": 0
+            },
+            "sqlTransaction": {
+              "p99": 746.1004,
+              "p50": 71.4741,
+              "n": 3693,
+              "p95": 259.6003,
+              "max": 746.1004,
+              "missingStage": 0
+            },
+            "receiveToSql": {
+              "p99": 948.6733,
+              "p50": 135.9194,
+              "n": 3693,
+              "p95": 844.7058,
+              "max": 1009.0029,
+              "missingStage": 0
+            },
+            "sqlToKafkaAck": {
+              "p99": 760.7328,
+              "p50": 165.3064,
+              "n": 3693,
+              "p95": 640.7385,
+              "max": 938.3367,
+              "missingStage": 0
+            },
+            "receiveToIndependentBoth": {
+              "p99": 1290.0087,
+              "p50": 430.3933,
+              "n": 3693,
+              "p95": 1225.1065,
+              "max": 1320.8356,
+              "missingStage": 0
+            },
+            "receiveToNormalizeStart": {
+              "p99": 706.0628,
+              "p50": 38.9429,
+              "n": 4000,
+              "p95": 601.0276,
+              "max": 746.2175,
+              "missingStage": 0
+            },
+            "normalize": {
+              "p99": 0.4593,
+              "p50": 0.0445,
+              "n": 4000,
+              "p95": 0.2507,
+              "max": 6.551,
+              "missingStage": 0
+            },
+            "normalizeToSqlStart": {
+              "p99": 26.1085,
+              "p50": 15.3611,
+              "n": 4000,
+              "p95": 25.5805,
+              "max": 26.6877,
+              "missingStage": 0
+            },
+            "offeredToReceive": {
+              "p99": 24.7198,
+              "p50": 10.1198,
+              "n": 4000,
+              "p95": 20.8478,
+              "max": 42.7146,
+              "missingStage": 0
+            },
+            "receiveToKafkaObserver": {
+              "p99": 1195.7803,
+              "p50": 359.1968,
+              "n": 3693,
+              "p95": 1133.8096,
+              "max": 1219.3093,
+              "missingStage": 0
+            }
+          },
+          "unreconciled": 0,
+          "terminalIntakeBacklog": 0,
+          "rejected": 0,
+          "actualOfferedPerSec": 499,
+          "packetsPresentedToIntake": 4000,
+          "sourceLagSeconds": 920,
+          "mode": "acquisition",
+          "seconds": 8,
+          "gcMs": 158,
+          "heapPeakMiB": 60,
+          "rate": 500,
+          "offered": 4000,
+          "scheduledDuplicates": 307,
+          "peakDurablePublicationBacklog": 527,
+          "retryBatches": 0,
+          "missing": 0,
+          "witnessedCalculationRevisions": [],
+          "controlErrors": 0,
+          "duplicates": 307,
+          "gatewayWithheldFrames": 0,
+          "decodedWithScheduledCoordinate": 4000,
+          "gcCount": 21,
+          "gatewayUnqueuedFrames": 0,
+          "accepted": 3693,
+          "received": 4000,
+          "extraPhysicalKafka": 0,
+          "terminalPublicationBacklog": 0,
+          "historyRevisions": 0,
+          "terminalCalculationWork": 0,
+          "peakQueuedFrames": 94,
+          "activeCalculationWork": 0,
+          "sqlObservationRelationDeltaBytes": 0,
+          "rejectionReasons": [],
+          "kafkaTopicLogBytes": 9327319,
+          "workDispositions": {
+            "leased": 0,
+            "terminal": 0,
+            "future": 0,
+            "ready": 0
+          },
+          "processCpuMs": 7625
+        }
+      ],
+      "drain": {
+        "mode": "acquisition",
+        "dispositions": {
+          "leased": 0,
+          "terminal": 0,
+          "future": 0,
+          "ready": 0
+        },
+        "elapsedMs": 6
+      },
+      "sqlStatementProfiles": [
+        {
+          "calls": 1756,
+          "totalMs": 39809.37,
+          "meanMs": 22.67,
+          "rows": 1756,
+          "group": "other"
+        },
+        {
+          "calls": 2529,
+          "totalMs": 32156.43,
+          "meanMs": 12.715,
+          "rows": 2529,
+          "group": "other"
+        },
+        {
+          "calls": 21868,
+          "totalMs": 6683.67,
+          "meanMs": 0.306,
+          "rows": 21868,
+          "group": "observation"
+        },
+        {
+          "calls": 26533,
+          "totalMs": 3076.74,
+          "meanMs": 0.116,
+          "rows": 26533,
+          "group": "receipt"
+        },
+        {
+          "calls": 21868,
+          "totalMs": 2043.53,
+          "meanMs": 0.093,
+          "rows": 21868,
+          "group": "outbox"
+        },
+        {
+          "calls": 21868,
+          "totalMs": 1760.28,
+          "meanMs": 0.08,
+          "rows": 21868,
+          "group": "outbox"
+        },
+        {
+          "calls": 1670,
+          "totalMs": 1415.27,
+          "meanMs": 0.847,
+          "rows": 21868,
+          "group": "outbox"
+        },
+        {
+          "calls": 9,
+          "totalMs": 1231.32,
+          "meanMs": 136.813,
+          "rows": 9,
+          "group": "other"
+        },
+        {
+          "calls": 14111,
+          "totalMs": 854.1,
+          "meanMs": 0.061,
+          "rows": 14111,
+          "group": "other"
+        },
+        {
+          "calls": 57847,
+          "totalMs": 760.89,
+          "meanMs": 0.013,
+          "rows": 57847,
+          "group": "receipt"
+        },
+        {
+          "calls": 5233,
+          "totalMs": 286.61,
+          "meanMs": 0.055,
+          "rows": 5233,
+          "group": "other"
+        },
+        {
+          "calls": 26533,
+          "totalMs": 211.89,
+          "meanMs": 0.008,
+          "rows": 26533,
+          "group": "other"
+        },
+        {
+          "calls": 21870,
+          "totalMs": 140.36,
+          "meanMs": 0.006,
+          "rows": 21870,
+          "group": "reference"
+        },
+        {
+          "calls": 577,
+          "totalMs": 77.68,
+          "meanMs": 0.135,
+          "rows": 577,
+          "group": "other"
+        },
+        {
+          "calls": 4321,
+          "totalMs": 52.61,
+          "meanMs": 0.012,
+          "rows": 0,
+          "group": "transaction boundary"
+        },
+        {
+          "calls": 1,
+          "totalMs": 38.69,
+          "meanMs": 38.686,
+          "rows": 0,
+          "group": "reference"
+        },
+        {
+          "calls": 1,
+          "totalMs": 29.53,
+          "meanMs": 29.534,
+          "rows": 0,
+          "group": "filing"
+        },
+        {
+          "calls": 2,
+          "totalMs": 28.34,
+          "meanMs": 14.17,
+          "rows": 21868,
+          "group": "receipt"
+        },
+        {
+          "calls": 1,
+          "totalMs": 27.7,
+          "meanMs": 27.695,
+          "rows": 0,
+          "group": "candle"
+        },
+        {
+          "calls": 1,
+          "totalMs": 27.1,
+          "meanMs": 27.101,
+          "rows": 0,
+          "group": "other"
+        },
+        {
+          "calls": 1,
+          "totalMs": 26.6,
+          "meanMs": 26.599,
+          "rows": 0,
+          "group": "reference"
+        },
+        {
+          "calls": 1,
+          "totalMs": 24.87,
+          "meanMs": 24.873,
+          "rows": 0,
+          "group": "other"
+        },
+        {
+          "calls": 1,
+          "totalMs": 24.34,
+          "meanMs": 24.339,
+          "rows": 0,
+          "group": "calculation result"
+        },
+        {
+          "calls": 177,
+          "totalMs": 23.33,
+          "meanMs": 0.132,
+          "rows": 2124,
+          "group": "other"
+        },
+        {
+          "calls": 1,
+          "totalMs": 22.6,
+          "meanMs": 22.596,
+          "rows": 0,
+          "group": "filing"
+        },
+        {
+          "calls": 1,
+          "totalMs": 22.48,
+          "meanMs": 22.479,
+          "rows": 0,
+          "group": "reference"
+        },
+        {
+          "calls": 167,
+          "totalMs": 21.79,
+          "meanMs": 0.131,
+          "rows": 2171,
+          "group": "other"
+        },
+        {
+          "calls": 1,
+          "totalMs": 21.28,
+          "meanMs": 21.275,
+          "rows": 0,
+          "group": "other"
+        },
+        {
+          "calls": 1,
+          "totalMs": 19.48,
+          "meanMs": 19.479,
+          "rows": 0,
+          "group": "filing"
+        },
+        {
+          "calls": 1,
+          "totalMs": 19.26,
+          "meanMs": 19.26,
+          "rows": 0,
+          "group": "work"
+        },
+        {
+          "calls": 1,
+          "totalMs": 18.54,
+          "meanMs": 18.535,
+          "rows": 0,
+          "group": "reference"
+        },
+        {
+          "calls": 146,
+          "totalMs": 17.16,
+          "meanMs": 0.118,
+          "rows": 1606,
+          "group": "other"
+        },
+        {
+          "calls": 1,
+          "totalMs": 17.14,
+          "meanMs": 17.145,
+          "rows": 0,
+          "group": "outbox"
+        },
+        {
+          "calls": 1,
+          "totalMs": 16.92,
+          "meanMs": 16.915,
+          "rows": 0,
+          "group": "reference"
+        },
+        {
+          "calls": 1,
+          "totalMs": 16.51,
+          "meanMs": 16.508,
+          "rows": 0,
+          "group": "other"
+        }
+      ]
+    },
+    {
+      "mode": "technical-financial-history",
+      "trials": [
+        {
+          "unseenKafkaIds": 0,
+          "drainMs": 134,
+          "milliseconds": {
+            "receiveToBoth": {
+              "p95": 499.7835,
+              "n": 21924,
+              "p50": 209.6082,
+              "p99": 924.9583,
+              "missingStage": 0,
+              "max": 1225.5567
+            },
+            "sqlTransaction": {
+              "p95": 148.681,
+              "n": 21924,
+              "p50": 55.2901,
+              "p99": 306.1348,
+              "missingStage": 0,
+              "max": 337.7896
+            },
+            "receiveToSql": {
+              "p95": 247.1842,
+              "n": 21924,
+              "p50": 101.825,
+              "p99": 514.0778,
+              "missingStage": 0,
+              "max": 704.2468
+            },
+            "sqlToKafkaAck": {
+              "p95": 217.4984,
+              "n": 21924,
+              "p50": 66.6486,
+              "p99": 367.048,
+              "missingStage": 0,
+              "max": 560.8756
+            },
+            "receiveToIndependentBoth": {
+              "p95": 499.7835,
+              "n": 21924,
+              "p50": 209.6082,
+              "p99": 924.9583,
+              "missingStage": 0,
+              "max": 1225.5567
+            },
+            "receiveToNormalizeStart": {
+              "p95": 103.8138,
+              "n": 23750,
+              "p50": 26.5054,
+              "p99": 243.2524,
+              "missingStage": 0,
+              "max": 484.4409
+            },
+            "normalize": {
+              "p95": 0.4478,
+              "n": 23750,
+              "p50": 0.106,
+              "p99": 0.8653,
+              "missingStage": 0,
+              "max": 12.7262
+            },
+            "normalizeToSqlStart": {
+              "p95": 25.3567,
+              "n": 23750,
+              "p50": 15.2801,
+              "p99": 26.8042,
+              "missingStage": 0,
+              "max": 36.2846
+            },
+            "offeredToReceive": {
+              "p95": 30.199,
+              "n": 23750,
+              "p50": 13.852,
+              "p99": 35.4655,
+              "missingStage": 0,
+              "max": 55.8479
+            },
+            "receiveToKafkaObserver": {
+              "p95": 453.1597,
+              "n": 21924,
+              "p50": 182.0223,
+              "p99": 849.6384,
+              "missingStage": 0,
+              "max": 1181.3514
+            }
+          },
+          "unreconciled": 0,
+          "terminalIntakeBacklog": 0,
+          "rejected": 0,
+          "actualOfferedPerSec": 250,
+          "packetsPresentedToIntake": 23750,
+          "sourceLagSeconds": 920,
+          "mode": "technical-financial-history",
+          "seconds": 95,
+          "gcMs": 744,
+          "heapPeakMiB": 118,
+          "rate": 250,
+          "offered": 23750,
+          "scheduledDuplicates": 1826,
+          "peakDurablePublicationBacklog": 212,
+          "retryBatches": 0,
+          "missing": 0,
+          "witnessedCalculationRevisions": [
+            {
+              "family": "fundamental",
+              "revisions": 467,
+              "subjects": 50
+            },
+            {
+              "family": "technical",
+              "revisions": 259,
+              "subjects": 50
+            }
+          ],
+          "controlErrors": 0,
+          "duplicates": 1826,
+          "gatewayWithheldFrames": 0,
+          "decodedWithScheduledCoordinate": 23750,
+          "gcCount": 158,
+          "gatewayUnqueuedFrames": 0,
+          "accepted": 21924,
+          "received": 23750,
+          "extraPhysicalKafka": 0,
+          "terminalPublicationBacklog": 0,
+          "historyRevisions": 100,
+          "terminalCalculationWork": 0,
+          "peakQueuedFrames": 31,
+          "activeCalculationWork": 93,
+          "sqlObservationRelationDeltaBytes": 0,
+          "rejectionReasons": [],
+          "kafkaTopicLogBytes": 54951250,
+          "workDispositions": {
+            "leased": 2,
+            "ready": 90,
+            "future": 0,
+            "terminal": 0
+          },
+          "processCpuMs": 119484
+        },
+        {
+          "unseenKafkaIds": 0,
+          "drainMs": 213,
+          "milliseconds": {
+            "receiveToBoth": {
+              "p95": 516.8675,
+              "n": 3693,
+              "p50": 317.0344,
+              "p99": 583.1183,
+              "missingStage": 0,
+              "max": 633.2721
+            },
+            "sqlTransaction": {
+              "p95": 140.8349,
+              "n": 3693,
+              "p50": 87.9889,
+              "p99": 157.6353,
+              "missingStage": 0,
+              "max": 157.6353
+            },
+            "receiveToSql": {
+              "p95": 243.5358,
+              "n": 3693,
+              "p50": 137.2657,
+              "p99": 274.8398,
+              "missingStage": 0,
+              "max": 300.6106
+            },
+            "sqlToKafkaAck": {
+              "p95": 253.8872,
+              "n": 3693,
+              "p50": 116.6146,
+              "p99": 278.865,
+              "missingStage": 0,
+              "max": 391.5198
+            },
+            "receiveToIndependentBoth": {
+              "p95": 516.8675,
+              "n": 3693,
+              "p50": 317.0344,
+              "p99": 583.1183,
+              "missingStage": 0,
+              "max": 633.2721
+            },
+            "receiveToNormalizeStart": {
+              "p95": 104.9334,
+              "n": 4000,
+              "p50": 36.5047,
+              "p99": 132.9227,
+              "missingStage": 0,
+              "max": 157.3799
+            },
+            "normalize": {
+              "p95": 0.2642,
+              "n": 4000,
+              "p50": 0.0513,
+              "p99": 0.4171,
+              "missingStage": 0,
+              "max": 4.5289
+            },
+            "normalizeToSqlStart": {
+              "p95": 12.8518,
+              "n": 4000,
+              "p50": 12.0334,
+              "p99": 13.1002,
+              "missingStage": 0,
+              "max": 13.4797
+            },
+            "offeredToReceive": {
+              "p95": 11.412,
+              "n": 4000,
+              "p50": 4.474,
+              "p99": 13.2707,
+              "missingStage": 0,
+              "max": 35.3734
+            },
+            "receiveToKafkaObserver": {
+              "p95": 466.5303,
+              "n": 3693,
+              "p50": 271.2944,
+              "p99": 517.1209,
+              "missingStage": 0,
+              "max": 566.4082
+            }
+          },
+          "unreconciled": 0,
+          "terminalIntakeBacklog": 0,
+          "rejected": 0,
+          "actualOfferedPerSec": 500,
+          "packetsPresentedToIntake": 4000,
+          "sourceLagSeconds": 920,
+          "mode": "technical-financial-history",
+          "seconds": 8,
+          "gcMs": 88,
+          "heapPeakMiB": 116,
+          "rate": 500,
+          "offered": 4000,
+          "scheduledDuplicates": 307,
+          "peakDurablePublicationBacklog": 221,
+          "retryBatches": 0,
+          "missing": 0,
+          "witnessedCalculationRevisions": [
+            {
+              "family": "fundamental",
+              "revisions": 519,
+              "subjects": 50
+            },
+            {
+              "family": "technical",
+              "revisions": 263,
+              "subjects": 50
+            }
+          ],
+          "controlErrors": 0,
+          "duplicates": 307,
+          "gatewayWithheldFrames": 0,
+          "decodedWithScheduledCoordinate": 4000,
+          "gcCount": 16,
+          "gatewayUnqueuedFrames": 0,
+          "accepted": 3693,
+          "received": 4000,
+          "extraPhysicalKafka": 0,
+          "terminalPublicationBacklog": 0,
+          "historyRevisions": 128,
+          "terminalCalculationWork": 0,
+          "peakQueuedFrames": 20,
+          "activeCalculationWork": 95,
+          "sqlObservationRelationDeltaBytes": 0,
+          "rejectionReasons": [],
+          "kafkaTopicLogBytes": 9321880,
+          "workDispositions": {
+            "leased": 2,
+            "ready": 93,
+            "future": 0,
+            "terminal": 0
+          },
+          "processCpuMs": 10218
+        }
+      ],
+      "drain": {
+        "mode": "technical-financial-history",
+        "elapsedMs": 12156,
+        "dispositions": {
+          "leased": 2,
+          "ready": 100,
+          "future": 0,
+          "terminal": 0
+        }
+      },
+      "sqlStatementProfiles": [
+        {
+          "calls": 2005,
+          "totalMs": 34720.69,
+          "meanMs": 17.317,
+          "rows": 2005,
+          "group": "other"
+        },
+        {
+          "calls": 1830,
+          "totalMs": 28164.41,
+          "meanMs": 15.39,
+          "rows": 1830,
+          "group": "other"
+        },
+        {
+          "calls": 25717,
+          "totalMs": 9646.36,
+          "meanMs": 0.375,
+          "rows": 25717,
+          "group": "observation"
+        },
+        {
+          "calls": 410,
+          "totalMs": 8774.22,
+          "meanMs": 21.401,
+          "rows": 138085,
+          "group": "outbox"
+        },
+        {
+          "calls": 410,
+          "totalMs": 4645.79,
+          "meanMs": 11.331,
+          "rows": 410,
+          "group": "candle"
+        },
+        {
+          "calls": 27850,
+          "totalMs": 4156.05,
+          "meanMs": 0.149,
+          "rows": 27850,
+          "group": "receipt"
+        },
+        {
+          "calls": 25717,
+          "totalMs": 2861.78,
+          "meanMs": 0.111,
+          "rows": 25717,
+          "group": "outbox"
+        },
+        {
+          "calls": 719,
+          "totalMs": 2727.01,
+          "meanMs": 3.793,
+          "rows": 719,
+          "group": "calculation result"
+        },
+        {
+          "calls": 107,
+          "totalMs": 2469.95,
+          "meanMs": 23.084,
+          "rows": 107,
+          "group": "other"
+        },
+        {
+          "calls": 25717,
+          "totalMs": 2108.65,
+          "meanMs": 0.082,
+          "rows": 25717,
+          "group": "outbox"
+        },
+        {
+          "calls": 107,
+          "totalMs": 2101.82,
+          "meanMs": 19.643,
+          "rows": 20018,
+          "group": "work"
+        },
+        {
+          "calls": 1077,
+          "totalMs": 1837.37,
+          "meanMs": 1.706,
+          "rows": 25717,
+          "group": "outbox"
+        },
+        {
+          "calls": 850,
+          "totalMs": 1764.06,
+          "meanMs": 2.075,
+          "rows": 850,
+          "group": "calculation result"
+        },
+        {
+          "calls": 17281,
+          "totalMs": 1199.86,
+          "meanMs": 0.069,
+          "rows": 17281,
+          "group": "other"
+        },
+        {
+          "calls": 68715,
+          "totalMs": 1113.11,
+          "meanMs": 0.016,
+          "rows": 68715,
+          "group": "receipt"
+        },
+        {
+          "calls": 740,
+          "totalMs": 1014.32,
+          "meanMs": 1.371,
+          "rows": 14221,
+          "group": "outbox"
+        },
+        {
+          "calls": 1305,
+          "totalMs": 927.39,
+          "meanMs": 0.711,
+          "rows": 1279,
+          "group": "work"
+        },
+        {
+          "calls": 5449,
+          "totalMs": 578.61,
+          "meanMs": 0.106,
+          "rows": 5449,
+          "group": "other"
+        },
+        {
+          "calls": 1698,
+          "totalMs": 535.43,
+          "meanMs": 0.315,
+          "rows": 850,
+          "group": "calculation result"
+        },
+        {
+          "calls": 1799,
+          "totalMs": 379.12,
+          "meanMs": 0.211,
+          "rows": 1265,
+          "group": "work"
+        },
+        {
+          "calls": 2975,
+          "totalMs": 346.85,
+          "meanMs": 0.117,
+          "rows": 2975,
+          "group": "work"
+        },
+        {
+          "calls": 3561,
+          "totalMs": 315.75,
+          "meanMs": 0.089,
+          "rows": 3561,
+          "group": "reference"
+        },
+        {
+          "calls": 27850,
+          "totalMs": 300.14,
+          "meanMs": 0.011,
+          "rows": 27850,
+          "group": "other"
+        },
+        {
+          "calls": 3561,
+          "totalMs": 279.56,
+          "meanMs": 0.079,
+          "rows": 3561,
+          "group": "reference"
+        },
+        {
+          "calls": 4542,
+          "totalMs": 275.5,
+          "meanMs": 0.061,
+          "rows": 4542,
+          "group": "other"
+        },
+        {
+          "calls": 1015,
+          "totalMs": 215.04,
+          "meanMs": 0.212,
+          "rows": 1030,
+          "group": "filing"
+        },
+        {
+          "calls": 25889,
+          "totalMs": 209.53,
+          "meanMs": 0.008,
+          "rows": 25889,
+          "group": "reference"
+        },
+        {
+          "calls": 410,
+          "totalMs": 128.42,
+          "meanMs": 0.313,
+          "rows": 316,
+          "group": "candle"
+        },
+        {
+          "calls": 9547,
+          "totalMs": 115.92,
+          "meanMs": 0.012,
+          "rows": 0,
+          "group": "transaction boundary"
+        },
+        {
+          "calls": 1015,
+          "totalMs": 113.75,
+          "meanMs": 0.112,
+          "rows": 1015,
+          "group": "reference"
+        },
+        {
+          "calls": 3561,
+          "totalMs": 111.02,
+          "meanMs": 0.031,
+          "rows": 3561,
+          "group": "reference"
+        },
+        {
+          "calls": 455,
+          "totalMs": 101.58,
+          "meanMs": 0.223,
+          "rows": 167,
+          "group": "other"
+        },
+        {
+          "calls": 534,
+          "totalMs": 100.42,
+          "meanMs": 0.188,
+          "rows": 534,
+          "group": "work"
+        },
+        {
+          "calls": 764,
+          "totalMs": 99.88,
+          "meanMs": 0.131,
+          "rows": 764,
+          "group": "reference"
+        },
+        {
+          "calls": 2543,
+          "totalMs": 97.36,
+          "meanMs": 0.038,
+          "rows": 2543,
+          "group": "work"
+        }
+      ]
+    }
+  ]
+}

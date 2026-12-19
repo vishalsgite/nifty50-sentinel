@@ -13,3 +13,5 @@ The technical registry has 131 executable definitions. This evidence maps each k
 The fixture qualification covers definition identity, units and metadata in the prior scopes and selected new cases. Broad positive/negative case coverage or exclusive cut and lineage evidence per every registered definition remains incomplete. A reported-data key and a withholding assertion have separate labels in the machine inventory.
 
 [Machine coverage crosswalk](evidence/formula-coverage.json) ? [Technical/financial calculation ledger](../snt-04r-05r/COMPLETE_CALCULATION_COVERAGE_LEDGER.md) ? [Current financial oracle](evidence/financial-oracle.json) / [Retained 110-definition oracle](../snt-04r-05r/evidence/financial-oracle.json)
+
+The [C.1 financial evidence inventory](../snt-04r-05r-c.1/evidence/financial-definition-disposition.json) adds typed tests for the remaining 79 reported facts and separately classifies the three operational comparisons.

@@ -1,0 +1,53 @@
+{
+  "reviewedBaseline": "f8d4ed05c2d0ee5e11152be45b61dc496bd075e0",
+  "sealedApplicationSource": "48b2fb7c3a67463a22509fd513dbb70ef6790c68",
+  "sealedApplicationSha256": "6bbc351aad65eb71a9e9f24c109011e657501a8eca5c4293b288879d15c95f20",
+  "benchmarkHarnessSource": "1ea7329165d019891dd72cb75b6ff0c3475a84ba",
+  "affectedRegressionEvidence": {
+    "defaultTestsPassed": 120,
+    "baselineReproductions": {
+      "expectedPreActivationObligations": 4,
+      "actualPreActivationObligations": 0,
+      "witnessedAfterRevocation": 1
+    },
+    "reconciledMarketKinds": [
+      "LIVE/1",
+      "LIVE/5",
+      "LIVE/15",
+      "PRICE"
+    ],
+    "financialStartupFilingIdentities": 51,
+    "historicalStartupIdentities": 1,
+    "technicalRepairIdentities": 2305,
+    "technicalRepairPages": 25,
+    "financialRepairIdentities": 2401,
+    "financialRepairPages": 26,
+    "reportedDefinitionsWithPositiveAndMissingnessEvidence": 133,
+    "packagedAcceptedSqlIds": 102,
+    "packagedReadCommittedKafkaIds": 102,
+    "packagedInitialTechnicalCuts": 150,
+    "packagedBookValues": 450,
+    "packagedValuationSubjects": 50,
+    "packagedHardStopExactRecoveredRevisions": 1,
+    "compoundPauseObservedSources": 10,
+    "compoundPauseTechnicalResults": 30,
+    "packagedCoherentSourceCount": 50,
+    "packagedCoherentNumericBooks": 50,
+    "packagedCoherentWarmupWithholdings": 50,
+    "retestExpectationsAndHistoricalMultipleScope": "original release, delayed expectation, restatement, withdrawal, known cut and comparable previously witnessed multiples",
+    "isolatedPerformanceGateMilliseconds": 250
+  },
+  "retainedEvidenceFilesHashChecked": 37,
+  "previousMigrationsUnmodified": 11,
+  "originalResearchDocumentsUnmodified": 12,
+  "qualificationScope": "broker-free synthetic",
+  "realTradingOperations": 0,
+  "diagnosticFailuresRetained": [
+    "Baseline grant and catch-up reproductions",
+    "Initial financial sweep fixture pre-acquired lease expired during the separate technical sweep",
+    "Initial coherent fixture expected open return without complete opening prefix",
+    "First matched control reused transport-local ordinals to join global source schedules",
+    "An expectation fixture initially used share units for earnings",
+    "First corrected-harness attempt stopped at test compilation and contributed no measurements"
+  ]
+}

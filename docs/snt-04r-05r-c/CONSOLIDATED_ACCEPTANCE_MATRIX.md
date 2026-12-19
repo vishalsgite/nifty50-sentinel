@@ -33,3 +33,5 @@
 | 11?12 | Independent accounting, valuation and sector fixtures; deterministic surprise and valuation comparison primitives | Durable expectation, historical valuation and peer cohort assembly; not all sector and irregular fiscal scenarios independently scored. |
 | 13?15 | Matched rate runs, independent observer reconciliation, measured SQL trigger overhead and set-based remediation | Treat the observed 250 ms misses and unfinished work as failures; no full sustained market-day or replicated-infrastructure coverage. |
 | 16 | Sealed application and authenticated all-50 reads plus targeted crash, deadlock, disconnect and compound pause | Full source/purge/restart matrix, active traffic completion and large end-to-end correction cohorts. |
+
+The [SNT-04R/05R-C.1 consolidated acceptance](../snt-04r-05r-c.1/CONSOLIDATED_ACCEPTANCE.md) records subsequent revisions, tests and remaining requirements.

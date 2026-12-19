@@ -11,3 +11,5 @@
 | Data retention and dispatch | Use existing PostgreSQL, migration roles, Kafka, expiry and worker settings. The application still requires authorized synthetic grants. |
 
 [Existing inventory](../snt-04r-05r/INSTALLER_CALCULATION_WORK.md)
+
+See the [C.1 Installer configuration](../snt-04r-05r-c.1/INSTALLER_AND_ROADMAP.md) for additive V12 and V13 settings and dependencies.

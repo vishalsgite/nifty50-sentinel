@@ -1,0 +1,217 @@
+{
+  "correctedMatchedModes": {
+    "acquisition": {
+      "archive": [],
+      "pending": [],
+      "sources": [
+        {
+          "kind": "LIVE",
+          "checked": 0,
+          "durablyWitnessed": 25717
+        },
+        {
+          "kind": "PRICE",
+          "checked": 0,
+          "durablyWitnessed": 25717
+        }
+      ],
+      "durableDuration": []
+    },
+    "technical-financial-history": {
+      "archive": [
+        {
+          "kind": "FINANCIAL",
+          "disposition": "COMPLETED",
+          "events": 52,
+          "logicalObligations": 52
+        },
+        {
+          "kind": "HISTORY",
+          "disposition": "COMPLETED",
+          "events": 68,
+          "logicalObligations": 50
+        },
+        {
+          "kind": "LIVE",
+          "disposition": "COMPLETED",
+          "events": 418,
+          "logicalObligations": 118
+        },
+        {
+          "kind": "LIVE",
+          "disposition": "SUPERSEDED",
+          "events": 1853,
+          "logicalObligations": 96
+        },
+        {
+          "kind": "PRICE",
+          "disposition": "COMPLETED",
+          "events": 702,
+          "logicalObligations": 272
+        },
+        {
+          "kind": "PRICE",
+          "disposition": "SUPERSEDED",
+          "events": 707,
+          "logicalObligations": 242
+        }
+      ],
+      "pending": [
+        {
+          "kind": "HISTORY",
+          "disposition": "READY",
+          "events": 12,
+          "logicalObligations": 12
+        },
+        {
+          "kind": "LIVE",
+          "disposition": "READY",
+          "events": 72,
+          "logicalObligations": 72
+        },
+        {
+          "kind": "PRICE",
+          "disposition": "READY",
+          "events": 31,
+          "logicalObligations": 31
+        }
+      ],
+      "sources": [
+        {
+          "kind": "LIVE",
+          "checked": 7730,
+          "durablyWitnessed": 25717
+        },
+        {
+          "kind": "PRICE",
+          "checked": 11776,
+          "durablyWitnessed": 25717
+        }
+      ],
+      "durableDuration": [
+        {
+          "kind": "FINANCIAL",
+          "completedSamples": 52,
+          "dueToFirstClaimMs": {
+            "p50": 5476.168,
+            "p99": 21075.475
+          },
+          "firstClaimToOutcomeMs": {
+            "p50": 565.746,
+            "p99": 25944.762
+          }
+        },
+        {
+          "kind": "HISTORY",
+          "completedSamples": 68,
+          "dueToFirstClaimMs": {
+            "p50": 6437.219,
+            "p99": 15676.692
+          },
+          "firstClaimToOutcomeMs": {
+            "p50": 248.621,
+            "p99": 543.031
+          }
+        },
+        {
+          "kind": "LIVE",
+          "completedSamples": 418,
+          "dueToFirstClaimMs": {
+            "p50": 2276.67,
+            "p99": 17626.61
+          },
+          "firstClaimToOutcomeMs": {
+            "p50": 178.563,
+            "p99": 520.705
+          }
+        },
+        {
+          "kind": "PRICE",
+          "completedSamples": 702,
+          "dueToFirstClaimMs": {
+            "p50": 1126.726,
+            "p99": 22251.116
+          },
+          "firstClaimToOutcomeMs": {
+            "p50": 100.253,
+            "p99": 261.714
+          }
+        }
+      ]
+    }
+  },
+  "priorControlReceiptsByTransportEpoch": [
+    {
+      "transportEpoch": 2,
+      "disposition": "ACCEPTED",
+      "reason": "NONE",
+      "receipts": 127
+    },
+    {
+      "transportEpoch": 2,
+      "disposition": "DUPLICATE",
+      "reason": "ADJACENT_SNAPSHOT",
+      "receipts": 6
+    },
+    {
+      "transportEpoch": 2,
+      "disposition": "REJECTED",
+      "reason": "FENCED",
+      "receipts": 1018
+    },
+    {
+      "transportEpoch": 3,
+      "disposition": "ACCEPTED",
+      "reason": "NONE",
+      "receipts": 177
+    },
+    {
+      "transportEpoch": 3,
+      "disposition": "DUPLICATE",
+      "reason": "ADJACENT_SNAPSHOT",
+      "receipts": 15
+    },
+    {
+      "transportEpoch": 3,
+      "disposition": "REJECTED",
+      "reason": "FENCED",
+      "receipts": 921
+    },
+    {
+      "transportEpoch": 3,
+      "disposition": "REJECTED",
+      "reason": "NOT_DISPATCHED",
+      "receipts": 28
+    },
+    {
+      "transportEpoch": 4,
+      "disposition": "REJECTED",
+      "reason": "FENCED",
+      "receipts": 844
+    },
+    {
+      "transportEpoch": 4,
+      "disposition": "REJECTED",
+      "reason": "NOT_DISPATCHED",
+      "receipts": 13
+    },
+    {
+      "transportEpoch": 5,
+      "disposition": "ACCEPTED",
+      "reason": "NONE",
+      "receipts": 17821
+    },
+    {
+      "transportEpoch": 5,
+      "disposition": "DUPLICATE",
+      "reason": "ADJACENT_SNAPSHOT",
+      "receipts": 1485
+    },
+    {
+      "transportEpoch": 5,
+      "disposition": "REJECTED",
+      "reason": "NOT_DISPATCHED",
+      "receipts": 28
+    }
+  ]
+}

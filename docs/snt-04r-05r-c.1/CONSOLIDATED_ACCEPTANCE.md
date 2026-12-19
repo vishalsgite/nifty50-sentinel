@@ -1,0 +1,28 @@
+# Consolidated predecessor acceptance
+
+**SNT-06 remains blocked.** This closure covers targeted broker-free lifecycle and financial assembly. The remaining mandatory areas include complete proactive authority invalidation, full operational volatility and ratio correction coverage, qualified multi-session technical baselines and independent benchmark assembly. The owner requires an independent GitHub review before progression.
+
+| Requirement | Disposition | Evidence and boundary |
+| --- | --- | --- |
+| Reviewed baseline and custody | PASS | Checked GitHub and the clean canonical checkout, sealed predecessor JAR checksum, 37 retained evidence files, SNT-00 and V1?V11. |
+| LIVE 1m/5m/15m and PRICE reconciliation | PASS | The baseline missed all four obligations for a pre-activation source. Atomic, bounded checkpoint recovery and fenced consumption now share one reconciliation path for normal and catch-up sources. |
+| Terminal analytical accounting | PARTIAL | Actual work generations have durable outcomes. Source observations that coalesce without producing their own logical work row retain per-lane consideration markers. Wider retention, purge and withdrawal population reconciliations remain open. |
+| Claim, persistence, witness and continuation during dispatch revocation | PASS | Current-grant checks protect claim and publication. A deleted LIVE grant blocks an unpublished result. One-time registration preserves the recorded suspension. |
+| Source expiry, financial withdrawal and payload purge | PARTIAL | Source eligibility and current explanation guards continue to apply. Expectation withdrawal marks dependent results. The complete expired and withdrawn input population through purge is open. |
+| Proactive authority revisions | PARTIAL | Explanations revalidate reference, sector, constituent, listing, action and calendar compatibility. A complete durable traversal for each revision and withdrawn market input is open. |
+| Historical coalescing and strict knowledge boundaries | PARTIAL | Dirty ranges preserve the earliest affected input. Existing result queries use an exclusive known-before boundary, with a gate for pending eligible market witnesses. Current lifecycle tests cover selected source and revision cases. |
+| Prior-session live assembly and technical baselines | PARTIAL | The same-source lookback is bounded and preserves listing, calendar, corporate-action and retention rules. The full prior-session RVOL and warmed-corpus integration matrix remains open. |
+| Annualization and aligned variance ratios | PARTIAL | Prior independent Decimal and estimator evidence remains applicable. Ratio variants now participate in durable repair traversal. Operator-level proof for all grids, full-session annualization and multi-session correction remains incomplete. |
+| Reported financial definition catalogue | PASS | All 133 reported facts have independent synthetic typed normalization, positive evidence and missingness checks. Real source rights and distinct template coverage remain separately qualified. |
+| Durable earnings expectation and surprise | PASS | The synthetic packaged path witnessed expectations before first release, materialized a numeric surprise, and invalidated dependents on withdrawal. PostgreSQL also verified the original-release boundary through restatement. |
+| Historical valuation percentile | PARTIAL | The comparable persisted P/E history, strict prior witness selection and result invalidation passed a focused PostgreSQL regression. Comprehensive packaged history populations and replay remain open. |
+| Sector-relative valuation | PARTIAL | An authenticated route validates the explicit comparable sector population. The low-level deterministic arithmetic has retained independent fixtures. Broader sealed numeric cohort qualification remains open. |
+| Coherent all-50 decision availability and numerical eligibility | PASS | Exact 50 SQL and Kafka identities, 50 witnessed and archived minute results, 50 numeric book spreads, 50 typed open-return withholdings, zero terminal or incomplete. |
+| Analytical freshness | FAIL | All 50 final coherent results exceeded the 150 ms diagnostic. Complete availability took 24.104 seconds and the longest due-to-claim wait was 23.987 seconds. The SNT-00 full-cut budget remains open. |
+| Matched sustainable market throughput and independent visibility | FAIL | All 55,500 scheduled packets reconciled in the corrected 250/sec and 500/sec trials. The sustained p99 gate failed at 1,127.79 ms for acquisition and 644.10 ms for full analytics. |
+| Complete analytical availability under load | FAIL | The full-arm audit counted 115 ready rows. LIVE had checked 7,730 and PRICE 11,776 of 25,717 durable market witnesses. The existing work queue alone understates analytical backlog. |
+| Production source permissions, live connections and historical market authority | EXTERNAL SOURCE OR LIVE QUALIFICATION GATED | Broker-free synthetic qualification only. Independent NIFTY index input is still an authorized-data dependency distinct from the constituent acquisitions. |
+| Synchronized cross-sectional, peer and basket cohort assembly | EXPLICITLY ASSIGNED TO A LATER ORIGINAL ROADMAP PHASE | SNT-07. Its requirements are unchanged in the original roadmap. |
+| Release and performance exception | OWNER AUTHORIZATION REQUIRED | An exception can be considered only after mandatory predecessor correctness and independent review. This phase grants no exception. |
+
+[Findings and lifecycle](FINDINGS_AND_LIFECYCLE.md) ? [Operational freshness](OPERATIONAL_FRESHNESS.md) ? [Installer and later phases](INSTALLER_AND_ROADMAP.md) ? [Per-definition financial inventory](evidence/financial-definition-disposition.json)

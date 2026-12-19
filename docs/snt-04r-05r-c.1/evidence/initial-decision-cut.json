@@ -1,0 +1,59 @@
+{
+  "sourceRevision": "2ca55079298c5a6a97d76387fe8e478173509fd8",
+  "sealedArtifactSha256": "e00bcbb9f9f99dd5310fe79f89c5ed8b2e60098aed88201cdb83f6519d7258a1",
+  "packageAssertion": "FAILED_FIXTURE_EXPECTED_SESSION_OPEN_WITHOUT_OPENING_PREFIX",
+  "measurement": {
+    "marketCut": "2026-12-19T06:33:16Z",
+    "readKnowledgeCut": "2026-12-19T06:33:39.110881Z",
+    "expected": 50,
+    "witnessed": 50,
+    "numericOpenReturn": 0,
+    "terminal": 0,
+    "incomplete": 0,
+    "laterThan150msFromCut": 50,
+    "archiveSamples": 50,
+    "http": 200,
+    "sqlSources": 50,
+    "kafkaSources": 50,
+    "maxima": {
+      "calculation_and_persistence_ms": 302.582,
+      "explanation_http_ms": 125.0459,
+      "market_to_complete_witness_ms": 23035.609,
+      "obligation_ms": 173.312,
+      "pre_freeze_ms": 160.68,
+      "queue_ms": 22673.887,
+      "source_to_kafka_ms": 841.892,
+      "sql_ms": 572.064
+    },
+    "technicalComponents": {
+      "assembly": {
+        "samples": 149,
+        "maxMs": 157.0653,
+        "meanMs": 27.78590536912752
+      },
+      "candle-rebuild": {
+        "samples": 149,
+        "maxMs": 151.0054,
+        "meanMs": 30.16709731543624
+      },
+      "mathematics": {
+        "samples": 149,
+        "maxMs": 19.7904,
+        "meanMs": 0.413486577181208
+      },
+      "result-publication": {
+        "samples": 149,
+        "maxMs": 215.7964,
+        "meanMs": 37.27825436241611
+      }
+    }
+  },
+  "postRunIndependentSql": {
+    "openReturnWithholding": {
+      "WARMUP": 50
+    },
+    "bookSpreadExpectedINR": 0.2,
+    "absoluteToleranceINR": 1e-10,
+    "bookSpreadsWithinTolerance": 50
+  }
+}

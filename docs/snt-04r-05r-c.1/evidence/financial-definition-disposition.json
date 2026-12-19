@@ -1,0 +1,2758 @@
+{
+  "registryDefinitions": 258,
+  "reportedSourceDefinitions": 133,
+  "newReportedDefinitionsOutsideEarlierOracle": 79,
+  "previousIndependentDerivedDefinitions": 122,
+  "operationalComparisonDefinitions": 3,
+  "definitions": {
+    "accrual_proxy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "advances_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "arpu_monthly_approximation": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "asset_turnover": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "bank_cost_income": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "basic_eps": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "bed_occupancy": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "book_to_bill": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "book_value_per_share": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "capex_intensity": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "capital_adequacy": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "capital_employed": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "casa_ratio": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "cash_conversion": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "cash_conversion_cycle": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "cet1_ratio": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "cfo_acceleration": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "cfo_margin": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "cfo_per_share": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "cfo_qoq": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "cfo_qoq_amount": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "cfo_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "claims_ratio": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "combined_ratio": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "credit_cost": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "credit_deposit_ratio": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "current_ratio": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "debt_assets": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "debt_equity": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "deposit_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "diluted_eps": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "dividend_coverage": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "dividend_payout": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "dividend_yield": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "earnings_surprise": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "executablePath": "fixture primitive only; registered operational result withholds without authorized input",
+      "registeredFamily": "unimplemented",
+      "retainedFixtureDisposition": "Calculation output placeholder. Pre-release compatibility helper has a targeted test.",
+      "currentEvidence": {
+        "classification": "Qualified synthetic calculation",
+        "implementation": "FinancialController.resolve",
+        "test": "FinancialPostgresIT.qualifiedExpectationUsesOriginalReleaseAndWithdrawnEvidenceRemainsUnavailable",
+        "dataGate": "Authorized actual and pre-release expectation sources"
+      }
+    },
+    "earnings_yield": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "ebit_margin": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "ebitda_acceleration": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "ebitda_from_ebit": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "ebitda_margin": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "ebitda_qoq": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "ebitda_qoq_amount": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "ebitda_qualified": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "ebitda_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "effective_ordinary_shares": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "effective_tax_rate": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "enterprise_value": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "ev_ebit": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "ev_ebitda": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "ev_sales": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "fcf_margin": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "fcf_per_share": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "fee_income_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "foreign_currency_revenue_mix": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "free_cash_flow": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "free_cash_flow_yield": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "free_float_market_cap": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "funding_bucket_gap": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "generation_load": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "gnpa_ratio": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "gross_margin": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "gross_profit_margin_change_pp": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "gross_profit_qualified": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "interest_bearing_debt": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "interest_cover": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "inventory_days": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "inventory_turnover": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "lender_reported_spread": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "liquidity_coverage": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "market_cap": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "net_debt": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "net_debt_ebitda": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "net_interest_income": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "net_margin": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "net_profit_acceleration": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "net_profit_margin_change_pp": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "net_profit_qoq": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "net_profit_qoq_amount": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "net_profit_ttm_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "net_profit_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "new_business_margin": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "nnpa_ratio": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "nopat": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "operating_cash_flow_yield": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_margin": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_profit_acceleration": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_profit_margin_change_pp": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_profit_qoq": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_profit_qoq_amount": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_profit_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_revenue_acceleration": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_revenue_qoq": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_revenue_qoq_amount": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_revenue_ttm_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_revenue_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.profit",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "operating_working_capital": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "payable_days": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "pb": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "pe": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "peg_ttm_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "price_cfo": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "price_fcf": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "provision_coverage": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "ps": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "valuation",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "qualified_nim": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "quick_ratio": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "rd_intensity": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "receivable_days": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "reported_ape": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_assets": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_attrition": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_aum": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_available_bed_days": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_average_subscribers": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_avg_earning_assets": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_avg_funding_liabilities": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_avg_gross_advances": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_bank_interest_expense": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_bank_noninterest_income": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_bank_operating_expense": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_basic_eps_acceleration": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "reported_basic_eps_qoq": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "reported_basic_eps_qoq_amount": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "reported_basic_eps_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "reported_basic_weighted_shares": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_bookings": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_capacity_mw_hours": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_casa_deposits": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_cash_equivalents": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_cet1_capital": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_cff": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_cfi": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_cfo": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_churn": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_claims": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_collected_cash": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_common_dividends": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_constant_currency_revenue_growth": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_contracted_bookings": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_cost_of_sales": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_credit_provisions": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_current_assets": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_current_liabilities": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_depreciation_amortization": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_diluted_ordinary_earnings": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_diluted_weighted_shares": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_disbursements": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_earned_premium": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_ebit": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_ebitda": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_eligible_provisions": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_embedded_value": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_employee_count": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_equity": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_execution_revenue": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_fee_income": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_foreign_currency_revenue": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_fpi_ownership": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_free_float": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_generation_mwh": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_geography_revenue": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_goodwill": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_gross_advances": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_gross_capex": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_gross_npa": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_gross_profit": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata (withholding fixture)",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_guidance_high": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_guidance_low": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_hqla": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_institution_ownership": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_insurance_expenses": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_intangibles": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_interest_expense": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_interest_income": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_inventory": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_invested_capital": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_lease_debt": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_liabilities": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_liquid_nonoperating_investments": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_long_debt": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_matched_alm_inflows": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_matched_alm_outflows": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_net_advances": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_net_aum_flow": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_net_npa": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_net_profit": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_new_business_premium": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_noncontrolling_equity": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_noncontrolling_profit": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_noncurrent_assets": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_noncurrent_liabilities": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_occupied_bed_days": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_offshore_mix": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_operating_profit": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_operating_revenue": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_operating_tax_rate": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_order_book": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_order_inflow": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_ordinary_dividend_per_share": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_ordinary_parent_earnings": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_other_income": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_outflows_30d": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_outstanding_shares": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_parent_common_equity": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_parent_profit": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_payables": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_period_capacity": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_persistency": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_pledge_fraction": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_preferred_claims": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_premium_income": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_processing_margin_per_unit": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_production_units": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_profit_before_tax": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_promoter_ownership": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_public_ownership": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_purchases": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_rd_expenditure": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_realization_per_unit": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_receivables": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_reported_asset_yield": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_reported_basic_eps": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_reported_car": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_reported_cet1": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_reported_consumer_volume_growth": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_reported_diluted_eps": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_reported_funding_cost": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_reported_nim": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_revenue": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_risk_weighted_assets": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_sales_units": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_sales_volume_yoy": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, numeric fixture",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "reported_segment_cash_cost": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_segment_external_revenue": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_segment_profit": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_service_revenue": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_short_debt": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_solvency": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_stage3_ratio": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_tax_expense": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_throughput": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_total_capital": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_total_deposits": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_unrestricted_cash": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "general.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_utilization": {
+      "nature": "REPORTED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Typed source fact and common normalization, no eligible source populated",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "reported_vnb": {
+      "nature": "REPORTED",
+      "independentDecimal": true,
+      "registeredFamily": "sector.reported",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Synthetic reported source fact",
+        "test": "FinancialReportedEvidenceTest",
+        "comparison": "Typed unit and scale normalization, applicable sector, lineage and missingness"
+      }
+    },
+    "revenue_per_share": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "roa": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "roce": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "roe": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "roic": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "seconds_since_qualified_disclosure": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.disclosures",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "sector_relative_valuation": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "executablePath": "fixture primitive only; registered operational result withholds without authorized input",
+      "registeredFamily": "unimplemented",
+      "retainedFixtureDisposition": "Placeholder pending compatible peer input and an operational cut.",
+      "currentEvidence": {
+        "classification": "Explicit sector comparison contract",
+        "implementation": "FinancialController.compareSector",
+        "test": "ValuationComparisonsTest",
+        "dataGate": "Synchronized qualified peer population belongs to SNT-07"
+      }
+    },
+    "selected_revised_fact_count": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.disclosures",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "throughput_utilization": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "registeredFamily": "sector.derived",
+      "retainedFixtureDisposition": "At least one independent positive hand-derived accounting or sector comparison",
+      "independentHandDerived": "FinancialSectorOracleTest",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Hand-derived"
+      }
+    },
+    "valuation_percentile": {
+      "nature": "DERIVED",
+      "independentDecimal": false,
+      "executablePath": "fixture primitive only; registered operational result withholds without authorized input",
+      "registeredFamily": "unimplemented",
+      "retainedFixtureDisposition": "Placeholder pending comparable witnessed valuation history.",
+      "currentEvidence": {
+        "classification": "Durable comparable price/earnings history",
+        "implementation": "FinancialStore.priorMultiples",
+        "test": "FinancialPostgresIT.qualifiedExpectationUsesOriginalReleaseAndWithdrawnEvidenceRemainsUnavailable and ValuationComparisonsTest",
+        "dataGate": "Comparable retained, eligible held history"
+      }
+    },
+    "working_capital": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Independent Decimal and metadata",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    },
+    "working_capital_efficiency": {
+      "nature": "DERIVED",
+      "independentDecimal": true,
+      "registeredFamily": "general.balance",
+      "retainedFixtureDisposition": "Implemented, numeric fixture, independent per-definition case open",
+      "currentEvidence": {
+        "classification": "Retained scoped independent comparison",
+        "comparison": "Decimal"
+      }
+    }
+  }
+}

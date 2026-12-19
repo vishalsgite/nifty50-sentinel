@@ -35,3 +35,5 @@ The twelve published SNT-00 research documents retain their original contents an
 | System and operational design | [System architecture](snt-00/SYSTEM_ARCHITECTURE.md) · [Performance and capacity plan](snt-00/PERFORMANCE_AND_CAPACITY_PLAN.md) |
 | Forecast definitions and evidence of skill | [Forecast targets and mathematics](snt-00/FORECAST_TARGETS_AND_MATHEMATICS.md) · [Quantitative research and evaluation](snt-00/QUANTITATIVE_RESEARCH_AND_EVALUATION.md) |
 | Delivery and approval | [Acceptance criteria and risk register](snt-00/ACCEPTANCE_CRITERIA_AND_RISK_REGISTER.md) · [Implementation roadmap](snt-00/IMPLEMENTATION_ROADMAP.md) |
+
+[Targeted SNT-04R/05R-C.1 acceptance and evidence](snt-04r-05r-c.1/CONSOLIDATED_ACCEPTANCE.md)
