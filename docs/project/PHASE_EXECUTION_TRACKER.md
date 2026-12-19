@@ -25,3 +25,5 @@
 | SNT-11 · Integrated qualification | Not started | Enter with the necessary gates for the selected release profile and approved operational scope. Demonstrate empirical value and measured resilience independently. |
 
 The [implementation roadmap](../snt-00/IMPLEMENTATION_ROADMAP.md) supplies phase-specific scope, failure cases, acceptance criteria and exit conditions. For each future execution record the phase, dates, Git commit, input and model revisions, commands run, evidence paths, observed results, unresolved gates and the next authorized scope. A research or fixture pass retains its stated scope. [Open qualification gates](KNOWN_LIMITATIONS.md) · [Frontend requirements](../product/FRONTEND_EXPLAINABILITY.md).
+
+The SNT-07 implementation reference is `4aef92f166fc219a844a809a432344ba0c438aef`. Use the canonical checkout in [the repository guide](../../README.md) and the [SNT-06R entry decision](../snt-06r/SNT_07_HANDOFF.md) for separately authorized work.

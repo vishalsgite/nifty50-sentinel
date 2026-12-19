@@ -1,5 +1,7 @@
 # AGENTS.md
 
+This service is part of **Veryathis**. Develop from `C:\Users\vshls\Veryathis\nifty50-sentinel` and publish through `origin` to [the primary GitHub repository](https://github.com/vishalsgite/nifty50-sentinel). Keep owner-local configuration and evidence out of Git.
+
 These instructions apply to NIFTY 50 Sentinel. Sentinel is an independent repository and service.
 
 ## Before working
