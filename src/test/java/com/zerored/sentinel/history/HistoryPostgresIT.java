@@ -267,7 +267,7 @@ class HistoryPostgresIT {
                     Integer.class)).isZero();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".history_result WHERE witnessed_at IS NOT NULL"
                     +" AND calculation_enqueued_at IS NULL",Integer.class)).isOne();
-            jdbc.update("INSERT INTO "+SCHEMA+".calculation_dispatch_grant VALUES ('HISTORY',?,1)",
+            jdbc.update("INSERT INTO "+SCHEMA+".calculation_dispatch_grant (kind,until_at,cadence_seconds) VALUES ('HISTORY',?,1)",
                     store.databaseNow().plusSeconds(600).atOffset(java.time.ZoneOffset.UTC));
             awaitTechnicalReturn("0.01",false);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".history_result WHERE calculation_enqueued_at IS NOT NULL",

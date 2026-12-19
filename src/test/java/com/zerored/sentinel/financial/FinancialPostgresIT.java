@@ -108,7 +108,7 @@ class FinancialPostgresIT {
             assertThat(jdbc.queryForObject("SELECT count(*) FROM "+schema+".financial_import_audit",Integer.class)).isEqualTo(53);
             assertThat(store.reconcileCalculationObligations(SOURCE)).isZero();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM "+schema+".calculation_work",Integer.class)).isZero();
-            jdbc.update("INSERT INTO "+schema+".calculation_dispatch_grant VALUES ('FINANCIAL',?,1)",
+            jdbc.update("INSERT INTO "+schema+".calculation_dispatch_grant (kind,until_at,cadence_seconds) VALUES ('FINANCIAL',?,1)",
                     CalculationLedger.sql(store.dbNow().plusSeconds(60)));
             assertThat(store.reconcileCalculationObligations(SOURCE)).isEqualTo(32);
             assertThat(store.reconcileCalculationObligations(SOURCE)).isEqualTo(19);
@@ -125,6 +125,81 @@ class FinancialPostgresIT {
                     "documentImportMs",FinancialCapacityTest.timed(List.copyOf(timings)),"restartToWitnessMs",restartMs,"relationTotalBytes",bytes,
                     "identityCounts",Map.of("filings",51,"factRevisions",202,"auditRows",53));
             java.nio.file.Files.write(java.nio.file.Path.of("target","snt05-postgres.json"),JSON.writeValueAsBytes(evidence));
+        }
+    }
+
+    @Test void qualifiedExpectationUsesOriginalReleaseAndWithdrawnEvidenceRemainsUnavailable() {
+        var url=System.getenv("SENTINEL_INTELLIGENCE_IT_URL");
+        if(!ReferenceFormat.matches(url,"jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{4,5}/sentinel_intelligence")) {
+            throw new IllegalStateException("Use an owned local intelligence fixture");
+        }
+        var schema="sentinel_f_"+UUID.randomUUID().toString().replace("-","");
+        var settings=Map.<String,Object>of("spring.datasource.url",url,"spring.datasource.username",System.getenv("SENTINEL_INTELLIGENCE_IT_USER"),
+                "spring.datasource.password",System.getenv("SENTINEL_INTELLIGENCE_IT_PASSWORD"),"sentinel.storage.database","sentinel_intelligence",
+                "sentinel.storage.schema",schema,"spring.main.banner-mode","off");
+        var context=context(54,Sector.INDUSTRIAL);
+        var fiscal=LocalDate.of(2024,4,1);
+        var period=new Period(fiscal,fiscal,fiscal.plusMonths(3),1,PeriodKind.QUARTER);
+        try(var app=start(settings)) {
+            var store=app.getBean(FinancialStore.class);
+            var expiry=store.dbNow().plusSeconds(3600);
+            var estimate=new FinancialStore.ExpectationInput(context,period,input(Code.ORDINARY_PARENT_EARNINGS,100),
+                    store.dbNow().minusSeconds(10));
+            var expectation=store.submitExpectation(SOURCE,estimate,expiry);
+            assertThat(store.submitExpectation(SOURCE,estimate,expiry)).isEqualTo(expectation);
+            assertThat(store.witnessExpectations()).isOne();
+            var initialRelease=store.dbNow();
+            var actual=store.submit(filing(context,period,1,null,initialRelease,input(Code.ORDINARY_PARENT_EARNINGS,130)),
+                    expiry,ignored->{}).id();
+            assertThat(store.witness()).isOne();
+            var cut=new Cut(store.dbNow(),store.dbNow());
+            var visible=store.statements(context.issuer(),SOURCE,context,cut).getFirst().fact(Code.ORDINARY_PARENT_EARNINGS);
+            var surprise=store.earningsSurprise(SOURCE,visible,context,cut);
+            assertThat(surprise.firstFiling()).isEqualTo(actual);
+            assertThat(surprise.value().expectation()).isEqualTo(expectation.toString());
+            assertThat(surprise.value().difference()).isEqualByComparingTo("30");
+
+            // Even an estimate carrying an earlier publication timestamp is late when its SQL witness follows release.
+            var late=store.submitExpectation(SOURCE,new FinancialStore.ExpectationInput(context,period,
+                    input(Code.ORDINARY_PARENT_EARNINGS,115),initialRelease.minusNanos(1000)),expiry);
+            assertThat(late).isNotEqualTo(expectation);
+            assertThat(store.witnessExpectations()).isOne();
+            var restatement=store.submit(filing(context,period,2,actual,store.dbNow(),input(Code.ORDINARY_PARENT_EARNINGS,120)),
+                    expiry,ignored->{}).id();
+            assertThat(store.witness()).isOne();
+            var later=new Cut(store.dbNow(),store.dbNow());
+            var revised=store.statements(context.issuer(),SOURCE,context,later).getFirst().fact(Code.ORDINARY_PARENT_EARNINGS);
+            assertThat(revised.filingId()).isEqualTo(restatement);
+            var corrected=store.earningsSurprise(SOURCE,revised,context,later);
+            assertThat(corrected.firstFiling()).isEqualTo(actual);
+            assertThat(corrected.value().difference()).isEqualByComparingTo("20");
+            assertThat(store.withdrawExpectation(SOURCE,expectation)).isTrue();
+            assertThat(store.withdrawExpectation(SOURCE,expectation)).isFalse();
+            assertThat(store.earningsSurprise(SOURCE,revised,context,later)).isNull();
+
+            var ledger=app.getBean(CalculationLedger.class);
+            UUID authority=UUID.randomUUID();
+            var ids=new ArrayList<UUID>();
+            for(int i=0;i<3;i++) {
+                var valuationCut=store.dbNow().minusSeconds(20-i*4);
+                var payload=Map.of("referenceEdition",authority.toString(),"result",
+                        Map.of("actionEvidence",List.of(),"values",List.of(Map.of("definition",Map.of("key","pe"),"value",10+i*10))));
+                ids.add(ledger.append(new CalculationLedger.Draft("fundamental",context.issuer(),"fixture.valuation",
+                        valuationCut,store.dbNow(),List.of(),payload,null,expiry)));
+            }
+            assertThat(ledger.witness("fundamental")).isEqualTo(3);
+            var decision=new Cut(store.dbNow(),store.dbNow());
+            var history=store.priorMultiples(context.issuer(),"fixture.valuation",authority,List.of(),decision,8);
+            assertThat(history).extracting(p->UUID.fromString(p.revision())).containsExactlyInAnyOrderElementsOf(ids);
+            var point=new ValuationComparisons.Point(context.issuer(),"pe",authority.toString(),new java.math.BigDecimal("25"),
+                    decision.market(),decision.knowledge(),expiry,"subject");
+            var percentile=ValuationComparisons.percentile(point,history,decision.knowledge(),2);
+            assertThat(percentile.value()).isCloseTo(new java.math.BigDecimal("0.6666666666666666666666666666666667"),
+                    org.assertj.core.data.Offset.offset(new java.math.BigDecimal("1E-32")));
+            app.getBean(JdbcTemplate.class).update("UPDATE "+schema+".calculation_revision SET invalidated_at=clock_timestamp() WHERE id=?",ids.get(1));
+            var permitted=store.priorMultiples(context.issuer(),"fixture.valuation",authority,List.of(),decision,8);
+            assertThat(permitted).extracting(p->UUID.fromString(p.revision())).containsExactlyInAnyOrder(ids.getFirst(),ids.getLast());
+            assertThat(ValuationComparisons.percentile(point,permitted,decision.knowledge(),2).value()).isEqualByComparingTo("0.5");
         }
     }
 

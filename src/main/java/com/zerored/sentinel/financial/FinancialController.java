@@ -17,6 +17,8 @@ import com.zerored.sentinel.intelligence.CalculationDispatch;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import com.zerored.sentinel.intelligence.FixtureAccess;
+import com.zerored.sentinel.intelligence.Measures.Result;
+import com.zerored.sentinel.intelligence.Measures.Reason;
 import com.zerored.sentinel.market.MarketNormalizer;
 import com.zerored.sentinel.reference.ReferenceFormat;
 import com.zerored.sentinel.reference.ReferenceQueryService;
@@ -46,27 +48,34 @@ class FinancialController {
     private final boolean automatic;
     private final Duration cadence;
     private final int repairPageSize;
+    private final int valuationHistoryMaximum;
+    private final int valuationHistoryMinimum;
     private final tools.jackson.databind.json.JsonMapper json=ReferenceFormat.mapper();
 
     FinancialController(FinancialSettings settings,FinancialStore store,CalculationLedger ledger,SentinelSettings configuration,
                         JdbcTemplate jdbc,ReferenceQueryService reference,Clock clock,CalculationDispatch dispatch,
                         @Value("${sentinel.calculations.financial:false}") boolean automatic,
                         @Value("${sentinel.calculations.valuation-cadence:5s}") Duration cadence,
-                        @Value("${sentinel.calculations.repair-page:32}") int repairPageSize) {
+                        @Value("${sentinel.calculations.repair-page:32}") int repairPageSize,
+                        @Value("${sentinel.financial.valuation-history-minimum:5}") int valuationHistoryMinimum,
+                        @Value("${sentinel.financial.valuation-history-maximum:64}") int valuationHistoryMaximum) {
         this.settings=settings;this.store=store;this.ledger=ledger;this.clock=clock;
         this.assembly=new FinancialAssembly(jdbc,configuration.storage().schema(),reference,settings);
         this.workers=new Semaphore(settings.workers());
         this.dispatch=dispatch;
         this.automatic=automatic;
         this.cadence=cadence;
-        if (repairPageSize<1||repairPageSize>128) throw new IllegalArgumentException("Invalid financial repair page size");
+        if (repairPageSize<1||repairPageSize>128||valuationHistoryMinimum<2
+                ||valuationHistoryMaximum<valuationHistoryMinimum||valuationHistoryMaximum>256) throw new IllegalArgumentException("Invalid financial repair page size");
         this.repairPageSize=repairPageSize;
+        this.valuationHistoryMinimum=valuationHistoryMinimum;
+        this.valuationHistoryMaximum=valuationHistoryMaximum;
     }
 
     @PostConstruct
     void startDispatch() {
         if (automatic) dispatch.register(List.of("FINANCIAL","PRICE"),settings.fixtureExpiresAt(),cadence,
-                () -> { store.witness(); store.reconcileCalculationObligations(settings.fixtureSource()); ledger.witness(FAMILY); },this::automate);
+                () -> { store.witness(); store.witnessExpectations(); store.reconcileCalculationObligations(settings.fixtureSource()); ledger.witness(FAMILY); },this::automate);
     }
 
     private void automate(CalculationDispatch.Work work) {
@@ -100,6 +109,8 @@ class FinancialController {
             }
             if (affected.size()>repairPageSize) {
                 dispatch.continueAfter(work,affected.get(repairPageSize-1).cursor(),repaired,unavailable);
+            } else {
+                dispatch.finishRepairPage(work,repaired,unavailable);
             }
         } else {
             var host=ReferenceFormat.now(clock);
@@ -137,6 +148,29 @@ class FinancialController {
             store.witness();
             return response(imported);
         } finally {workers.release();}
+    }
+
+    @PostMapping("/expectations")
+    ResponseEntity<?> ingestExpectation(HttpServletRequest request) throws IOException {
+        authorise(request,true);
+        if(!workers.tryAcquire())return busy();
+        try {
+            var expected=json.readValue(read(request,8192),FinancialStore.ExpectationInput.class);
+            if(expected==null)throw new IllegalArgumentException("Expectation missing");
+            var now=ReferenceFormat.now(clock);
+            var authority=assembly.authority(expected.context(),now,now);
+            var id=store.submitExpectation(settings.fixtureSource(),expected,expiry(authority.retainUntil()));
+            store.witnessExpectations();
+            return response(Map.of("id",id));
+        } finally { workers.release(); }
+    }
+
+    @DeleteMapping("/expectations/{id}")
+    ResponseEntity<?> withdrawExpectation(HttpServletRequest request,@PathVariable UUID id) {
+        authorise(request,true);
+        return store.withdrawExpectation(settings.fixtureSource(),id)
+                ?ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build()
+                :ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build();
     }
 
     @PostMapping("/facts")
@@ -198,6 +232,52 @@ class FinancialController {
         } finally {workers.release();}
     }
 
+    record SectorComparisonRequest(Query subject,List<Query> peers) {}
+    record SectorComparisonResult(Cut cut,String sector,int requested,int qualified,
+                                  ValuationComparisons.Comparison comparison) {}
+
+    @PostMapping("/sector-comparison")
+    ResponseEntity<?> compareSector(HttpServletRequest request) throws IOException {
+        authorise(request,false);
+        if(!workers.tryAcquire())return busy();
+        try {
+            var command=json.readValue(read(request,32768),SectorComparisonRequest.class);
+            if(command==null||command.peers()==null||command.peers().size()>20) {
+                throw new IllegalArgumentException("Unbounded sector comparison");
+            }
+            var subject=command.subject();
+            require(subject);
+            var authority=assembly.authority(subject.context(),subject.cut().market(),subject.cut().knowledge());
+            var sector=authority.member().sectorId();
+            var current=peerPoint(subject,sector);
+            var selected=new ArrayList<ValuationComparisons.Point>();
+            for(var query:command.peers()) {
+                require(query);
+                if (!subject.cut().equals(query.cut())||!subject.end().equals(query.end())||subject.period()!=query.period()
+                        ||subject.context().scope()!=query.context().scope()||!subject.context().regime().equals(query.context().regime())
+                        ||!subject.context().statementBasis().equals(query.context().statementBasis())||!subject.context().currency().equals(query.context().currency())
+                        ||subject.context().issuer().equals(query.context().issuer())) continue;
+                var point=peerPoint(query,sector);
+                if(point!=null)selected.add(point);
+            }
+            var comparison=ValuationComparisons.relativeToPeers(current,selected,subject.cut().knowledge(),2);
+            return response(new SectorComparisonResult(subject.cut(),sector,command.peers().size(),selected.size(),comparison));
+        } finally { workers.release(); }
+    }
+
+    private ValuationComparisons.Point peerPoint(Query query,String sector) {
+        if(query.listing()==null)return null;
+        var authority=assembly.authority(query.context(),query.cut().market(),query.cut().knowledge());
+        if(!sector.equals(authority.member().sectorId()))return null;
+        var stored=ledger.read(FAMILY,query.context().issuer(),variant(query),query.cut().market(),query.cut().knowledge());
+        if(stored==null)return null;
+        var current=resolve(query);
+        if(!json.valueToTree(current.references()).equals(json.readTree(stored.inputIds())))return null;
+        var pe=current.detail().result().values().stream().filter(v->v.definition().key().equals("pe")).findFirst().orElseThrow();
+        return pe.value()==null?null:new ValuationComparisons.Point(query.context().issuer(),"pe",sector,pe.value(),
+                query.cut().market(),stored.knownAt(),current.retention(),stored.id().toString());
+    }
+
     @PostMapping("/corrections")
     ResponseEntity<?> correct(HttpServletRequest request,@RequestParam String superseded,@RequestParam Instant knownBefore,
                               @RequestParam(defaultValue="10") int maximum) {
@@ -245,12 +325,56 @@ class FinancialController {
         refs.add(authority.edition().toString());
         refs.addAll(result.actionEvidence());
         if(quote!=null)refs.add(quote.price().revision());
-        return new Resolved(new Detail(q,authority.edition(),result),List.copyOf(refs),earliest);
+        var values=new ArrayList<>(result.values());
+        var earnings=source.select(q.end(),q.period()).values().get(Code.ORDINARY_PARENT_EARNINGS);
+        if (earnings!=null&&earnings.evidence().size()==1) {
+            var surprise=store.earningsSurprise(settings.fixtureSource(),earnings.evidence().getFirst(),q.context(),q.cut());
+            if (surprise!=null&&surprise.value().reason()==null) {
+                replace(values,"earnings_surprise",surprise.value().difference(),null);
+                refs.add("first-release/"+surprise.firstFiling());
+                refs.add("expectation/"+surprise.value().expectation());
+                if(surprise.retainUntil().isBefore(earliest))earliest=surprise.retainUntil();
+            }
+        }
+        var pe=result.values().stream().filter(v->v.definition().key().equals("pe")).findFirst().orElseThrow();
+        if (q.listing()!=null) {
+            if (pe.value()!=null) {
+                var history=store.priorMultiples(q.context().issuer(),variant(q),authority.edition(),result.actionEvidence(),
+                        q.cut(),valuationHistoryMaximum);
+                var subject=new ValuationComparisons.Point(q.context().issuer(),"pe",authority.edition().toString(),pe.value(),
+                        q.cut().market(),q.cut().knowledge(),earliest,"subject");
+                var comparison=ValuationComparisons.percentile(subject,history,q.cut().knowledge(),valuationHistoryMinimum);
+                replace(values,"valuation_percentile",comparison.value(),comparison.reason());
+                for(var point:history) {
+                    if (comparison.evidence().contains(point.revision())) {
+                        refs.add("valuation-history/"+point.revision());
+                        if(point.retainUntil().isBefore(earliest))earliest=point.retainUntil();
+                    }
+                }
+            } else {
+                replace(values,"valuation_percentile",null,pe.reason());
+            }
+        }
+        var enriched=new FinancialMath.Calculation(result.context(),result.from(),result.end(),result.cut(),result.mode(),
+                result.factIds(),result.inputs(),result.actionEvidence(),result.price(),List.copyOf(values));
+        return new Resolved(new Detail(q,authority.edition(),enriched),List.copyOf(refs),earliest);
+    }
+
+    private static void replace(List<Result> results,String key,java.math.BigDecimal value,Reason reason) {
+        for (int i=0;i<results.size();i++) {
+            var existing=results.get(i);
+            if (existing.definition().key().equals(key)) {
+                results.set(i,new Result(existing.definition(),existing.window(),value,reason));
+                return;
+            }
+        }
+        throw new IllegalStateException("Financial definition unavailable");
     }
 
     private String variant(Query q) {
         return "SNT05-2/"+MarketNormalizer.digest(json.writeValueAsBytes(List.of(q.context(),q.end(),q.period(),
-                q.listing()==null?"issuer-only":q.listing(),settings.fixtureSource(),settings.maxPriceAge().toString())));
+                q.listing()==null?"issuer-only":q.listing(),settings.fixtureSource(),settings.maxPriceAge().toString(),
+                "earnings-and-valuation-history-v1",valuationHistoryMinimum,valuationHistoryMaximum)));
     }
 
     private List<Statement> inputs(Query q) {return store.statements(q.context().issuer(),settings.fixtureSource(),q.context(),q.cut());}

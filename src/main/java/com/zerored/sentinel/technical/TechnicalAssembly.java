@@ -123,7 +123,7 @@ final class TechnicalAssembly {
         return jdbc.update("""
                 WITH health AS MATERIALIZED (
                     SELECT clock_timestamp() AS observed
-                    FROM %1$scalculation_dispatch_grant WHERE kind='HISTORY' AND until_at>clock_timestamp()
+                    FROM %1$scalculation_dispatch_grant WHERE kind='HISTORY' AND until_at>clock_timestamp() FOR SHARE
                 ), pending AS MATERIALIZED (
                     SELECT r.window_id,r.retain_until,r.witnessed_at FROM %1$shistory_result r CROSS JOIN health
                     WHERE r.disposition='COMPLETE' AND r.witnessed_at IS NOT NULL
@@ -133,24 +133,33 @@ final class TechnicalAssembly {
                           AND v.provider='kite-fixture' AND v.basis='UNADJUSTED')
                     ORDER BY r.witnessed_at,r.window_id LIMIT 32 FOR UPDATE OF r SKIP LOCKED
                 ), windows AS (
-                    SELECT p.window_id,p.retain_until,p.witnessed_at,v.listing_id,v.candle_interval,max(v.bucket_to) AS cut
+                    SELECT p.window_id,p.retain_until,p.witnessed_at,v.listing_id,v.candle_interval,
+                        min(v.bucket_to) AS first_cut,max(v.bucket_to) AS cut
                     FROM pending p JOIN %1$shistory_revision v ON v.result_id=p.window_id
                     JOIN %1$sreference_edition e ON e.id=v.reference_edition CROSS JOIN health
                     WHERE e.scope='SYNTHETIC' AND (e.approved_until IS NULL OR e.approved_until>health.observed)
                       AND v.provider='kite-fixture' AND v.basis='UNADJUSTED'
                     GROUP BY p.window_id,p.retain_until,p.witnessed_at,v.listing_id,v.candle_interval
                 ), newest AS (
-                    SELECT DISTINCT ON (listing_id,candle_interval,cut) * FROM windows
-                    ORDER BY listing_id,candle_interval,cut,witnessed_at DESC,window_id DESC
+                    SELECT DISTINCT ON (listing_id,candle_interval,cut) *,
+                        min(first_cut) OVER (PARTITION BY listing_id,candle_interval,cut) AS dirty_from
+                    FROM windows ORDER BY listing_id,candle_interval,cut,witnessed_at DESC,window_id DESC
                 ), queued AS (
-                    INSERT INTO %1$scalculation_work AS work(kind,subject,variant,market_cut,source_id,retain_until,available_at)
-                    SELECT 'HISTORY',n.listing_id,n.candle_interval,n.cut,n.window_id,n.retain_until,GREATEST(n.cut,health.observed)
-                    FROM newest n CROSS JOIN health
-                    ON CONFLICT (kind,subject,variant,market_cut) DO UPDATE SET source_id=EXCLUDED.source_id,
+                    INSERT INTO %1$scalculation_work AS work(kind,subject,variant,market_cut,source_id,retain_until,available_at,
+                        source_available_at,dirty_from)
+                    SELECT 'HISTORY',n.listing_id,n.candle_interval,n.cut,n.window_id,n.retain_until,GREATEST(n.cut,health.observed),
+                        n.witnessed_at,n.dirty_from
+                    FROM newest n CROSS JOIN health ORDER BY n.listing_id,n.candle_interval,n.cut
+                    ON CONFLICT (kind,subject,variant,market_cut) DO UPDATE SET
+                        source_id=CASE WHEN (COALESCE(work.source_available_at,'-infinity'),work.source_id)
+                            < (EXCLUDED.source_available_at,EXCLUDED.source_id) THEN EXCLUDED.source_id ELSE work.source_id END,
+                        source_available_at=GREATEST(work.source_available_at,EXCLUDED.source_available_at),
+                        dirty_from=LEAST(work.dirty_from,EXCLUDED.dirty_from),retain_until=LEAST(work.retain_until,EXCLUDED.retain_until),
                         generation=work.generation+1,generation_seen_at=EXCLUDED.generation_seen_at,
-                        retain_until=EXCLUDED.retain_until,available_at=EXCLUDED.available_at,attempts=0,terminal=NULL
-                    WHERE (SELECT witnessed_at FROM %1$shistory_result WHERE window_id=work.source_id)
-                        < (SELECT witnessed_at FROM %1$shistory_result WHERE window_id=EXCLUDED.source_id)
+                        available_at=EXCLUDED.available_at,first_claimed_at=NULL,attempts=0,terminal=NULL
+                    WHERE EXCLUDED.dirty_from<COALESCE(work.dirty_from,work.market_cut)
+                        OR (COALESCE(work.source_available_at,'-infinity'),work.source_id)
+                            < (EXCLUDED.source_available_at,EXCLUDED.source_id)
                     RETURNING source_id
                 )
                 UPDATE %1$shistory_result r SET calculation_enqueued_at=health.observed

@@ -24,6 +24,11 @@ class PackagedAcquisitionITCase {
     }
 
     @Test
+    void measuresOneCoherentCurrentAllFiftyDecisionCut() throws Exception {
+        verifyPackage(PackagedIntelligenceFixture.class,"SNT04RC1 DECISION",160,"coherent");
+    }
+
+    @Test
     void packagedWorkerRecoversACommittedResultAfterHardStopBeforeAcknowledgement() throws Exception {
         try (var seed=new MarketQaSupport(files)) {
             var ledger=seed.context.getBean(com.zerored.sentinel.intelligence.CalculationLedger.class);
@@ -31,7 +36,7 @@ class PackagedAcquisitionITCase {
             var subject=java.util.UUID.randomUUID();
             var source=java.util.UUID.randomUUID();
             var schema=seed.schema;
-            seed.jdbc.update("INSERT INTO "+schema+".calculation_dispatch_grant VALUES ('HISTORY',?,1)",ledger.sql(now.plusSeconds(180)));
+            seed.jdbc.update("INSERT INTO "+schema+".calculation_dispatch_grant (kind,until_at,cadence_seconds) VALUES ('HISTORY',?,1)",ledger.sql(now.plusSeconds(180)));
             seed.jdbc.query("SELECT "+schema+".enqueue_fixture_calculation('HISTORY',?,'MINUTE',?,?,?)",rs->{},
                     subject,ledger.sql(now.minusSeconds(1)),source,ledger.sql(now.plusSeconds(180)));
             var first=files.resolve("calculation-interrupted.log");
@@ -63,15 +68,16 @@ class PackagedAcquisitionITCase {
         }
     }
 
-    private void verifyPackage(Class<?> main, String success, int timeout) throws Exception {
+    private void verifyPackage(Class<?> main, String success, int timeout,String... extra) throws Exception {
         var trace = files.resolve("fixture.log");
-        var fixture = launch(main,trace);
+        var fixture = launch(main,trace,extra);
         try {
             assertThat(fixture.waitFor(timeout, TimeUnit.SECONDS)).isTrue();
             var traceText = Files.readString(trace);
             assertThat(fixture.exitValue()).describedAs(traceText).isZero();
             assertThat(traceText).contains(success);
             System.out.println(traceText.lines().filter(line -> line.startsWith(success)).findFirst().orElseThrow());
+            traceText.lines().filter(line -> line.startsWith("SNT04RC1 CHANGE ")).forEach(System.out::println);
         } finally {
             if (fixture.isAlive()) fixture.destroyForcibly();
         }

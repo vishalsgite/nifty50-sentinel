@@ -29,13 +29,14 @@ public final class CalculationDispatch implements AutoCloseable {
     private final String schema;
     private final int batch;
     private final int attempts;
+    private final int marketPage;
     private final Duration delay;
     private final Duration retry;
     private final Duration lease;
     private final ScheduledThreadPoolExecutor executor;
 
     public record Work(String kind, UUID subject, String variant, Instant market, UUID source,
-                       Instant retainUntil, long generation, UUID fence, Repair repair) {}
+                       Instant retainUntil, long generation, UUID fence, Repair repair, Instant dirtyFrom) {}
 
     public record Repair(Instant before, Cursor cursor) {}
     public record Cursor(Instant market, String variant) {}
@@ -48,17 +49,19 @@ public final class CalculationDispatch implements AutoCloseable {
                                @Value("${sentinel.calculations.workers:2}") int workers,
                                @Value("${sentinel.calculations.batch:16}") int batch,
                                @Value("${sentinel.calculations.attempts:6}") int attempts,
+                               @Value("${sentinel.calculations.market-reconcile-page:256}") int marketPage,
                                @Value("${sentinel.calculations.poll:250ms}") Duration delay,
                                @Value("${sentinel.calculations.retry:1s}") Duration retry,
                                @Value("${sentinel.calculations.lease:45s}") Duration lease) {
         if (workers < 1 || workers > 4 || batch < 1 || batch > 100 || attempts < 1 || attempts > 20
-                || !bounded(delay, 50, 10_000) || !bounded(retry, 100, 30_000) || !bounded(lease, 20_000, 300_000)) {
+                || marketPage < 1 || marketPage > 1024 || !bounded(delay, 50, 10_000) || !bounded(retry, 100, 30_000) || !bounded(lease, 20_000, 300_000)) {
             throw new IllegalArgumentException("Invalid calculation dispatch settings");
         }
         this.jdbc = jdbc;
         schema = config.storage().schema() + ".";
         this.batch = batch;
         this.attempts = attempts;
+        this.marketPage = marketPage;
         this.delay = delay;
         this.retry = retry;
         this.lease = lease;
@@ -73,8 +76,10 @@ public final class CalculationDispatch implements AutoCloseable {
         }
         for (String kind : kinds) {
             jdbc.update(query("""
-                INSERT INTO @calculation_dispatch_grant(kind,until_at,cadence_seconds) VALUES (?,?,?)
-                ON CONFLICT(kind) DO UPDATE SET until_at=EXCLUDED.until_at,cadence_seconds=EXCLUDED.cadence_seconds
+                WITH registered AS (
+                    INSERT INTO @calculation_dispatch_registration(kind) VALUES (?) ON CONFLICT DO NOTHING RETURNING kind)
+                INSERT INTO @calculation_dispatch_grant(kind,until_at,cadence_seconds)
+                SELECT kind,?,? FROM registered ON CONFLICT DO NOTHING
                 """), kind, sql(expires), seconds);
         }
         executor.scheduleWithFixedDelay(() -> poll(kinds, expires, witness, handler),
@@ -85,12 +90,23 @@ public final class CalculationDispatch implements AutoCloseable {
         try {
             var now = instant(jdbc.queryForObject("SELECT clock_timestamp()", OffsetDateTime.class));
             if (!now.isBefore(expires)) return;
+            for (String kind : kinds) {
+                if ("LIVE".equals(kind) || "PRICE".equals(kind)) {
+                    jdbc.queryForObject(query("SELECT @reconcile_witnessed_market(?,?)"), Integer.class, kind, marketPage);
+                }
+            }
             // Witness every poll, including a restart after persistence but before a prior witness.
             witness.run();
             jdbc.update(query("""
-                DELETE FROM @calculation_work WHERE ctid IN (
-                    SELECT ctid FROM @calculation_work WHERE retain_until<=clock_timestamp()
-                    ORDER BY retain_until LIMIT 64 FOR UPDATE SKIP LOCKED)
+                WITH expired AS (
+                    DELETE FROM @calculation_work WHERE ctid IN (
+                        SELECT ctid FROM @calculation_work WHERE retain_until<=clock_timestamp()
+                        ORDER BY retain_until LIMIT 64 FOR UPDATE SKIP LOCKED)
+                    RETURNING *)
+                INSERT INTO @calculation_work_outcome(kind,subject,variant,market_cut,source_id,generation,
+                    disposition,repaired_count,unavailable_count,source_available_at,generation_seen_at,first_claimed_at)
+                SELECT kind,subject,variant,market_cut,source_id,generation,'EXPIRED',repaired_count,unavailable_count,source_available_at,generation_seen_at,first_claimed_at
+                FROM expired ON CONFLICT DO NOTHING
                 """));
             jdbc.update(query("""
                 WITH exhausted AS (
@@ -128,11 +144,15 @@ public final class CalculationDispatch implements AutoCloseable {
         args.add(lease.toMillis());
         return jdbc.query(query("""
             WITH ready AS (
-                SELECT kind,subject,variant,market_cut FROM @calculation_work
-                WHERE kind IN (%s) AND terminal IS NULL AND attempts<? AND available_at<=clock_timestamp()
-                  AND retain_until>clock_timestamp() AND (lease_until IS NULL OR lease_until<=clock_timestamp())
-                ORDER BY available_at,market_cut,kind,subject,variant LIMIT 1 FOR UPDATE SKIP LOCKED)
-            UPDATE @calculation_work w SET attempts=w.attempts+1,fence=?, lease_until=clock_timestamp()+?*interval '1 millisecond'
+                SELECT w.kind,w.subject,w.variant,w.market_cut,g.grant_id
+                FROM @calculation_work w JOIN @calculation_dispatch_grant g ON g.kind=w.kind
+                WHERE w.kind IN (%s) AND w.terminal IS NULL AND w.attempts<? AND w.available_at<=clock_timestamp()
+                  AND g.until_at>clock_timestamp() AND w.retain_until>clock_timestamp()
+                  AND (w.lease_until IS NULL OR w.lease_until<=clock_timestamp() OR w.lease_grant_id IS DISTINCT FROM g.grant_id)
+                ORDER BY w.available_at,w.market_cut,w.kind,w.subject,w.variant LIMIT 1 FOR UPDATE OF w SKIP LOCKED)
+            UPDATE @calculation_work w SET attempts=w.attempts+1,fence=?,lease_grant_id=ready.grant_id,
+                lease_until=clock_timestamp()+?*interval '1 millisecond',
+                first_claimed_at=COALESCE(w.first_claimed_at,clock_timestamp())
             FROM ready WHERE (w.kind,w.subject,w.variant,w.market_cut)=(ready.kind,ready.subject,ready.variant,ready.market_cut)
             RETURNING w.*
             """.formatted(marks)), (rs, i) -> new Work(rs.getString("kind"), rs.getObject("subject", UUID.class),
@@ -140,7 +160,12 @@ public final class CalculationDispatch implements AutoCloseable {
                 rs.getObject("source_id", UUID.class), instant(rs.getObject("retain_until", OffsetDateTime.class)),
                 rs.getLong("generation"), rs.getObject("fence", UUID.class),
                 rs.getObject("repair_generation",Long.class)==null
-                        || rs.getLong("generation")!=rs.getLong("repair_generation")?null:repair(rs)), args.toArray()).stream().findFirst().orElse(null);
+                        || rs.getLong("generation")!=rs.getLong("repair_generation")?null:repair(rs),nullableInstant(rs,"dirty_from")), args.toArray()).stream().findFirst().orElse(null);
+    }
+
+    private static Instant nullableInstant(java.sql.ResultSet rs,String column) throws java.sql.SQLException {
+        var value=rs.getObject(column,OffsetDateTime.class);
+        return value==null?null:instant(value);
     }
 
     static Repair repair(java.sql.ResultSet rs) throws java.sql.SQLException {
@@ -153,30 +178,52 @@ public final class CalculationDispatch implements AutoCloseable {
     // its remaining work, with the original frozen input cut and logical successor identities.
     public void continueAfter(Work work, Cursor cursor, int repaired, int unavailable) {
         int updated=jdbc.update(query("""
-            UPDATE @calculation_work SET repair_market=?,repair_variant=?,
+            UPDATE @calculation_work w SET repair_market=?,repair_variant=?,
                 repaired_count=repaired_count+?,unavailable_count=unavailable_count+?,
                 fence=NULL,lease_until=NULL,attempts=0,available_at=clock_timestamp()
             WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND fence=? AND generation=?
               AND source_id=? AND lease_until>clock_timestamp() AND retain_until>clock_timestamp()
+              AND EXISTS (SELECT 1 FROM @calculation_dispatch_grant g WHERE g.kind=w.kind
+                          AND g.grant_id=w.lease_grant_id AND g.until_at>clock_timestamp() FOR SHARE)
             """),sql(cursor.market()),cursor.variant(),repaired,unavailable,work.kind(),work.subject(),
                 work.variant(),sql(work.market()),work.fence(),work.generation(),work.source());
         if (updated!=1) throw new ClaimLost();
     }
 
+    public void finishRepairPage(Work work, int repaired, int unavailable) {
+        recordCompletion(work,repaired,unavailable);
+    }
+
     private void complete(Work work) {
+        recordCompletion(work,0,0);
+    }
+
+    private void recordCompletion(Work work,int repaired,int unavailable) {
         int deleted = jdbc.update(query("""
-            DELETE FROM @calculation_work WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND fence=? AND generation=?
-                AND lease_until>clock_timestamp()
-            """), work.kind(), work.subject(), work.variant(), sql(work.market()), work.fence(), work.generation());
+            WITH done AS (
+                DELETE FROM @calculation_work w
+                WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND fence=? AND generation=?
+                  AND lease_until>clock_timestamp() AND retain_until>clock_timestamp()
+                  AND EXISTS (SELECT 1 FROM @calculation_dispatch_grant g WHERE g.kind=w.kind
+                              AND g.grant_id=w.lease_grant_id AND g.until_at>clock_timestamp() FOR SHARE)
+                RETURNING *)
+            INSERT INTO @calculation_work_outcome(kind,subject,variant,market_cut,source_id,generation,
+                disposition,repaired_count,unavailable_count,source_available_at,generation_seen_at,first_claimed_at)
+            SELECT kind,subject,variant,market_cut,source_id,generation,'COMPLETED',repaired_count+?,unavailable_count+?,
+                source_available_at,generation_seen_at,first_claimed_at
+            FROM done ON CONFLICT DO NOTHING
+            """), work.kind(), work.subject(), work.variant(), sql(work.market()), work.fence(), work.generation(),repaired,unavailable);
         if (deleted == 0) releaseSuperseded(work);
     }
 
     private void failed(Work work, String terminal) {
         int updated = jdbc.update(query("""
-            UPDATE @calculation_work SET fence=NULL,lease_until=NULL,
+            UPDATE @calculation_work w SET fence=NULL,lease_until=NULL,
                 available_at=clock_timestamp()+?*least(attempts,10)*interval '1 millisecond',
                 terminal=CASE WHEN ?::text IS NOT NULL THEN ? WHEN attempts>=? THEN 'ATTEMPTS_EXHAUSTED' END
             WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND fence=? AND generation=?
+              AND EXISTS (SELECT 1 FROM @calculation_dispatch_grant g WHERE g.kind=w.kind
+                          AND g.grant_id=w.lease_grant_id AND g.until_at>clock_timestamp() FOR SHARE)
             """), retry.toMillis(), terminal, terminal, attempts, work.kind(), work.subject(), work.variant(),
                 sql(work.market()), work.fence(), work.generation());
         if (updated == 0) releaseSuperseded(work);
@@ -184,8 +231,10 @@ public final class CalculationDispatch implements AutoCloseable {
 
     private void releaseSuperseded(Work work) {
         jdbc.update(query("""
-            UPDATE @calculation_work SET fence=NULL,lease_until=NULL
-            WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND fence=? AND generation<>?
+            UPDATE @calculation_work w SET fence=NULL,lease_until=NULL
+            WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND fence=? AND
+                (generation<>? OR NOT EXISTS (SELECT 1 FROM @calculation_dispatch_grant g WHERE g.kind=w.kind
+                    AND g.grant_id=w.lease_grant_id AND g.until_at>clock_timestamp()))
             """), work.kind(), work.subject(), work.variant(), sql(work.market()), work.fence(), work.generation());
     }
 

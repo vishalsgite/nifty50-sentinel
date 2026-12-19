@@ -94,10 +94,10 @@ public class CalculationLedger {
             if (claim!=null) lockClaim(claim);
             jdbc.update("INSERT INTO " + prefix + """
                     calculation_revision(id,series_key,family,subject,variant,market_cut,input_cut,predecessor,
-                        input_ids,input_sha256,payload,payload_sha256,retain_until)
-                    VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?::jsonb,?,?)
+                        input_ids,input_sha256,payload,payload_sha256,retain_until,dispatch_kind)
+                    VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?::jsonb,?,?,?)
                     """,id,series,draft.family(),draft.subject(),draft.variant(),sql(draft.marketCut()),sql(draft.inputCut()),
-                    predecessor,inputs,provenance,payload,content,sql(draft.retainUntil()));
+                    predecessor,inputs,provenance,payload,content,sql(draft.retainUntil()),claim==null?null:claim.kind());
             return id;
         });
     }
@@ -110,12 +110,15 @@ public class CalculationLedger {
     }
 
     private void lockClaim(CalculationDispatch.Work work) {
-        var eligible=jdbc.query("SELECT 1 FROM "+prefix+"""
-                calculation_work WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND source_id=?
+        var eligible=jdbc.query("""
+                SELECT 1 FROM
+                %1$scalculation_work w WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND source_id=?
                     AND fence=? AND generation=? AND terminal IS NULL
                     AND lease_until>clock_timestamp() AND retain_until>clock_timestamp()
-                FOR UPDATE
-                """,(rs,i)->rs.getInt(1),work.kind(),work.subject(),work.variant(),sql(work.market()),work.source(),
+                    AND EXISTS (SELECT 1 FROM %1$scalculation_dispatch_grant g WHERE g.kind=w.kind
+                        AND g.grant_id=w.lease_grant_id AND g.until_at>clock_timestamp() FOR SHARE)
+                FOR UPDATE OF w
+                """.formatted(prefix),(rs,i)->rs.getInt(1),work.kind(),work.subject(),work.variant(),sql(work.market()),work.source(),
                 work.fence(),work.generation());
         if (eligible.isEmpty()) throw new CalculationDispatch.ClaimLost();
     }
@@ -143,16 +146,16 @@ public class CalculationLedger {
     public int witness(String family) {
         return tx.execute(ignored -> {
             lockWitness(family);
-            return jdbc.update("WITH ready AS (SELECT candidate.id FROM " + prefix + """
-                    calculation_revision candidate WHERE candidate.family=? AND candidate.known_at IS NULL
-                    AND candidate.retain_until>clock_timestamp() AND (candidate.predecessor IS NULL OR EXISTS (SELECT 1 FROM
-                    """ + prefix + """
-                    calculation_revision prior WHERE prior.id=candidate.predecessor AND prior.known_at IS NOT NULL))
+            return jdbc.update("""
+                    WITH ready AS (SELECT candidate.id FROM %1$scalculation_revision candidate WHERE candidate.family=? AND candidate.known_at IS NULL
+                    AND candidate.retain_until>clock_timestamp()
+                    AND (candidate.dispatch_kind IS NULL OR EXISTS (SELECT 1 FROM %1$scalculation_dispatch_grant g
+                        WHERE g.kind=candidate.dispatch_kind AND g.until_at>clock_timestamp() FOR SHARE))
+                    AND (candidate.predecessor IS NULL OR EXISTS (SELECT 1 FROM
+                    %1$scalculation_revision prior WHERE prior.id=candidate.predecessor AND prior.known_at IS NOT NULL))
                     ORDER BY candidate.input_cut,candidate.id LIMIT 256 FOR UPDATE OF candidate SKIP LOCKED)
-                    UPDATE
-                    """ + prefix + """
-                    calculation_revision r SET known_at=clock_timestamp() FROM ready WHERE r.id=ready.id
-                    """,family);
+                    UPDATE %1$scalculation_revision r SET known_at=clock_timestamp() FROM ready WHERE r.id=ready.id
+                    """.formatted(prefix),family);
         });
     }
 
@@ -180,9 +183,20 @@ public class CalculationLedger {
                 WHERE head.retain_until>clock_timestamp()
                   AND (head.invalidated_at IS NULL OR head.invalidated_at>=?)
                   AND NOT EXISTS (
+                    SELECT 1 FROM %1$smarket_outbox x JOIN %1$smarket_observation o
+                        ON o.id=x.id AND o.received_at=x.received_at
+                    WHERE head.family='technical' AND split_part(head.variant,'/',2)='LIVE_SNAPSHOT_BAR'
+                      AND x.scope='SYNTHETIC' AND NOT x.live_calculation_checked
+                      AND x.durable_seen_at>=head.input_cut AND x.durable_seen_at<?
+                      AND o.body#>>'{instrument,listingId}'=head.subject::text
+                      AND o.exchange_at<head.market_cut
+                      AND o.exchange_at>=((split_part(head.variant,'/',3)||'T00:00:00+05:30')::timestamptz)
+                      AND o.retain_until>clock_timestamp()
+                      AND o.body#>>'{session,phase}' IN ('CONTINUOUS','SPECIAL_CONTINUOUS'))
+                  AND NOT EXISTS (
                     SELECT 1 FROM %1$scalculation_work w
                     WHERE w.subject=head.subject AND w.retain_until>clock_timestamp()
-                      AND w.generation_seen_at>head.input_cut AND w.generation_seen_at<?
+                      AND w.generation_seen_at>=head.input_cut AND w.generation_seen_at<?
                       AND (
                         (head.family='technical' AND (
                             (w.kind='LIVE' AND w.market_cut<=head.market_cut
@@ -190,10 +204,11 @@ public class CalculationLedger {
                               AND (split_part(head.variant,'/',1)='SESSION_RV_RATIO' OR split_part(head.variant,'/',1)=CASE w.variant
                                 WHEN '1' THEN 'MINUTE' WHEN '5' THEN 'FIVE_MINUTES' WHEN '15' THEN 'FIFTEEN_MINUTES' END))
                             OR (w.kind='HISTORY' AND split_part(head.variant,'/',2)='HISTORICAL_PROXY'
-                              AND (w.variant=split_part(head.variant,'/',1) OR split_part(head.variant,'/',1)='SESSION_RV_RATIO') AND EXISTS (
+                              AND (w.variant=split_part(head.variant,'/',1) OR split_part(head.variant,'/',1)='SESSION_RV_RATIO')
+                              AND (w.dirty_from<=head.market_cut OR EXISTS (
                                 SELECT 1 FROM %1$shistory_revision h WHERE h.result_id=w.source_id
                                   AND h.listing_id=head.subject AND h.bucket_to<=head.market_cut
-                                  AND h.trade_date::text>=split_part(head.variant,'/',3)))))
+                                  AND h.trade_date::text>=split_part(head.variant,'/',3))))))
                         OR (head.family='fundamental' AND (
                             (w.kind='PRICE' AND w.market_cut=head.market_cut AND w.variant=head.payload#>>'{query,listing}')
                             OR (w.kind='FINANCIAL' AND EXISTS (SELECT 1 FROM %1$sfinancial_filing f WHERE f.id=w.source_id
@@ -202,7 +217,7 @@ public class CalculationLedger {
                 """.formatted(prefix),(rs,i) -> new Revision(rs.getObject("id",UUID.class),rs.getObject("predecessor",UUID.class),
                 instant(rs.getObject("market_cut",OffsetDateTime.class)),instant(rs.getObject("input_cut",OffsetDateTime.class)),
                 instant(rs.getObject("known_at",OffsetDateTime.class)),rs.getString("payload"),rs.getString("input_ids")),
-                family,subject,variant,sql(marketCut),sql(knownBefore),sql(knownBefore),sql(knownBefore)).stream().findFirst().orElse(null);
+                family,subject,variant,sql(marketCut),sql(knownBefore),sql(knownBefore),sql(knownBefore),sql(knownBefore)).stream().findFirst().orElse(null);
     }
 
     public record Impact(UUID id, UUID subject, Instant marketCut, String payload) {}
@@ -246,17 +261,25 @@ public class CalculationLedger {
     public List<TechnicalRepair> technicalRepairs(UUID subject,String interval,String source,String policy,
                                                  java.time.LocalDate changedDate,Instant from,
                                                  CalculationDispatch.Repair sweep,int limit) {
+        return technicalRepairs(subject,interval,source,policy,changedDate,changedDate,from,false,sweep,limit);
+    }
+
+    public List<TechnicalRepair> technicalRepairs(UUID subject,String interval,String source,String policy,
+                                                 java.time.LocalDate firstDay,java.time.LocalDate lastDay,Instant from,
+                                                 boolean ratios,CalculationDispatch.Repair sweep,int limit) {
         var cursor=sweep.cursor();
         return jdbc.query("SELECT DISTINCT market_cut,variant,split_part(variant,'/',3) AS history_from FROM " + prefix + """
                 calculation_revision WHERE family='technical' AND subject=?
                 AND market_cut>=? AND known_at<? AND retain_until>clock_timestamp()
-                AND split_part(variant,'/',1)=? AND split_part(variant,'/',2)=?
-                AND split_part(variant,'/',3)<=? AND split_part(variant,'/',4)=?
+                AND split_part(variant,'/',2)=? AND split_part(variant,'/',4)=?
+                AND ((split_part(variant,'/',1)=? AND split_part(variant,'/',3)<=?)
+                  OR (? AND split_part(variant,'/',1)='SESSION_RV_RATIO' AND split_part(variant,'/',3) BETWEEN ? AND ?))
                 AND (market_cut,variant)>(COALESCE(?::timestamptz,'-infinity'),?)
                 ORDER BY market_cut,variant LIMIT ?
                 """,(rs,i)->new TechnicalRepair(new CalculationDispatch.Cursor(
                         instant(rs.getObject(1,OffsetDateTime.class)),rs.getString(2)),
-                java.time.LocalDate.parse(rs.getString(3))),subject,sql(from),sql(sweep.before()),interval,source,changedDate.toString(),policy,
+                java.time.LocalDate.parse(rs.getString(3))),subject,sql(from),sql(sweep.before()),source,policy,interval,
+                lastDay.toString(),ratios,firstDay.toString(),lastDay.toString(),
                 cursor==null?null:sql(cursor.market()),cursor==null?"":cursor.variant(),limit);
     }
 

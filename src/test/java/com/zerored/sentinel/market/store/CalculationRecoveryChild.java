@@ -19,7 +19,7 @@ public final class CalculationRecoveryChild {
             var jdbc=app.getBean(JdbcTemplate.class);
             var ledger=app.getBean(CalculationLedger.class);
             var settings=app.getBean(SentinelSettings.class);
-            var dispatch=new CalculationDispatch(jdbc,settings,1,1,3,Duration.ofMillis(100),Duration.ofMillis(250),Duration.ofSeconds(20));
+            var dispatch=new CalculationDispatch(jdbc,settings,1,1,3,256,Duration.ofMillis(100),Duration.ofMillis(250),Duration.ofSeconds(20));
             var persisted=new CountDownLatch(1);
             dispatch.register(List.of("HISTORY"),ledger.databaseNow().plusSeconds(120),Duration.ofSeconds(1),
                     () -> ledger.witness("technical"),work -> {

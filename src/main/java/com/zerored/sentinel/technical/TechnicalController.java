@@ -27,6 +27,8 @@ import com.zerored.sentinel.market.MarketNormalizer;
 import com.zerored.sentinel.reference.ReferenceFormat;
 import com.zerored.sentinel.reference.ReferenceQueryService;
 import jakarta.servlet.http.HttpServletRequest;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.http.CacheControl;
@@ -50,15 +52,21 @@ class TechnicalController {
     private final boolean automatic;
     private final int historyDays;
     private final int dailyHistoryDays;
+    private final int liveHistoryDays;
     private final int maximumSnapshots;
     private final int repairPageSize;
+    private final Timer assemblyTime;
+    private final Timer mathematicsTime;
+    private final Timer publicationTime;
+    private final Timer candleTime;
     private final java.util.concurrent.Semaphore limit=new java.util.concurrent.Semaphore(2);
 
     TechnicalController(TechnicalSettings settings,SentinelSettings configuration,CalculationLedger ledger,
                         JdbcTemplate jdbc,ReferenceQueryService reference,Clock clock,CalculationDispatch dispatch,
-                        CandleRevisions candles,@Value("${sentinel.calculations.technical:false}") boolean automatic,
+                        CandleRevisions candles,MeterRegistry meters,@Value("${sentinel.calculations.technical:false}") boolean automatic,
                         @Value("${sentinel.calculations.history-days:20}") int historyDays,
                         @Value("${sentinel.calculations.daily-history-days:120}") int dailyHistoryDays,
+                        @Value("${sentinel.calculations.live-history-days:30}") int liveHistoryDays,
                         @Value("${sentinel.calculations.maximum-snapshots:20000}") int maximumSnapshots,
                         @Value("${sentinel.calculations.repair-page:32}") int repairPageSize) {
         this.settings=settings;this.ledger=ledger;this.clock=clock;
@@ -67,17 +75,23 @@ class TechnicalController {
         engine=new TechnicalEngine(settings.windows(),settings.annualization());
         var mapper=ReferenceFormat.mapper();
         policy=MarketNormalizer.digest(mapper.writeValueAsBytes(
-                List.of("SNT04-3",settings.windows(),settings.calendarSha256(),"session-prefix-v1","book-at-minute-close-v1")));
+                List.of("SNT04-3",settings.windows(),settings.calendarSha256(),"session-prefix-v2","book-at-minute-close-v1",
+                        liveHistoryDays,java.util.Optional.ofNullable(settings.annualization()).stream().toList())));
         this.dispatch=dispatch;
         this.candles=candles;
         this.automatic=automatic;
-        if (historyDays<0||historyDays>366||dailyHistoryDays<1||dailyHistoryDays>366||maximumSnapshots<1||maximumSnapshots>200_000||repairPageSize<1||repairPageSize>128) {
+        if (liveHistoryDays<0||liveHistoryDays>31||historyDays<0||historyDays>366||dailyHistoryDays<1||dailyHistoryDays>366||maximumSnapshots<1||maximumSnapshots>200_000||repairPageSize<1||repairPageSize>128) {
             throw new IllegalArgumentException("Invalid technical dispatch bounds");
         }
         this.historyDays=historyDays;
         this.dailyHistoryDays=dailyHistoryDays;
+        this.liveHistoryDays=liveHistoryDays;
         this.maximumSnapshots=maximumSnapshots;
         this.repairPageSize=repairPageSize;
+        assemblyTime=meters.timer("sentinel.technical.calculation","stage","assembly");
+        mathematicsTime=meters.timer("sentinel.technical.calculation","stage","mathematics");
+        publicationTime=meters.timer("sentinel.technical.calculation","stage","result-publication");
+        candleTime=meters.timer("sentinel.technical.calculation","stage","candle-rebuild");
     }
 
     @PostConstruct
@@ -116,14 +130,14 @@ class TechnicalController {
         var source=command.source()==null?Source.HISTORICAL_PROXY:command.source();
         if (source==Source.SYNTHETIC_FIXTURE) throw new IllegalArgumentException("Unsupported persisted technical source");
         var day=LocalDate.ofInstant(command.cut().market(),History.EXCHANGE_ZONE);
-        int days=source==Source.LIVE_SNAPSHOT_BAR?0:command.interval().daily()?dailyHistoryDays:historyDays;
+        int days=source==Source.LIVE_SNAPSHOT_BAR?liveHistoryDays:command.interval().daily()?dailyHistoryDays:historyDays;
         var from=command.from()==null?day.minusDays(days):command.from();
         return new CutRequest(command.listing(),command.interval(),from,command.cut(),command.predecessor(),source);
     }
 
     private UUID persist(CutRequest command,CalculationDispatch.Work claim) {
-        var assembled=inputs.bars(command.listing(),command.interval(),command.from(),command.cut(),command.source());
-        var values=engine.batch(assembled.series(),assembled.bars(),command.cut(),assembled.floatShares());
+        var assembled=assemblyTime.record(()->inputs.bars(command.listing(),command.interval(),command.from(),command.cut(),command.source()));
+        var values=mathematicsTime.record(()->engine.batch(assembled.series(),assembled.bars(),command.cut(),assembled.floatShares()));
         if (!assembled.latestComplete()) values=values.stream().map(value ->
                 new Result(value.definition(),value.window(),null,com.zerored.sentinel.intelligence.Measures.Reason.INCOMPLETE_WINDOW)).toList();
         var snapshotRows=snapshotInputs(command,assembled);
@@ -137,9 +151,11 @@ class TechnicalController {
                 command.cut().market(),command.cut().knowledge(),proof(assembled,snapshotRows),
                 new Details("RETROSPECTIVE_SYNTHETIC",assembled.series(),command.cut(),command.from(),
                         assembled.expected(),assembled.withheld(),values,snapshot),command.predecessor(),expiry);
-        var id=claim==null?ledger.append(draft):ledger.appendOperational(draft,claim);
-        ledger.witness("technical");
-        return id;
+        return publicationTime.record(()->{
+            var id=claim==null?ledger.append(draft):ledger.appendOperational(draft,claim);
+            ledger.witness("technical");
+            return id;
+        });
     }
 
     private List<Microstructure.Visible> snapshotInputs(CutRequest command,TechnicalAssembly.Assembled assembled) {
@@ -180,7 +196,7 @@ class TechnicalController {
                 if (!input.instrument().listingId().equals(work.subject())) throw new IllegalArgumentException("Live listing mismatch");
                 var bucket=com.zerored.sentinel.market.CandleMath.bucket(input.session(),input.quote().exchangeAt(),minutes);
                 if (!bucket.to().equals(work.market())) throw new IllegalArgumentException("Live bucket mismatch");
-                candles.rebuild(input,Set.of(minutes),ReferenceFormat.now(clock),maximumSnapshots);
+                candleTime.record(()->candles.rebuild(input,Set.of(minutes),ReferenceFormat.now(clock),maximumSnapshots));
             }
             source=Source.LIVE_SNAPSHOT_BAR;
         } else {
@@ -199,17 +215,28 @@ class TechnicalController {
                 if (span!=null) persistRatios(work,source,day,span,known);
             }
         }
-        var changed=source==Source.LIVE_SNAPSHOT_BAR?work.market():inputs.historyChangedSince(work.source());
+        var changed=source==Source.LIVE_SNAPSHOT_BAR?work.market()
+                :work.dirtyFrom()!=null?work.dirtyFrom():inputs.historyChangedSince(work.source());
         var changedDay=LocalDate.ofInstant(changed.minusNanos(1000),History.EXCHANGE_ZONE);
-        var affected=ledger.technicalRepairs(work.subject(),interval.name(),source.name(),policy,changedDay,changed,sweep,
-                repairPageSize+1);
+        var lastChangedDay=LocalDate.ofInstant(work.market().minusNanos(1000),History.EXCHANGE_ZONE);
+        var affected=ledger.technicalRepairs(work.subject(),interval.name(),source.name(),policy,changedDay,lastChangedDay,
+                changed,!interval.daily(),sweep,repairPageSize+1);
         int repaired=0;
         int unavailable=0;
         for (var repair : affected.subList(0,Math.min(affected.size(),repairPageSize))) {
-            if (repair.cursor().market().equals(root.cut().market())&&repair.historyFrom().equals(root.from())) continue;
-            var command=new CutRequest(work.subject(),interval,repair.historyFrom(),new TechnicalInputs.Cut(repair.cursor().market(),known),null,source);
             try {
-                persist(command,work);
+                if (repair.cursor().variant().startsWith("SESSION_RV_RATIO/")) {
+                    var span=inputs.completedSpan(repair.historyFrom(),known);
+                    if (span==null||!span.to().equals(repair.cursor().market())) {
+                        throw new IllegalArgumentException("Prior ratio session is no longer qualified");
+                    }
+                    persistRatios(work,source,repair.historyFrom(),span,known);
+                } else {
+                    if (repair.cursor().market().equals(root.cut().market())&&repair.historyFrom().equals(root.from())) continue;
+                    var command=new CutRequest(work.subject(),interval,repair.historyFrom(),
+                            new TechnicalInputs.Cut(repair.cursor().market(),known),null,source);
+                    persist(command,work);
+                }
                 repaired++;
             } catch (IllegalArgumentException sourceUnavailable) {
                 unavailable++;
@@ -218,6 +245,8 @@ class TechnicalController {
         }
         if (affected.size()>repairPageSize) {
             dispatch.continueAfter(work,affected.get(repairPageSize-1).cursor(),repaired,unavailable);
+        } else {
+            dispatch.finishRepairPage(work,repaired,unavailable);
         }
     }
 
@@ -305,27 +334,28 @@ class TechnicalController {
                            @RequestParam Instant market,@RequestParam Instant knownBefore,
                            @RequestParam(required=false) LocalDate from,@RequestParam(required=false) Source source) {
         authorise(request,false);check(knownBefore);
-        ledger.witness("technical");
-        var requested=bounded(new CutRequest(listing,interval,from,new TechnicalInputs.Cut(market,knownBefore),null,source));
-        var revision=ledger.read("technical",listing,variant(requested),market,knownBefore);
-        if (revision==null || !currentProof(requested,revision)) {
-            return ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build();
+        if(!limit.tryAcquire()) return ResponseEntity.status(429).cacheControl(CacheControl.noStore()).build();
+        try {
+            var requested=bounded(new CutRequest(listing,interval,from,new TechnicalInputs.Cut(market,knownBefore),null,source));
+            var revision=ledger.read("technical",listing,variant(requested),market,knownBefore);
+            if (revision==null || !currentProof(requested,revision)) {
+                return ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build();
+            }
+            return response(java.util.Map.of("id",revision.id(),"knownAt",revision.knownAt(),
+                    "payload",ReferenceFormat.mapper().readTree(revision.payload()),"inputs",ReferenceFormat.mapper().readTree(revision.inputIds()),
+                    "predecessor",java.util.Optional.ofNullable(revision.predecessor()).stream().toList()));
+        } finally {
+            limit.release();
         }
-        return response(java.util.Map.of("id",revision.id(),"knownAt",revision.knownAt(),
-                "payload",ReferenceFormat.mapper().readTree(revision.payload()),"inputs",ReferenceFormat.mapper().readTree(revision.inputIds()),
-                "predecessor",java.util.Optional.ofNullable(revision.predecessor()).stream().toList()));
     }
 
     private boolean currentProof(CutRequest requested,CalculationLedger.Revision result) {
-        if (!limit.tryAcquire()) return false;
         try {
             var assembled=inputs.bars(requested.listing(),requested.interval(),requested.from(),requested.cut(),requested.source());
             var mapper=ReferenceFormat.mapper();
             return mapper.valueToTree(proof(assembled,snapshotInputs(requested,assembled))).equals(mapper.readTree(result.inputIds()));
         } catch (IllegalArgumentException unavailable) {
             return false;
-        } finally {
-            limit.release();
         }
     }
 

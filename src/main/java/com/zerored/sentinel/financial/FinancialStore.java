@@ -236,7 +236,132 @@ public class FinancialStore {
                 .sorted(java.util.Comparator.comparing((Statement s)->s.period().endExclusive()).thenComparing(s->s.period().kind())).toList();
     }
 
+    record ExpectationInput(Context context,Period period,Input estimate,Instant publishedUpper) {
+        ExpectationInput {
+            if (context==null||period==null||estimate==null||estimate.code()!=Code.ORDINARY_PARENT_EARNINGS
+                    ||estimate.segment()!=null||estimate.withdrawn()||estimate.normalized(context)==null
+                    ||!ReferenceFormat.instant(publishedUpper)) throw new IllegalArgumentException("Invalid earnings expectation");
+        }
+    }
+
+    UUID submitExpectation(String source, ExpectationInput request, Instant retainUntil) {
+        var hash=MarketNormalizer.digest(json.writeValueAsBytes(List.of(source,request.context(),request.period(),
+                request.estimate().definition(),request.publishedUpper())));
+        var id=stable("financial-expectation/"+hash);
+        var value=request.estimate().normalized(request.context());
+        return tx.execute(ignored->{
+            var received=dbNow();
+            if (request.publishedUpper().isAfter(received)||!retainUntil.isAfter(received)) {
+                throw new IllegalArgumentException("Expectation outside qualified time or retention");
+            }
+            int inserted=jdbc.update("""
+                    INSERT INTO %1$sfinancial_expectation(id,source,issuer,context,period,definition,published_upper,
+                        received_at,retain_until,estimate)
+                    VALUES (?,?,?,?::jsonb,?::jsonb,?,?,?,?,?) ON CONFLICT (id) DO NOTHING
+                    """.formatted(prefix),id,source,request.context().issuer(),json.writeValueAsString(request.context()),
+                    json.writeValueAsString(request.period()),request.estimate().definition(),sql(request.publishedUpper()),
+                    sql(received),sql(retainUntil),value);
+            if (inserted==0&&!Boolean.TRUE.equals(jdbc.queryForObject("""
+                    SELECT estimate=? AND withdrawn_at IS NULL AND retain_until>clock_timestamp()
+                    FROM %1$sfinancial_expectation WHERE id=?
+                    """.formatted(prefix),Boolean.class,value,id))) throw new IllegalArgumentException("Conflicting or withdrawn expectation");
+            return id;
+        });
+    }
+
+    int witnessExpectations() {
+        return jdbc.update("""
+                WITH pending AS (SELECT id FROM %1$sfinancial_expectation
+                    WHERE known_at IS NULL AND withdrawn_at IS NULL AND retain_until>clock_timestamp()
+                    ORDER BY received_at,id LIMIT 64 FOR UPDATE SKIP LOCKED)
+                UPDATE %1$sfinancial_expectation e SET known_at=clock_timestamp() FROM pending WHERE e.id=pending.id
+                """.formatted(prefix));
+    }
+
+    boolean withdrawExpectation(String source, UUID id) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                WITH revoked AS (
+                    UPDATE %1$sfinancial_expectation SET withdrawn_at=clock_timestamp()
+                    WHERE id=? AND source=? AND withdrawn_at IS NULL AND retain_until>clock_timestamp()
+                    RETURNING id,withdrawn_at
+                ), invalidated AS (
+                    UPDATE %1$scalculation_revision r SET invalidated_at=revoked.withdrawn_at
+                    FROM revoked WHERE r.family='fundamental' AND r.invalidated_at IS NULL
+                        AND r.input_ids @> jsonb_build_array('expectation/'||revoked.id::text)
+                )
+                SELECT EXISTS(SELECT 1 FROM revoked)
+                """.formatted(prefix),Boolean.class,id,source));
+    }
+
+    record SurpriseEvidence(FinancialMath.Surprise value, UUID firstFiling, Instant retainUntil) {}
+
+    SurpriseEvidence earningsSurprise(String source, Fact actual, Context context, Cut cut) {
+        if(actual==null) return null;
+        record First(UUID id,Period period,Instant release,Instant retention) {}
+        var first=jdbc.query("""
+                SELECT f.id,f.period,f.available_upper,f.retain_until
+                FROM %1$sfinancial_filing submission JOIN %1$sfinancial_fact current_fact ON current_fact.filing_id=submission.id
+                JOIN %1$sfinancial_filing f ON f.series_key=submission.series_key
+                JOIN %1$sfinancial_fact fact ON fact.filing_id=f.id AND fact.fact_key=current_fact.fact_key
+                WHERE current_fact.id=? AND submission.source=? AND f.known_at<?
+                ORDER BY f.version LIMIT 1
+                """.formatted(prefix),(rs,i)->new First(rs.getObject(1,UUID.class),json.readValue(rs.getString(2),Period.class),
+                optional(rs.getObject(3,OffsetDateTime.class)),instant(rs.getObject(4,OffsetDateTime.class))),
+                actual.id(),source,sql(cut.knowledge())).stream().findFirst().orElse(null);
+        if(first==null||first.release()==null||!first.retention().isAfter(dbNow()))return null;
+        var expectation=jdbc.query("""
+                SELECT * FROM (
+                    SELECT e.id,e.estimate,e.published_upper,e.known_at,e.retain_until,e.withdrawn_at
+                    FROM %1$sfinancial_expectation e WHERE e.source=? AND e.issuer=? AND e.context=?::jsonb
+                      AND e.period=?::jsonb AND e.definition=? AND e.published_upper<? AND e.known_at<?
+                    ORDER BY e.published_upper DESC,e.known_at DESC,e.id LIMIT 1
+                ) head WHERE head.estimate IS NOT NULL AND head.withdrawn_at IS NULL AND head.retain_until>clock_timestamp()
+                """.formatted(prefix),(rs,i)->new FinancialMath.QualifiedExpectation(
+                    new FinancialMath.Expectation(Code.ORDINARY_PARENT_EARNINGS,context,first.period(),rs.getBigDecimal("estimate"),
+                        instant(rs.getObject("published_upper",OffsetDateTime.class)),instant(rs.getObject("known_at",OffsetDateTime.class)),
+                        rs.getObject("id",UUID.class).toString()),actual.input().definition(),
+                    instant(rs.getObject("retain_until",OffsetDateTime.class))),source,context.issuer(),json.writeValueAsString(context),
+                json.writeValueAsString(first.period()),actual.input().definition(),sql(first.release()),sql(first.release())).stream().findFirst().orElse(null);
+        if(expectation==null)return null;
+        var qualified=FinancialMath.qualifiedSurprise(actual,context,first.period(),
+                new FinancialMath.InitialRelease(first.release(),first.id().toString()),expectation,cut);
+        var retain=first.retention().isBefore(expectation.retainUntil())?first.retention():expectation.retainUntil();
+        return new SurpriseEvidence(qualified,first.id(),retain);
+    }
+
+    List<ValuationComparisons.Point> priorMultiples(UUID issuer,String variant,UUID authority,
+                                                   List<String> actions,Cut cut,int maximum) {
+        return jdbc.query("""
+                SELECT head.id,head.market_cut,head.known_at,head.retain_until,metric->>'value' AS multiple
+                FROM (
+                    SELECT DISTINCT ON (r.market_cut) r.* FROM %1$scalculation_revision r
+                    WHERE r.family='fundamental' AND r.subject=? AND r.variant=? AND r.market_cut<? AND r.known_at<?
+                    ORDER BY r.market_cut DESC,r.input_cut DESC
+                ) head
+                CROSS JOIN LATERAL jsonb_array_elements(head.payload#>'{result,values}') metric
+                WHERE head.invalidated_at IS NULL AND head.retain_until>clock_timestamp()
+                  AND head.payload->>'referenceEdition'=? AND head.payload#>'{result,actionEvidence}'=?::jsonb
+                  AND metric#>>'{definition,key}'='pe' AND (metric->>'value')::numeric>0
+                  AND NOT EXISTS (
+                    SELECT 1 FROM %1$scalculation_work w JOIN %1$sfinancial_filing f ON f.id=w.source_id
+                    WHERE w.kind='FINANCIAL' AND w.subject=head.subject AND w.retain_until>clock_timestamp()
+                      AND f.context=head.payload#>'{query,context}'
+                      AND f.period_end::text<=head.payload#>>'{query,end}'
+                      AND w.generation_seen_at>=head.input_cut)
+                ORDER BY head.market_cut DESC LIMIT ?
+                """.formatted(prefix),(rs,i)->new ValuationComparisons.Point(issuer,"pe",authority.toString(),
+                        rs.getBigDecimal("multiple"),instant(rs.getObject("market_cut",OffsetDateTime.class)),
+                        instant(rs.getObject("known_at",OffsetDateTime.class)),instant(rs.getObject("retain_until",OffsetDateTime.class)),
+                        rs.getObject("id",UUID.class).toString()),issuer,variant,sql(cut.market()),sql(cut.market()),
+                authority.toString(),json.writeValueAsString(actions),maximum);
+    }
+
     public int purgeFixturePayloads() {
+        jdbc.update("""
+                WITH expired AS(SELECT id FROM %1$sfinancial_expectation WHERE retain_until<=clock_timestamp()
+                    AND estimate IS NOT NULL ORDER BY retain_until,id LIMIT 256 FOR UPDATE SKIP LOCKED)
+                UPDATE %1$sfinancial_expectation e SET estimate=NULL FROM expired WHERE e.id=expired.id
+                """.formatted(prefix));
         return jdbc.update("WITH expired AS (SELECT f.id FROM "+prefix+"""
                 financial_fact f JOIN
                 """+prefix+"""

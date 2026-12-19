@@ -33,7 +33,9 @@ public final class ValuationComparisons {
     public static Comparison percentile(Point subject,List<Point> history,Instant knownBefore,int minimum) {
         String version="valuation-midrank-v1";
         validate(history,knownBefore,minimum);
-        if (!usable(subject,knownBefore)) return unavailable(version,Reason.UNQUALIFIED_SOURCE);
+        // The subject can be computed at this cut. Earlier observations still require an exclusive witness.
+        if (subject==null||subject.multiple().signum()<=0||subject.known().isAfter(knownBefore)
+                ||!subject.retainUntil().isAfter(knownBefore)) return unavailable(version,Reason.UNQUALIFIED_SOURCE);
         var observations=new java.util.LinkedHashMap<Instant,Point>();
         for (var row:history) {
             if (row.issuer().equals(subject.issuer())&&row.market().isBefore(subject.market())
