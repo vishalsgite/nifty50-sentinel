@@ -22,7 +22,7 @@ public record TechnicalSettings(boolean enabled,String readBearer,String operato
                                 @DefaultValue("15") int opening,@DefaultValue("20") int volumeSessions,
                                 @DefaultValue("20") int yangZhang,@DefaultValue("20") int minPairs,
                                 @DefaultValue("1e-14") double benchmarkVarianceFloor,
-                                @DefaultValue({"5","10","20","30","60"}) List<Integer> dailyVolatility) {
+                                @DefaultValue({"5","10","20","30","60"}) List<Integer> dailyVolatility,Annualization annualization) {
     public TechnicalSettings {
         if (enabled&&(!FixtureAccess.validBearer(readBearer)||!FixtureAccess.validBearer(operatorBearer)||readBearer.equals(operatorBearer)
                 ||calendarFile==null||!ReferenceFormat.matches(calendarSha256,ReferenceFormat.HEX_SHA)

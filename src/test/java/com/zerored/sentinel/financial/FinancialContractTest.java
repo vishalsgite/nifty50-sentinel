@@ -186,6 +186,23 @@ class FinancialContractTest {
         assertThat(FinancialMath.surprise(actual,c,q.period(),onRelease).reason()).isEqualTo(Measures.Reason.NO_HISTORICAL_EXPECTATION);
         var unqualified=new FinancialSettings(false,null,null,null,null,null,null,0,null);
         assertThat(unqualified.enabled()).isFalse();
+        var revised=new Fact(actual.id(),UUID.randomUUID(),actual.filingId(),actual.input(),new BigDecimal("53"),
+                actual.publicationUpper().plusSeconds(60),actual.receivedAt().plusSeconds(60),
+                actual.knownAt().plusSeconds(60),actual.document(),actual.retainUntil());
+        var cut=new Cut(actual.publicationUpper().plusSeconds(5),revised.knownAt().plusSeconds(1));
+        var initial=new FinancialMath.InitialRelease(actual.publicationUpper(),"first-release");
+        var expectation=new FinancialMath.QualifiedExpectation(before,actual.input().definition(),cut.knowledge().plusSeconds(1));
+        assertThat(FinancialMath.qualifiedSurprise(revised,c,q.period(),initial,expectation,cut).difference())
+                .isEqualByComparingTo(new BigDecimal("53").subtract(before.normalized()));
+        assertThat(FinancialMath.qualifiedSurprise(revised,c,q.period(),initial,
+                new FinancialMath.QualifiedExpectation(onRelease,actual.input().definition(),cut.knowledge().plusSeconds(1)),cut).reason())
+                .isEqualTo(Measures.Reason.NO_HISTORICAL_EXPECTATION);
+        assertThat(FinancialMath.qualifiedSurprise(revised,c,q.period(),initial,
+                new FinancialMath.QualifiedExpectation(before,"incompatible-source-unit",cut.knowledge().plusSeconds(1)),cut).reason())
+                .isEqualTo(Measures.Reason.NO_HISTORICAL_EXPECTATION);
+        assertThat(FinancialMath.qualifiedSurprise(revised,c,q.period(),initial,
+                new FinancialMath.QualifiedExpectation(before,actual.input().definition(),cut.knowledge()),cut).reason())
+                .isEqualTo(Measures.Reason.NO_HISTORICAL_EXPECTATION);
     }
 
     static Measures.Result metric(FinancialMath.Calculation calculation,String id) {

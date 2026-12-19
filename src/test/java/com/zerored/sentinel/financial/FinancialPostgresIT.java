@@ -106,6 +106,19 @@ class FinancialPostgresIT {
             assertThat(jdbc.queryForObject("SELECT count(*) FROM "+schema+".financial_filing",Integer.class)).isEqualTo(51);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM "+schema+".financial_fact",Integer.class)).isEqualTo(202);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM "+schema+".financial_import_audit",Integer.class)).isEqualTo(53);
+            assertThat(store.reconcileCalculationObligations(SOURCE)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM "+schema+".calculation_work",Integer.class)).isZero();
+            jdbc.update("INSERT INTO "+schema+".calculation_dispatch_grant VALUES ('FINANCIAL',?,1)",
+                    CalculationLedger.sql(store.dbNow().plusSeconds(60)));
+            assertThat(store.reconcileCalculationObligations(SOURCE)).isEqualTo(32);
+            assertThat(store.reconcileCalculationObligations(SOURCE)).isEqualTo(19);
+            assertThat(store.reconcileCalculationObligations(SOURCE)).isZero();
+            var obligations=jdbc.query("SELECT source_id FROM "+schema+".calculation_work WHERE kind='FINANCIAL'",
+                    (rs,i)->rs.getObject(1,UUID.class));
+            var filings=jdbc.query("SELECT id FROM "+schema+".financial_filing WHERE source=?",
+                    (rs,i)->rs.getObject(1,UUID.class),SOURCE);
+            assertThat(obligations).hasSize(51).containsExactlyInAnyOrderElementsOf(filings);
+            System.out.println("CLOSURE financial startup reconciliation matched 51 exact filing obligations across two pages");
             var bytes=jdbc.queryForObject("SELECT sum(pg_total_relation_size(oid)) FROM pg_class WHERE relnamespace=to_regnamespace(?) "
                     +"AND relname IN ('financial_filing','financial_fact','financial_import_audit')",Long.class,schema);
             var evidence=Map.of("test","FinancialPostgresIT","workers",4,"parallelPopulation",50,"importBatchMs",importMs,

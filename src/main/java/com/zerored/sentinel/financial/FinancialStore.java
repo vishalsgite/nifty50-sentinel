@@ -150,6 +150,37 @@ public class FinancialStore {
                 """));
     }
 
+    int reconcileCalculationObligations(String source) {
+        if(source==null||!source.startsWith("synthetic-"))throw new IllegalArgumentException("Invalid reconciliation source");
+        return jdbc.update("""
+                WITH health AS MATERIALIZED (
+                    SELECT clock_timestamp() AS observed
+                    FROM %1$scalculation_dispatch_grant WHERE kind='FINANCIAL' AND until_at>clock_timestamp()
+                ), pending AS MATERIALIZED (
+                    SELECT f.id,f.issuer,f.series_key,f.available_upper,f.retain_until,f.version
+                    FROM %1$sfinancial_filing f CROSS JOIN health
+                    WHERE f.source=? AND f.known_at IS NOT NULL AND f.available_upper IS NOT NULL
+                      AND f.retain_until>health.observed AND f.calculation_enqueued_at IS NULL
+                    ORDER BY f.known_at,f.id LIMIT 32 FOR UPDATE OF f SKIP LOCKED
+                ), newest AS (
+                    SELECT DISTINCT ON (issuer,series_key,available_upper) *
+                    FROM pending ORDER BY issuer,series_key,available_upper,version DESC
+                ), queued AS (
+                    INSERT INTO %1$scalculation_work AS work(kind,subject,variant,market_cut,source_id,retain_until,available_at)
+                    SELECT 'FINANCIAL',f.issuer,f.series_key,f.available_upper,f.id,f.retain_until,health.observed
+                    FROM newest f CROSS JOIN health
+                    ON CONFLICT (kind,subject,variant,market_cut) DO UPDATE SET source_id=EXCLUDED.source_id,
+                        generation=work.generation+1,generation_seen_at=EXCLUDED.generation_seen_at,
+                        retain_until=EXCLUDED.retain_until,available_at=EXCLUDED.available_at,attempts=0,terminal=NULL
+                    WHERE (SELECT version FROM %1$sfinancial_filing WHERE id=work.source_id)
+                        < (SELECT version FROM %1$sfinancial_filing WHERE id=EXCLUDED.source_id)
+                    RETURNING source_id
+                )
+                UPDATE %1$sfinancial_filing f SET calculation_enqueued_at=health.observed
+                FROM pending CROSS JOIN health WHERE f.id=pending.id
+                """.formatted(prefix),source);
+    }
+
     record OperationalPeriod(Context context, LocalDate end) {}
 
     OperationalPeriod filingPeriod(UUID id,String source) {

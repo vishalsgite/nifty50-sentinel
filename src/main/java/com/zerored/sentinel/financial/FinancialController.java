@@ -45,57 +45,70 @@ class FinancialController {
     private final CalculationDispatch dispatch;
     private final boolean automatic;
     private final Duration cadence;
+    private final int repairPageSize;
     private final tools.jackson.databind.json.JsonMapper json=ReferenceFormat.mapper();
 
     FinancialController(FinancialSettings settings,FinancialStore store,CalculationLedger ledger,SentinelSettings configuration,
                         JdbcTemplate jdbc,ReferenceQueryService reference,Clock clock,CalculationDispatch dispatch,
                         @Value("${sentinel.calculations.financial:false}") boolean automatic,
-                        @Value("${sentinel.calculations.valuation-cadence:5s}") Duration cadence) {
+                        @Value("${sentinel.calculations.valuation-cadence:5s}") Duration cadence,
+                        @Value("${sentinel.calculations.repair-page:32}") int repairPageSize) {
         this.settings=settings;this.store=store;this.ledger=ledger;this.clock=clock;
         this.assembly=new FinancialAssembly(jdbc,configuration.storage().schema(),reference,settings);
         this.workers=new Semaphore(settings.workers());
         this.dispatch=dispatch;
         this.automatic=automatic;
         this.cadence=cadence;
+        if (repairPageSize<1||repairPageSize>128) throw new IllegalArgumentException("Invalid financial repair page size");
+        this.repairPageSize=repairPageSize;
     }
 
     @PostConstruct
     void startDispatch() {
         if (automatic) dispatch.register(List.of("FINANCIAL","PRICE"),settings.fixtureExpiresAt(),cadence,
-                () -> { store.witness(); ledger.witness(FAMILY); },this::automate);
+                () -> { store.witness(); store.reconcileCalculationObligations(settings.fixtureSource()); ledger.witness(FAMILY); },this::automate);
     }
 
     private void automate(CalculationDispatch.Work work) {
-        var known=ReferenceFormat.now(clock);
         if ("FINANCIAL".equals(work.kind())) {
             var period=store.filingPeriod(work.source(),settings.fixtureSource());
             if (period==null) throw new IllegalStateException("Filing must be witnessed before calculation");
+            var sweep=ledger.beginRepair(work,FAMILY);
+            var known=sweep.before();
             var market=work.market().plusNanos(1000);
             if (market.isAfter(known)) throw new IllegalStateException("Filing availability is at the current boundary");
-            for (var target : FinancialPeriods.Target.values()) {
-                var command=new Query(period.context(),period.end(),target,new Cut(market,known),null);
-                persist(new Command(command,null),true);
+            if (sweep.cursor()==null) {
+                for (var target : FinancialPeriods.Target.values()) {
+                    var command=new Query(period.context(),period.end(),target,new Cut(market,known),null);
+                    persist(new Command(command,null),work);
+                }
             }
-            replayIssuer(new Query(period.context(),period.end(),FinancialPeriods.Target.QUARTER,new Cut(market,known),null),known);
+            var affected=ledger.financialRepairs(work.subject(),period.context(),period.end(),sweep,repairPageSize+1);
+            int repaired=0;
+            int unavailable=0;
+            for (var prior : affected.subList(0,Math.min(affected.size(),repairPageSize))) {
+                var query=json.readValue(prior.payload(),Detail.class).query();
+                var replacement=new Query(query.context(),query.end(),query.period(),new Cut(query.cut().market(),known),query.listing());
+                try {
+                    persist(new Command(replacement,null),work);
+                    repaired++;
+                } catch (IllegalArgumentException sourceUnavailable) {
+                    unavailable++;
+                    ledger.invalidate(FAMILY,work.subject(),prior.cursor(),known,work);
+                }
+            }
+            if (affected.size()>repairPageSize) {
+                dispatch.continueAfter(work,affected.get(repairPageSize-1).cursor(),repaired,unavailable);
+            }
         } else {
-            var cut=new Cut(work.market(),known);
+            var cut=new Cut(work.market(),ledger.databaseNow());
             var periods=store.latestPeriods(work.subject(),settings.fixtureSource(),cut);
             if (periods.size()>8) throw new IllegalArgumentException("Too many qualified financial contexts");
             for (var period:periods) {
                 var command=new Query(period.context(),period.end(),FinancialPeriods.Target.QUARTER,cut,
                         UUID.fromString(work.variant()));
-                persist(new Command(command,null),true);
+                persist(new Command(command,null),work);
             }
-        }
-    }
-
-    private void replayIssuer(Query request,Instant known) {
-        for (var prior : ledger.replaySubjects(FAMILY,request.context().issuer(),known,256)) {
-            var query=json.readValue(prior,Detail.class).query();
-            if (!request.context().equals(query.context())||query.end().isBefore(request.end())
-                    || query.cut().knowledge().equals(known)) continue;
-            var replacement=new Query(query.context(),query.end(),query.period(),new Cut(query.cut().market(),known),query.listing());
-            persist(new Command(replacement,null),true);
         }
     }
 
@@ -142,7 +155,7 @@ class FinancialController {
         try {
             var command=json.readValue(read(request,8192),Command.class);
             if(command==null)throw new IllegalArgumentException("Calculation command missing");
-            return response(Map.of("id",persist(command,false),"variant",variant(command.query())));
+            return response(Map.of("id",persist(command,null),"variant",variant(command.query())));
         } finally {workers.release();}
     }
 
@@ -158,6 +171,15 @@ class FinancialController {
             var revision=ledger.read(FAMILY,issuer,variant,market,knownBefore);
             if(revision==null)return ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build();
             var value=json.readValue(revision.payload(),Detail.class);
+            var prior=value.query();
+            var query=new Query(prior.context(),prior.end(),prior.period(),new Cut(prior.cut().market(),knownBefore),prior.listing());
+            try {
+                if (!json.valueToTree(resolve(query).references()).equals(json.readTree(revision.inputIds()))) {
+                    return ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build();
+                }
+            } catch (IllegalArgumentException unavailable) {
+                return ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build();
+            }
             Object output=value;
             if(metric!=null) {
                 var selected=value.result().values().stream().filter(m->m.definition().key().equals(metric)).findFirst();
@@ -185,20 +207,32 @@ class FinancialController {
             for(var impact:affected) {
                 var q=json.readValue(impact.payload(),Detail.class).query();
                 var replacement=new Query(q.context(),q.end(),q.period(),new Cut(q.cut().market(),knownBefore),q.listing());
-                rebuilt.add(persist(new Command(replacement,impact.id()),false));
+                rebuilt.add(persist(new Command(replacement,impact.id()),null));
             }
             return response(Map.of("rebuilt",rebuilt,"possiblyMore",affected.size()==maximum));
         } finally {workers.release();}
     }
 
-    private UUID persist(Command command,boolean operational) {
+    private record Resolved(Detail detail,List<String> references,Instant retention) {}
+
+    private UUID persist(Command command,CalculationDispatch.Work claim) {
         var q=command.query();
         require(q);
+        var resolved=resolve(q);
+        var draft=new CalculationLedger.Draft(FAMILY,q.context().issuer(),variant(q),q.cut().market(),
+                q.cut().knowledge(),resolved.references(),resolved.detail(),command.predecessor(),resolved.retention());
+        var id=claim==null?ledger.append(draft):ledger.appendOperational(draft,claim);
+        ledger.witness(FAMILY);
+        return id;
+    }
+
+    private Resolved resolve(Query q) {
         var authority=assembly.authority(q.context(),q.cut().market(),q.cut().knowledge());
         var quote=assembly.price(authority,q.listing(),q.cut());
         var source=FinancialPeriods.witnessed(inputs(q),q.context(),q.cut());
+        var actions=assembly.actions(authority);
         var result=FinancialMath.calculate(source,q.end(),q.period(),q.cut(),quote==null?null:quote.price(),
-                settings.maxPriceAge(),assembly.actions(authority));
+                settings.maxPriceAge(),actions);
         var earliest=expiry(authority.retainUntil());
         if(quote!=null&&quote.retainUntil().isBefore(earliest))earliest=quote.retainUntil();
         for(var input:result.inputs())if(input.retainUntil().isBefore(earliest))earliest=input.retainUntil();
@@ -206,11 +240,7 @@ class FinancialController {
         refs.add(authority.edition().toString());
         refs.addAll(result.actionEvidence());
         if(quote!=null)refs.add(quote.price().revision());
-        var draft=new CalculationLedger.Draft(FAMILY,q.context().issuer(),variant(q),q.cut().market(),
-                q.cut().knowledge(),List.copyOf(refs),new Detail(q,authority.edition(),result),command.predecessor(),earliest);
-        var id=operational?ledger.appendOperational(draft):ledger.append(draft);
-        ledger.witness(FAMILY);
-        return id;
+        return new Resolved(new Detail(q,authority.edition(),result),List.copyOf(refs),earliest);
     }
 
     private String variant(Query q) {

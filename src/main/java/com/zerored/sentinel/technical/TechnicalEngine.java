@@ -19,9 +19,14 @@ import static com.zerored.sentinel.technical.TechnicalMetric.*;
 public final class TechnicalEngine {
     private static final double UNAVAILABLE = Double.NaN;
     private final Windows windows;
+    private final Annualization annualization;
 
-    public TechnicalEngine(Windows windows) { this.windows = java.util.Objects.requireNonNull(windows); }
-    public State start(Series series) { return new State(series,windows); }
+    public TechnicalEngine(Windows windows) { this(windows,null); }
+    public TechnicalEngine(Windows windows,Annualization annualization) {
+        this.windows=java.util.Objects.requireNonNull(windows);
+        this.annualization=annualization;
+    }
+    public State start(Series series) { return new State(series,windows,annualization); }
 
     public List<Result> batch(Series series,List<Bar> bars,Cut cut,Double verifiedFloat) {
         var state = start(series);
@@ -54,6 +59,7 @@ public final class TechnicalEngine {
         final long id;
         final String shape;
         final int slots;
+        final int comparableMinutes;
         final List<Long> interval = new ArrayList<>();
         final List<Long> accumulated = new ArrayList<>();
         final double open;
@@ -68,6 +74,7 @@ public final class TechnicalEngine {
 
         Session(Bar bar) {
             id=bar.sessionNumber(); shape=bar.sessionShape(); slots=bar.expectedSlots();
+            comparableMinutes=bar.comparableSessionMinutes();
             open=bar.open(); high=bar.high(); low=bar.low(); close=bar.close();
             start=bar.from();
             openingEnd=start;
@@ -76,7 +83,7 @@ public final class TechnicalEngine {
         }
 
         void add(Bar bar,int opening) {
-            if (bar.slot()!=nextSlot || slots!=bar.expectedSlots() || !shape.equals(bar.sessionShape())) completePath=false;
+            if (bar.slot()!=nextSlot || slots!=bar.expectedSlots() || comparableMinutes!=bar.comparableSessionMinutes() || !shape.equals(bar.sessionShape())) completePath=false;
             double periodReturn=logRatio(bar.close(),bar.slot()==0?bar.open():close);
             realizedVariance+=periodReturn*periodReturn;
             nextSlot=bar.slot()+1;
@@ -104,6 +111,7 @@ public final class TechnicalEngine {
     public static final class State {
         private final Series series;
         private final Windows w;
+        private final Annualization annualization;
         private final int capacity;
         private final ArrayDeque<Point> points = new ArrayDeque<>();
         private final ArrayDeque<Baseline> baselines = new ArrayDeque<>();
@@ -115,9 +123,10 @@ public final class TechnicalEngine {
         private Session session,prior;
         private Reason unavailable = WARMUP;
 
-        private State(Series series,Windows windows) {
+        private State(Series series,Windows windows,Annualization annualization) {
             this.series=java.util.Objects.requireNonNull(series);
             w=windows;
+            this.annualization=annualization;
             capacity=1+Math.max(512,Math.max(w.volatility(),w.trailing()));
             reset();
         }
@@ -266,6 +275,13 @@ public final class TechnicalEngine {
             estimator(out,PARKINSON_VARIANCE,PARKINSON_VOLATILITY,v,mean(rows,v,Point::pk),unavailable);
             estimator(out,GARMAN_KLASS_VARIANCE,GARMAN_KLASS_VOLATILITY,v,mean(rows,v,Point::gk),unavailable);
             estimator(out,ROGERS_SATCHELL_VARIANCE,ROGERS_SATCHELL_VOLATILITY,v,mean(rows,v,Point::rs),unavailable);
+            if (series.interval().daily()) {
+                annual(out,ANNUAL_CLOSE_VARIANCE,ANNUAL_CLOSE_VOLATILITY,v,returnM2/(v-1),dailyEligibility(rows,v+1));
+                Reason rangeReason=dailyEligibility(rows,v);
+                annual(out,ANNUAL_PARKINSON_VARIANCE,ANNUAL_PARKINSON_VOLATILITY,v,mean(rows,v,Point::pk),rangeReason);
+                annual(out,ANNUAL_GARMAN_KLASS_VARIANCE,ANNUAL_GARMAN_KLASS_VOLATILITY,v,mean(rows,v,Point::gk),rangeReason);
+                annual(out,ANNUAL_ROGERS_SATCHELL_VARIANCE,ANNUAL_ROGERS_SATCHELL_VOLATILITY,v,mean(rows,v,Point::rs),rangeReason);
+            }
         }
 
         private void gapVolatility(Output out,Point[] rows,int y) {
@@ -278,6 +294,25 @@ public final class TechnicalEngine {
             double k=.34/(1.34+(y+1.0)/(y-1));
             double yz=daily?overnight+k*openClose+(1-k)*mean(rows,y,Point::rs):UNAVAILABLE;
             estimator(out,YANG_ZHANG_VARIANCE,YANG_ZHANG_VOLATILITY,y,yz,reason);
+            if (daily) annual(out,ANNUAL_YANG_ZHANG_VARIANCE,ANNUAL_YANG_ZHANG_VOLATILITY,y,yz,dailyEligibility(rows,y+1));
+        }
+
+        private Reason dailyEligibility(Point[] rows,int periods) {
+            if (annualization==null) return UNSUPPORTED;
+            if (rows.length<periods) return WARMUP;
+            for (int i=rows.length-periods;i<rows.length;i++) {
+                if (rows[i].bar().comparableSessionMinutes()!=annualization.regularSessionMinutes()) return INCOMPATIBLE_BASIS;
+            }
+            return null;
+        }
+
+        private void annual(Output out,TechnicalMetric variance,TechnicalMetric volatility,Integer window,
+                            double periodVariance,Reason reason) {
+            double value=reason==null?periodVariance*annualization.sessionsPerYear():UNAVAILABLE;
+            Reason invalid=reason!=null?reason:!Double.isFinite(value)||periodVariance< -1e-15?INVALID_INPUT:null;
+            double scaled=invalid==null?Math.max(0,value):UNAVAILABLE;
+            out.add(variance.definition,window,scaled,invalid);
+            out.add(volatility.definition,window,Math.sqrt(scaled),invalid);
         }
 
         private void range(Output out,Point[] rows,double close) {
@@ -300,6 +335,10 @@ public final class TechnicalEngine {
             var realizedReason=intraday?INCOMPLETE_WINDOW:NOT_APPLICABLE;
             out.add(SESSION_REALIZED_VARIANCE.definition,null,realized,realizedReason);
             out.add(SESSION_REALIZED_VOLATILITY.definition,null,Math.sqrt(realized),realizedReason);
+            Reason annualReason=!intraday?NOT_APPLICABLE:annualization==null?UNSUPPORTED
+                    :!Double.isFinite(realized)?INCOMPLETE_WINDOW
+                    :session.comparableMinutes!=annualization.regularSessionMinutes()?INCOMPATIBLE_BASIS:null;
+            annual(out,ANNUAL_SESSION_REALIZED_VARIANCE,ANNUAL_SESSION_REALIZED_VOLATILITY,null,realized,annualReason);
             double floor=eligible?session.low:UNAVAILABLE, ceiling=eligible?session.high:UNAVAILABLE;
             double sOpen=eligible?session.open:UNAVAILABLE, previous=prior==null?UNAVAILABLE:prior.close;
             put(out,OPEN_RETURN,null,ratioReturn(close,sOpen)); put(out,PRIOR_CLOSE_RETURN,null,ratioReturn(close,previous));

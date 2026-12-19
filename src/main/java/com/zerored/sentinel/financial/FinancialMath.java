@@ -204,6 +204,33 @@ public final class FinancialMath {
         return new Surprise(actual.normalized().subtract(previous.normalized()),null,previous.evidence(),actual.id());
     }
 
+    public record QualifiedExpectation(Expectation estimate,String metricDefinition,java.time.Instant retainUntil) {}
+
+    public record InitialRelease(java.time.Instant upperBound,String evidence) {}
+
+    public static Surprise qualifiedSurprise(Fact actual,Context context,Period period,InitialRelease initial,
+                                             QualifiedExpectation expected,Cut cut) {
+        UUID actualId=actual==null?null:actual.id();
+        if (actual==null||actual.normalized()==null||actual.publicationUpper()==null||actual.knownAt()==null
+                ||actual.retainUntil()==null||!actual.knownAt().isBefore(cut.knowledge())
+                ||!actual.retainUntil().isAfter(cut.knowledge())||!actual.publicationUpper().isBefore(cut.knowledge())) {
+            return new Surprise(null,UNQUALIFIED_SOURCE,null,actualId);
+        }
+        if (initial==null||initial.upperBound()==null||!label(initial.evidence())
+                ||initial.upperBound().isAfter(actual.publicationUpper())||!initial.upperBound().isBefore(cut.market())
+                ||expected==null||expected.estimate()==null||expected.retainUntil()==null
+                ||!expected.retainUntil().isAfter(cut.knowledge())) {
+            return new Surprise(null,NO_HISTORICAL_EXPECTATION,null,actualId);
+        }
+        var estimate=expected.estimate();
+        if (!actual.input().definition().equals(expected.metricDefinition())
+                ||estimate.witnessedAt()==null||estimate.publishedUpper()==null
+                ||!estimate.witnessedAt().isBefore(initial.upperBound())||!estimate.publishedUpper().isBefore(initial.upperBound())) {
+            return new Surprise(null,NO_HISTORICAL_EXPECTATION,null,actualId);
+        }
+        return surprise(actual,context,period,estimate);
+    }
+
     private static BigDecimal matchingShares(FinancialPeriods.Frame frame,Code earnings,Code shares) {
         var e=frame.values().get(earnings);var s=frame.values().get(shares);
         if(e==null||s==null)return null;

@@ -35,7 +35,14 @@ public final class CalculationDispatch implements AutoCloseable {
     private final ScheduledThreadPoolExecutor executor;
 
     public record Work(String kind, UUID subject, String variant, Instant market, UUID source,
-                       Instant retainUntil, long generation, UUID fence) {}
+                       Instant retainUntil, long generation, UUID fence, Repair repair) {}
+
+    public record Repair(Instant before, Cursor cursor) {}
+    public record Cursor(Instant market, String variant) {}
+
+    public static final class ClaimLost extends IllegalStateException {
+        ClaimLost() { super("Calculation work claim is no longer current"); }
+    }
 
     public CalculationDispatch(JdbcTemplate jdbc, SentinelSettings config,
                                @Value("${sentinel.calculations.workers:2}") int workers,
@@ -98,6 +105,8 @@ public final class CalculationDispatch implements AutoCloseable {
                 try {
                     handler.accept(work);
                     complete(work);
+                } catch (ClaimLost superseded) {
+                    releaseSuperseded(work);
                 } catch (IllegalArgumentException unqualified) {
                     failed(work, "UNQUALIFIED_SOURCE");
                 } catch (RuntimeException transientFailure) {
@@ -129,12 +138,35 @@ public final class CalculationDispatch implements AutoCloseable {
             """.formatted(marks)), (rs, i) -> new Work(rs.getString("kind"), rs.getObject("subject", UUID.class),
                 rs.getString("variant"), instant(rs.getObject("market_cut", OffsetDateTime.class)),
                 rs.getObject("source_id", UUID.class), instant(rs.getObject("retain_until", OffsetDateTime.class)),
-                rs.getLong("generation"), rs.getObject("fence", UUID.class)), args.toArray()).stream().findFirst().orElse(null);
+                rs.getLong("generation"), rs.getObject("fence", UUID.class),
+                rs.getObject("repair_generation",Long.class)==null
+                        || rs.getLong("generation")!=rs.getLong("repair_generation")?null:repair(rs)), args.toArray()).stream().findFirst().orElse(null);
+    }
+
+    static Repair repair(java.sql.ResultSet rs) throws java.sql.SQLException {
+        var before=instant(rs.getObject("repair_before",OffsetDateTime.class));
+        var market=rs.getObject("repair_market",OffsetDateTime.class);
+        return new Repair(before,market==null?null:new Cursor(instant(market),rs.getString("repair_variant")));
+    }
+
+    // Release only after the whole page has a durable outcome. A crash inside the page may replay
+    // its remaining work, with the original frozen input cut and logical successor identities.
+    public void continueAfter(Work work, Cursor cursor, int repaired, int unavailable) {
+        int updated=jdbc.update(query("""
+            UPDATE @calculation_work SET repair_market=?,repair_variant=?,
+                repaired_count=repaired_count+?,unavailable_count=unavailable_count+?,
+                fence=NULL,lease_until=NULL,attempts=0,available_at=clock_timestamp()
+            WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND fence=? AND generation=?
+              AND source_id=? AND lease_until>clock_timestamp() AND retain_until>clock_timestamp()
+            """),sql(cursor.market()),cursor.variant(),repaired,unavailable,work.kind(),work.subject(),
+                work.variant(),sql(work.market()),work.fence(),work.generation(),work.source());
+        if (updated!=1) throw new ClaimLost();
     }
 
     private void complete(Work work) {
         int deleted = jdbc.update(query("""
             DELETE FROM @calculation_work WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND fence=? AND generation=?
+                AND lease_until>clock_timestamp()
             """), work.kind(), work.subject(), work.variant(), sql(work.market()), work.fence(), work.generation());
         if (deleted == 0) releaseSuperseded(work);
     }

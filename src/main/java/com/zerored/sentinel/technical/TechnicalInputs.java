@@ -27,13 +27,20 @@ public final class TechnicalInputs {
     public record Bar(String revision, Series series, UUID referenceEdition, Instant from, Instant to,
                       Instant available, long sequence, LocalDate date, long sessionNumber, String sessionShape,
                       int slot, int expectedSlots, double open, double high, double low, double close, Long volume,
-                      boolean complete) {
+                      boolean complete,int comparableSessionMinutes) {
+        public Bar(String revision,Series series,UUID referenceEdition,Instant from,Instant to,Instant available,
+                   long sequence,LocalDate date,long sessionNumber,String sessionShape,int slot,int expectedSlots,
+                   double open,double high,double low,double close,Long volume,boolean complete) {
+            this(revision,series,referenceEdition,from,to,available,sequence,date,sessionNumber,sessionShape,slot,
+                    expectedSlots,open,high,low,close,volume,complete,0);
+        }
+
         public Bar {
-            if (!ReferenceFormat.matches(revision,ReferenceFormat.LABEL) || series == null || referenceEdition == null
+            if (!ReferenceFormat.matches(revision,"[A-Za-z0-9][A-Za-z0-9:._/-]{0,199}") || series == null || referenceEdition == null
                     || !ReferenceFormat.instant(from) || !ReferenceFormat.instant(to) || !from.isBefore(to)
                     || !ReferenceFormat.instant(available) || available.isBefore(to) || date == null
                     || !ReferenceFormat.matches(sessionShape,ReferenceFormat.LABEL) || slot < 0 || slot >= expectedSlots
-                    || expectedSlots > 1440 || !positive(open) || !positive(high) || !positive(low) || !positive(close)
+                    || expectedSlots > 1440 || comparableSessionMinutes<0 || comparableSessionMinutes>1440 || !positive(open) || !positive(high) || !positive(low) || !positive(close)
                     || high < Math.max(open,close) || low > Math.min(open,close)
                     || (volume != null && volume < 0)) throw new IllegalArgumentException("Invalid technical bar");
         }

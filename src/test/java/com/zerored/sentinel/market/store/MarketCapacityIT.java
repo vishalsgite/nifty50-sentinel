@@ -54,7 +54,9 @@ class MarketCapacityIT {
         assertThat(selection).allMatch(java.util.Set.of(0,50,100,250,500,1000)::contains);
         boolean continueRates=Boolean.getBoolean("sentinel.fixture.continue-rates");
         var failedRates=new ArrayList<Integer>();
-        int[][] plan = {{50,12},{100,12},{250,75},{500,60},{1000,12}};
+        int sustained = Integer.getInteger("sentinel.fixture.sustained-seconds",75);
+        assertThat(sustained).isBetween(75,420);
+        int[][] plan = {{50,12},{100,12},{250,sustained},{500,60},{1000,12}};
         String mode=System.getProperty("sentinel.fixture.analytics","acquisition");
         assertThat(mode).isIn("acquisition","technical","technical-financial","technical-financial-history");
         try (var rig = new MarketQaSupport(files); var analytics=CapacityAnalytics.open(rig,files,mode)) {

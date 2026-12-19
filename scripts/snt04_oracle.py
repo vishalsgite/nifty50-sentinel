@@ -118,6 +118,14 @@ def ohlc(case, length):
             variance = mean(terms[-n:])
             result[f'{label}_variance/{n}'] = variance
             result[f'{label}_volatility/{n}'] = variance.sqrt()
+    for n in (5,10,20,30,60):
+        daily_keys = {'close': 'sample_return_variance', 'parkinson': 'parkinson_variance',
+                      'garman_klass': 'garman_klass_variance', 'rogers_satchell': 'rogers_satchell_variance',
+                      'yang_zhang': 'yang_zhang_variance'}
+        for label, key in daily_keys.items():
+            var = result[f'{key}/{n}'] * D(249)
+            result[f'annual_{label}_variance/{n}'] = var
+            result[f'annual_{label}_volatility/{n}'] = var.sqrt()
     for n in (5,20,60):
         s=mean(closes[-n:]); e=smooth(closes,n,D(2)/(n+1))
         comp=last/closes[-1-n]-1
@@ -152,6 +160,8 @@ def intraday(case, minutes):
         'normalized_range/': (high-low)/close, 'range_position/': (close-low)/(high-low) if high!=low else None,
         'realized_variance/20': rv, 'realized_volatility/20': rv.sqrt(),
         'session_realized_variance/': session_rv, 'session_realized_volatility/': session_rv.sqrt(),
+        'annual_session_realized_variance/': session_rv*D(249),
+        'annual_session_realized_volatility/': (session_rv*D(249)).sqrt(),
         'sample_return_variance/20': moment(period,1), 'population_return_variance/20': moment(period,0),
         'sample_return_volatility/20': moment(period,1).sqrt(),
         'price_pop_variance/20': moment(closes[-20:],0), 'price_sample_variance/20': moment(closes[-20:],1),
@@ -170,3 +180,14 @@ with localcontext() as ctx:
 Path('target').mkdir(exist_ok=True)
 Path('target/snt04-decimal.json').write_text(json.dumps(fixtures,separators=(',',':')),encoding='utf-8')
 Path('target/snt04-intraday-decimal.json').write_text(json.dumps(intraday_fixtures,separators=(',',':')),encoding='utf-8')
+
+
+with localcontext() as ctx:
+    ctx.prec = 48
+    closes = [D(100 + (3*i) % 11 + i) for i in range(1,31)]
+    variances = {}
+    for grid in (1,5,15):
+        anchors = [D(100)] + closes[grid-1::grid]
+        variances[grid] = sum((right/left).ln()**2 for left,right in zip(anchors,anchors[1:]))
+    expected = {f'{a}m_{b}m': str(variances[a]/variances[b]) for a,b in ((1,5),(1,15),(5,15))}
+    Path('target/snt04-ratio-decimal.json').write_text(json.dumps(expected),encoding='utf-8')

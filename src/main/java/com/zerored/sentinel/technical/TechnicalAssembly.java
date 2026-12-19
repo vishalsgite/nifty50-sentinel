@@ -37,8 +37,8 @@ final class TechnicalAssembly {
         this.jdbc=jdbc; prefix=schema+"."; this.reference=reference; this.calendar=calendar; this.settings=settings; this.clock=clock;
     }
 
-    record Assembled(Series series,List<Bar> bars,Instant retention,Double floatShares,int expected,int withheld,boolean latestComplete, UUID edition) {}
-    private record Axis(LocalDate date,long session,int slot,int count,String shape,Instant end,long sequence) {}
+    record Assembled(Series series,List<Bar> bars,Instant retention,Double floatShares,int expected,int withheld,boolean latestComplete, UUID edition,List<String> actions) {}
+    private record Axis(LocalDate date,long session,int slot,int count,String shape,Instant end,long sequence,int comparableSessionMinutes) {}
 
     Assembled bars(UUID listing,Interval interval,LocalDate from,TechnicalInputs.Cut cut,Source source) {
         var day=LocalDate.ofInstant(cut.market(),History.EXCHANGE_ZONE);
@@ -89,14 +89,14 @@ final class TechnicalAssembly {
                 bar=new Bar(row.id(),series,row.edition(),row.from(),row.to(),row.available(),position.sequence(),
                         position.date(),position.session(),position.shape(),position.slot(),position.count(),
                         value.openPaise()/100.0,value.highPaise()/100.0,value.lowPaise()/100.0,value.closePaise()/100.0,
-                        value.exactVolume(),true);
+                        value.exactVolume(),true,position.comparableSessionMinutes());
             } else {
                 if (!settings.calendarSha256().equals(row.calendar())) continue;
                 var value=json.readValue(row.candle(),History.Candle.class).values();
                 bar=new Bar(row.id(),series,row.edition(),row.from(),row.to(),row.available(),position.sequence(),
                         position.date(),position.session(),position.shape(),position.slot(),position.count(),
                         value.open().doubleValue(),value.high().doubleValue(),value.low().doubleValue(),value.close().doubleValue(),
-                        value.volume(),true);
+                        value.volume(),true,position.comparableSessionMinutes());
             }
             output.add(bar);
             if(row.expires().isBefore(expires))expires=row.expires();
@@ -108,11 +108,66 @@ final class TechnicalAssembly {
         var expectedLatest = axis.entrySet().stream().filter(e -> e.getValue().date().equals(day))
                 .map(java.util.Map.Entry::getKey).max(Instant::compareTo).orElse(null);
         boolean latestComplete = !output.isEmpty() && output.getLast().from().equals(expectedLatest);
-        return new Assembled(series,List.copyOf(output),expires,quantity,axis.size(),axis.size()-output.size(),latestComplete,identity.provenance().editionId());
+        var actionProof=heads.values().stream().filter(action -> {
+            var date=action.effectiveAt()==null?action.exDate():LocalDate.ofInstant(action.effectiveAt(),History.EXCHANGE_ZONE);
+            return date==null||!date.isBefore(from)&&!date.isAfter(day);
+        }).map(action -> "action/"+action.id()+"/"+action.revision()+"/"+action.status()).sorted().toList();
+        return new Assembled(series,List.copyOf(output),expires,quantity,axis.size(),axis.size()-output.size(),
+                latestComplete,identity.provenance().editionId(),actionProof);
     }
 
     private record InputRow(String id,UUID edition,Instant from,Instant to,Instant available,Instant expires,
                             String disposition,String calendar,String candle) {}
+
+    int reconcileHistoryObligations() {
+        return jdbc.update("""
+                WITH health AS MATERIALIZED (
+                    SELECT clock_timestamp() AS observed
+                    FROM %1$scalculation_dispatch_grant WHERE kind='HISTORY' AND until_at>clock_timestamp()
+                ), pending AS MATERIALIZED (
+                    SELECT r.window_id,r.retain_until,r.witnessed_at FROM %1$shistory_result r CROSS JOIN health
+                    WHERE r.disposition='COMPLETE' AND r.witnessed_at IS NOT NULL
+                      AND r.calculation_enqueued_at IS NULL AND r.retain_until>health.observed AND EXISTS (
+                        SELECT 1 FROM %1$shistory_revision v JOIN %1$sreference_edition e ON e.id=v.reference_edition
+                        WHERE v.result_id=r.window_id AND e.scope='SYNTHETIC' AND e.approved_until>health.observed
+                          AND v.provider='kite-fixture' AND v.basis='UNADJUSTED')
+                    ORDER BY r.witnessed_at,r.window_id LIMIT 32 FOR UPDATE OF r SKIP LOCKED
+                ), windows AS (
+                    SELECT p.window_id,p.retain_until,p.witnessed_at,v.listing_id,v.candle_interval,max(v.bucket_to) AS cut
+                    FROM pending p JOIN %1$shistory_revision v ON v.result_id=p.window_id
+                    JOIN %1$sreference_edition e ON e.id=v.reference_edition CROSS JOIN health
+                    WHERE e.scope='SYNTHETIC' AND e.approved_until>health.observed
+                      AND v.provider='kite-fixture' AND v.basis='UNADJUSTED'
+                    GROUP BY p.window_id,p.retain_until,p.witnessed_at,v.listing_id,v.candle_interval
+                ), newest AS (
+                    SELECT DISTINCT ON (listing_id,candle_interval,cut) * FROM windows
+                    ORDER BY listing_id,candle_interval,cut,witnessed_at DESC,window_id DESC
+                ), queued AS (
+                    INSERT INTO %1$scalculation_work AS work(kind,subject,variant,market_cut,source_id,retain_until,available_at)
+                    SELECT 'HISTORY',n.listing_id,n.candle_interval,n.cut,n.window_id,n.retain_until,GREATEST(n.cut,health.observed)
+                    FROM newest n CROSS JOIN health
+                    ON CONFLICT (kind,subject,variant,market_cut) DO UPDATE SET source_id=EXCLUDED.source_id,
+                        generation=work.generation+1,generation_seen_at=EXCLUDED.generation_seen_at,
+                        retain_until=EXCLUDED.retain_until,available_at=EXCLUDED.available_at,attempts=0,terminal=NULL
+                    WHERE (SELECT witnessed_at FROM %1$shistory_result WHERE window_id=work.source_id)
+                        < (SELECT witnessed_at FROM %1$shistory_result WHERE window_id=EXCLUDED.source_id)
+                    RETURNING source_id
+                )
+                UPDATE %1$shistory_result r SET calculation_enqueued_at=health.observed
+                FROM pending CROSS JOIN health WHERE r.window_id=pending.window_id
+                """.formatted(prefix));
+    }
+
+    record SessionSpan(Instant from,Instant to) {}
+
+    SessionSpan completedSpan(LocalDate day,Instant known) {
+        var from=day.atStartOfDay(History.EXCHANGE_ZONE).toInstant();
+        var to=day.plusDays(1).atStartOfDay(History.EXCHANGE_ZONE).toInstant();
+        var work=calendar.windowsBetween(from,to).stream()
+                .filter(w->w.phase()==Phase.CONTINUOUS||w.phase()==Phase.SPECIAL_CONTINUOUS).toList();
+        if (work.size()!=1 || !work.getFirst().to().isBefore(known)) return null;
+        return new SessionSpan(work.getFirst().from(),work.getFirst().to());
+    }
 
     Instant historyChangedSince(UUID resultId) {
         var first=jdbc.queryForObject("SELECT min(bucket_to) FROM "+prefix+"history_revision WHERE result_id=?",
@@ -163,7 +218,7 @@ final class TechnicalAssembly {
                 ORDER BY r.bucket_from LIMIT ?
                 """.formatted(prefix),(rs,i)->{
             Instant start=instant(rs.getObject("bucket_from",java.time.OffsetDateTime.class));
-            return new InputRow("live/"+interval.name()+"/"+start+"/"+rs.getLong("revision"),
+            return new InputRow("live/SYNTHETIC/CASH_RAW/"+security+"/"+listing+"/"+interval.name()+"/"+start+"/"+rs.getLong("revision"),
                     rs.getObject("edition",UUID.class),start,start.plus(interval.duration()),
                     instant(rs.getObject("recorded_at",java.time.OffsetDateTime.class)),
                     instant(rs.getObject("expires",java.time.OffsetDateTime.class)),"COMPLETE",null,rs.getString("body"));
@@ -190,10 +245,17 @@ final class TechnicalAssembly {
             }
             if(breaks.contains(date)) {sessionNumber+=2;sequence+=2;continue;}
             sessionNumber++;
+            int comparableMinutes=0;
+            if (work.size()==1 && work.getFirst().phase()==Phase.CONTINUOUS) {
+                var duration=java.time.Duration.between(work.getFirst().from(),work.getFirst().to());
+                if (duration.equals(java.time.Duration.ofMinutes(duration.toMinutes()))) {
+                    comparableMinutes=Math.toIntExact(duration.toMinutes());
+                }
+            }
             if(interval.daily()) {
                 var end=work.getLast().to();
                 for(var phase:phases) if(phase.phase()==Phase.CLOSING_AUCTION&&phase.to().isAfter(end))end=phase.to();
-                if(!end.isAfter(cut.market())) index.put(work.getFirst().from(),new Axis(date,sessionNumber,0,1,"daily",end,++sequence));
+                if(!end.isAfter(cut.market())) index.put(work.getFirst().from(),new Axis(date,sessionNumber,0,1,"daily",end,++sequence,comparableMinutes));
             } else {
                 int slot=0;
                 long gridNanos=interval.duration().toNanos();
@@ -207,7 +269,7 @@ final class TechnicalAssembly {
                         var end=stamp.plus(interval.duration());
                         sequence++;
                         if(!end.isAfter(phase.to())&&!end.isAfter(cut.market())) {
-                            index.put(stamp,new Axis(date,sessionNumber,slot,count,shape,end,sequence));
+                            index.put(stamp,new Axis(date,sessionNumber,slot,count,shape,end,sequence,comparableMinutes));
                         }
                         slot++;
                     }

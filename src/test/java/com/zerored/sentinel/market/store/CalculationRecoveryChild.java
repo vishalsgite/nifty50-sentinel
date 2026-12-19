@@ -25,7 +25,7 @@ public final class CalculationRecoveryChild {
                     () -> ledger.witness("technical"),work -> {
                         ledger.appendOperational(new CalculationLedger.Draft("technical",work.subject(),"process-recovery",
                                 work.market(),ledger.databaseNow(),List.of(work.source().toString()),
-                                Map.of("value",123),null,work.retainUntil()));
+                                Map.of("value",123),null,work.retainUntil()),work);
                         if ("stop-after-persist".equals(args[2])) {
                             System.out.println("SNT04R CONTROL persisted calculation before work acknowledgement");
                             try {

@@ -34,12 +34,12 @@ class TechnicalContractTest {
         var cases=ReferenceFormat.mapper().readTree(Files.readAllBytes(Path.of("target/snt04-decimal.json")));
         int compared=0,withheld=0;
         double maxAbs=0,maxRelative=0;
-        var engine=new TechnicalEngine(Windows.defaults());
+        var engine=new TechnicalEngine(Windows.defaults(),new Annualization("fixture-oracle-249",249,375));
         for(var trial:cases) {
             var rows=new ArrayList<Bar>();
             for(var values:trial.path("bars")) {
                 int i=rows.size();
-                rows.add(daily(i,decimal(values.get(0)),decimal(values.get(1)),decimal(values.get(2)),decimal(values.get(3))));
+                rows.add(daily(i,decimal(values.get(0)),decimal(values.get(1)),decimal(values.get(2)),decimal(values.get(3)),375));
             }
             var last=rows.getLast();
             var cut=new Cut(last.to(),last.available().plusSeconds(1));
@@ -84,7 +84,7 @@ class TechnicalContractTest {
                 var to=from.plusSeconds(60L*minutes);
                 bars.add(new Bar("intraday-"+slot,series,EDITION,from,to,to.plusSeconds(1),slot,LocalDate.of(2026,1,1),
                         1,"fixture-375",slot,375/minutes,decimal(values.get(0)),decimal(values.get(1)),decimal(values.get(2)),
-                        decimal(values.get(3)),100L+slot%13,true));
+                        decimal(values.get(3)),100L+slot%13,true,375));
             }
             var head=bars.getLast();
             var cut=new Cut(head.to(),head.available().plusSeconds(1));
@@ -95,6 +95,10 @@ class TechnicalContractTest {
             var values=map(complete);
             var withoutOpening=map(engine.batch(series,bars.subList(1,bars.size()),cut,null));
             assertThat(withoutOpening.get("session_realized_variance/").reason()).isEqualTo(Reason.INCOMPLETE_WINDOW);
+            assertThat(withoutOpening.get("annual_session_realized_volatility/").reason()).isEqualTo(Reason.INCOMPLETE_WINDOW);
+            var specialEngine=new TechnicalEngine(Windows.defaults(),new Annualization("fixture-oracle-249",249,360));
+            assertThat(map(specialEngine.batch(series,bars,cut,null)).get("annual_session_realized_volatility/").reason())
+                    .isEqualTo(Reason.INCOMPATIBLE_BASIS);
             var beforeFinalWitness=map(engine.batch(series,bars,new Cut(head.to(),head.available()),null));
             assertThat(beforeFinalWitness.get("session_realized_volatility/").reason()).isEqualTo(Reason.INCOMPLETE_WINDOW);
             for (var entry:trial.path("expected").properties()) {
@@ -116,9 +120,60 @@ class TechnicalContractTest {
         }
         Files.writeString(Path.of("target/snt04-intraday-oracle-summary.json"),ReferenceFormat.mapper().writeValueAsString(
                 java.util.Map.of("windows",intraday.size(),"comparisons",intradayComparisons,"maxAbsolute",intradayMaxError)));
+        verifySynchronizedRatios();
         Files.writeString(Path.of("target/snt04-oracle-summary.json"),ReferenceFormat.mapper().writeValueAsString(
                 java.util.Map.of("windows",cases.size(),"comparisons",compared,"withheld",withheld,"maxAbsolute",maxAbs,
                         "maxRelativeOutsideNearZero",maxRelative)));
+    }
+
+    private static void verifySynchronizedRatios() throws Exception {
+        var end=START.plusSeconds(1800);
+        var cut=new Cut(end,end.plusSeconds(2));
+        var minute=grid(Interval.MINUTE,false);
+        var five=grid(Interval.FIVE_MINUTES,false);
+        var fifteen=grid(Interval.FIFTEEN_MINUTES,false);
+        var expected=ReferenceFormat.mapper().readTree(Files.readAllBytes(Path.of("target/snt04-ratio-decimal.json")));
+        var values=map(SessionVarianceRatios.calculate(minute,five,fifteen,START,end,cut));
+        double maxError=0;
+        for(var entry:expected.properties()) {
+            var key="session_variance_ratio_"+entry.getKey()+"/";
+            assertThat(values).containsKey(key);
+            var measure=values.get(key);
+            assertThat(measure.definition().version()).isEqualTo("SNT04-C1");
+            assertThat(measure.definition().unit()).isEqualTo("fraction");
+            assertThat(measure.reason()).isNull();
+            double error=Math.abs(measure.value().doubleValue()-decimal(entry.getValue()));
+            assertThat(error).isLessThanOrEqualTo(1e-10);
+            maxError=Math.max(maxError,error);
+        }
+        var missing=map(SessionVarianceRatios.calculate(minute.subList(1,minute.size()),five,fifteen,START,end,cut));
+        assertThat(missing.get("session_variance_ratio_1m_5m/").reason()).isEqualTo(Reason.INCOMPLETE_WINDOW);
+        var incompatible=map(SessionVarianceRatios.calculate(minute,grid(Interval.FIVE_MINUTES,true),fifteen,START,end,cut));
+        assertThat(incompatible.get("session_variance_ratio_1m_5m/").reason()).isEqualTo(Reason.INCOMPATIBLE_BASIS);
+        var flat=map(SessionVarianceRatios.calculate(grid(Interval.MINUTE,true),grid(Interval.FIVE_MINUTES,true),
+                grid(Interval.FIFTEEN_MINUTES,true),START,end,cut));
+        assertThat(flat.get("session_variance_ratio_1m_5m/").reason()).isEqualTo(Reason.INVALID_DENOMINATOR);
+        var exact=map(SessionVarianceRatios.calculate(minute,five,fifteen,START,end,new Cut(end,end.plusSeconds(1))));
+        assertThat(exact.get("session_variance_ratio_1m_15m/").reason()).isEqualTo(Reason.INCOMPLETE_WINDOW);
+        Files.writeString(Path.of("target/snt04-ratio-oracle-summary.json"),ReferenceFormat.mapper().writeValueAsString(
+                java.util.Map.of("alignedNumericChecks",3,"maxAbsolute",maxError,"withholdingChecks",4)));
+    }
+
+    private static List<Bar> grid(Interval interval,boolean flat) {
+        var series=new Series(EDITION,EDITION,EDITION,interval,Source.SYNTHETIC_FIXTURE,Basis.CASH_RAW,"fixture-raw","calendar-fixture");
+        var minutes=interval.duration().toMinutes();
+        var rows=new ArrayList<Bar>();
+        double open=100;
+        for (int slot=0;slot<30/minutes;slot++) {
+            var from=START.plus(interval.duration().multipliedBy(slot));
+            var to=from.plus(interval.duration());
+            var finalMinute=(slot+1)*minutes;
+            double close=flat?100:100+3*finalMinute%11+finalMinute;
+            rows.add(new Bar("ratio-"+interval+"-"+slot,series,EDITION,from,to,to.plusSeconds(1),slot,LocalDate.of(2026,1,1),
+                    1,"fixture-30",slot,(int)(30/minutes),open,Math.max(open,close),Math.min(open,close),close,null,true));
+            open=close;
+        }
+        return rows;
     }
 
     @Test void cutoffMissingSourceAndDeterministicReplayRemainExplicit() {
@@ -285,9 +340,13 @@ class TechnicalContractTest {
     }
 
     static Bar daily(int i,double open,double high,double low,double close) {
+        return daily(i,open,high,low,close,0);
+    }
+
+    static Bar daily(int i,double open,double high,double low,double close,int comparableMinutes) {
         var start=START.plusSeconds(i*86_400L);
         return new Bar("daily-"+i,DAILY,EDITION,start,start.plusSeconds(21600),start.plusSeconds(21601),i,
-                LocalDate.of(2026,1,1).plusDays(i),i,"daily",0,1,open,high,low,close,100L,true);
+                LocalDate.of(2026,1,1).plusDays(i),i,"daily",0,1,open,high,low,close,100L,true,comparableMinutes);
     }
 
     private static double decimal(tools.jackson.databind.JsonNode text) {return new BigDecimal(text.asString()).doubleValue();}
