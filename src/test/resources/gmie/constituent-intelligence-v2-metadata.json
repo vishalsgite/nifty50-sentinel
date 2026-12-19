@@ -1,0 +1,58 @@
+{
+  "schema": "gmie-intelligence-v2",
+  "mode": "SYNTHETIC",
+  "audience": "CONSTITUENT_ENGINE",
+  "recipient": "fixture-constituent-reader",
+  "policy": "fixture-policy",
+  "underlying": "NIFTY",
+  "decision": "2025-01-03T14:00:00Z",
+  "horizon": "MINUTES:5",
+  "comparison": null,
+  "scope": "00000000-0000-4000-8000-000000000006",
+  "decisionId": "consumer-decision-v2:a7b50bb48705226678c0ac79422f5e7562a57969fa2c99f42e5d162542c1643d",
+  "assessmentId": "consumer-assessment-v1:f6ab323c4d42c4811b87761133212e3e5f9b416ae8108e407765c04ba49e7c59",
+  "attempt": "invented-attempt",
+  "generated": "2025-01-03T14:00:01Z",
+  "expires": "2025-01-03T14:04:00Z",
+  "state": "DEGRADED",
+  "rows": [
+    {
+      "family": "COVERAGE",
+      "subject": "unbound-intelligence-categories",
+      "revision": "00000000-0000-4000-8000-000000000006",
+      "predecessor": null,
+      "state": "UNAVAILABLE",
+      "fields": {
+        "kind": "COMPANY_SECTOR_RELATIONSHIP"
+      },
+      "evidence": []
+    },
+    {
+      "family": "GLOBAL_CONTEXT",
+      "subject": "invented-quote",
+      "revision": "revision-1",
+      "predecessor": null,
+      "state": "QUALIFIED",
+      "fields": {
+        "calendarVersion": "fixture-calendar",
+        "definition": "fixture-definition",
+        "role": "CURRENT_MARKET",
+        "valueState": "AUTHORIZATION_DENIED"
+      },
+      "evidence": [
+        {
+          "revision": "revision-1",
+          "predecessor": null,
+          "lineage": [],
+          "committed": "2025-01-03T13:59:59.999999999Z",
+          "clocks": {
+            "committed": "2025-01-03T13:59:59.999999999Z",
+            "generated": "2025-01-03T13:59:59.999999999Z",
+            "received": "2025-01-03T13:59:59.999999999Z",
+            "source": "2025-01-03T13:59:59.999999999Z"
+          }
+        }
+      ]
+    }
+  ]
+}
