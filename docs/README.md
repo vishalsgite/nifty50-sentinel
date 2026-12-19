@@ -4,6 +4,8 @@ The twelve published SNT-00 research documents retain their original contents an
 
 ## Repository guides
 
+- [SNT-09A constituent research](snt-09a/SNT_09A_ARCHITECTURE.md), [frozen synthetic evaluation](snt-09a/FROZEN_MODEL_EVALUATION.md) and [acceptance](snt-09a/CONSOLIDATED_ACCEPTANCE_MATRIX.md)
+
 - [SNT-08B synthetic statistical research](snt-08b/SNT_08B_ARCHITECTURE.md), [paired outcomes](snt-08b/CONSTITUENT_ABLATION_AND_INCREMENTAL_VALUE.md) and [acceptance](snt-08b/CONSOLIDATED_ACCEPTANCE_MATRIX.md)
 
 - [SNT-08A offline architecture](snt-08a/SNT_08A_RESEARCH_ARCHITECTURE.md), [research operations](snt-08a/REPRODUCIBLE_RESEARCH_OPERATIONS.md) and [acceptance](snt-08a/CONSOLIDATED_ACCEPTANCE_MATRIX.md)

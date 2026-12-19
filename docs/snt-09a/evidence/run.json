@@ -1,0 +1,28 @@
+{
+  "baseline": "06acbafa61cdf81709b756c933f467af27f92189",
+  "checkpoint": "9910e23ee7ca34f34639ad6e4f3fad3dfe03fd9b",
+  "configuration": "67ad3deceee2b2fc907836257fc10c20819d4276",
+  "implementation": "bb8f81d60fbec334c58018946c3d6923d33a5bc6",
+  "syntheticOnly": true,
+  "priorHashes": 10,
+  "javaTests": 138,
+  "pythonTests": 65,
+  "failedFinalTests": 0,
+  "python": "3.12.10",
+  "numpy": "2.2.6",
+  "java": "21.0.9",
+  "attempts": [
+    "08B raw EW, persistence and AR returned identical unconditional class masses on opposite locations. Counterexample probabilities and negative quantiles passed 08B validation.",
+    "First test run passed 3 of 4. Added required historical median field to test double. All four passed.",
+    "First Java launcher failed classpath resolution on Windows. Forward slash in quoted class path fixed standalone startup.",
+    "Initial panel rejected calibration method string in place of session count. Separated JSON keys before training.",
+    "One console report formatting error after scoring was corrected by reading sealed aggregate data. No model or evaluation rerun.",
+    "All final primary comparisons have negative first-step lower bounds. No promotion."
+  ],
+  "scheduledFinal": 129600,
+  "eligible": 129519,
+  "withheld": 81,
+  "independentVariantChecks": 1165671,
+  "unexplained": 0,
+  "realEligible": 0
+}

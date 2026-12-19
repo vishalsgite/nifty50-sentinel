@@ -1,5 +1,7 @@
 # Known limitations and qualification gates
 
+[SNT-09A](../snt-09a/CONSOLIDATED_ACCEPTANCE_MATRIX.md) exercised three generated constituent panels. The 12 final sessions per path are spent. All primary comparisons missed the Brier and paired lower-bound requirements. Per-name losses, calibration, true availability, capacity, source rights and real predictive qualification remain open. Financial and GMIE predictors were withheld. No basket forecast or production approval.
+
 [SNT-08B](../snt-08b/CONSOLIDATED_ACCEPTANCE_MATRIX.md) adds a positive packaged synthetic labeling case and scored three artificial paths on eight held-out sessions each. The SNT-08A modulo panel remains an arithmetic control. Neither primary index horizon cleared the paired lower bound. Real source rights, eligible training populations, G7/G8 enrichment, operational freshness, production model governance and genuine skill remain open. The scored fixture holdout is now spent.
 
 [SNT-08A](../snt-08a/CONSOLIDATED_ACCEPTANCE_MATRIX.md) verifies synthetic-only research infrastructure. The package produced 51 projected feature rows with no new decision anchors. Separately generated panels provide invented outcomes. An initial database reference cutoff rejection did not recur with a bounded fixture clock wait. Its cause remains unconfirmed. Source rights, real paired histories, GMIE interoperability, freshness, full-session capacity and predictive value remain open.
