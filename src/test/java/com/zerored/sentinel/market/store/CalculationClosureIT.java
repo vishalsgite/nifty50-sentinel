@@ -226,6 +226,47 @@ class CalculationClosureIT {
         }
     }
 
+    @Test void syntheticWithdrawalKeepsHistoricalViewAndDispatchesEvenAfterGrantAbsence() throws Exception {
+        try (var fixture=new MarketQaSupport(files)) {
+            var ledger=fixture.context.getBean(CalculationLedger.class);
+            var withdrawals=fixture.context.getBean(com.zerored.sentinel.intelligence.SourceWithdrawals.class);
+            var sourceAt=MarketQaSupport.now().minusSeconds(1000).getEpochSecond();
+            var observed=fixture.input(fixture.normalizer(),com.zerored.sentinel.market.WireFixture.packet(
+                    com.zerored.sentinel.market.WireFixture.token(0),sourceAt,sourceAt,12500,1,100,5,6,0));
+            assertThat(fixture.admit(observed)).extracting(com.zerored.sentinel.market.MarketData.Result::disposition)
+                    .containsExactly(com.zerored.sentinel.market.MarketData.Disposition.ACCEPTED);
+            fixture.journal.pending(fixture.lease,16);
+            var source=observed.observation();
+            var subject=source.instrument().issuerId();
+            var market=ledger.databaseNow().minusSeconds(60);
+            var id=ledger.append(new CalculationLedger.Draft("fundamental",subject,"old",market,ledger.databaseNow(),
+                    List.of(source.id().toString()),Map.of("value",1),null,source.retainUntil()));
+            ledger.witnessRevision("fundamental",id);
+            var beforeWithdrawal=ledger.databaseNow();
+            var pending=ledger.append(new CalculationLedger.Draft("fundamental",subject,"pending",market,ledger.databaseNow(),
+                    List.of(source.id().toString()),Map.of("value",2),null,source.retainUntil()));
+            var marketKind=com.zerored.sentinel.intelligence.SourceWithdrawals.Kind.MARKET;
+            assertThat(withdrawals.withdraw(marketKind,source.id())).isTrue();
+            assertThat(withdrawals.withdraw(marketKind,source.id())).isTrue();
+            assertThat(withdrawals.reconcile("LIVE")).isZero();
+            assertThat(ledger.witness("fundamental")).isZero();
+            assertThat(ledger.read("fundamental",subject,"pending",market,ledger.databaseNow())).isNull();
+            assertThat(fixture.jdbc.queryForObject("SELECT known_at IS NULL AND invalidated_at IS NOT NULL FROM "
+                    +fixture.table("calculation_revision")+" WHERE id=?",Boolean.class,pending)).isTrue();
+            assertThat(ledger.read("fundamental",subject,"old",market,beforeWithdrawal).id()).isEqualTo(id);
+            assertThat(ledger.read("fundamental",subject,"old",market,ledger.databaseNow())).isNull();
+
+            fixture.jdbc.update("INSERT INTO "+fixture.table("calculation_dispatch_grant")
+                    +" (kind,until_at,cadence_seconds) VALUES ('LIVE',clock_timestamp()+interval '5 minutes',1),"
+                    +" ('PRICE',clock_timestamp()+interval '5 minutes',5)");
+            assertThat(withdrawals.reconcile("LIVE")).isOne();
+            assertThat(withdrawals.reconcile("PRICE")).isOne();
+            assertThat(withdrawals.reconcile("LIVE")).isZero();
+            assertThat(fixture.jdbc.query("SELECT kind FROM "+fixture.table("calculation_work")+" WHERE source_id=?",
+                    (rs,i)->rs.getString(1),source.id())).containsExactlyInAnyOrder("LIVE","LIVE","LIVE","PRICE");
+        }
+    }
+
     @Test void restoredGrantDoesNotPublishAnUnwitnessedResultFromTheRevokedGrant() throws Exception {
         try (var fixture=new MarketQaSupport(files)) {
             var ledger=fixture.context.getBean(CalculationLedger.class);

@@ -25,6 +25,67 @@ class FinancialPostgresIT {
     private static final String SOURCE="synthetic-fixture";
     private static final tools.jackson.databind.json.JsonMapper JSON=ReferenceFormat.mapper();
 
+    @Test void preparedPriceStateReusesOnlyTheActivelyQualifiedPopulation() {
+        var url=System.getenv("SENTINEL_INTELLIGENCE_IT_URL");
+        if(!ReferenceFormat.matches(url,"jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{4,5}/sentinel_intelligence")) {
+            throw new IllegalStateException("Use an owned local intelligence fixture");
+        }
+        var schema="sentinel_f_"+UUID.randomUUID().toString().replace("-","");
+        var settings=Map.<String,Object>of("spring.datasource.url",url,"spring.datasource.username",System.getenv("SENTINEL_INTELLIGENCE_IT_USER"),
+                "spring.datasource.password",System.getenv("SENTINEL_INTELLIGENCE_IT_PASSWORD"),
+                "sentinel.storage.database","sentinel_intelligence","sentinel.storage.schema",schema,"spring.main.banner-mode","off");
+        try (var app=start(settings)) {
+            var metrics=new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+            var store=app.getBean(FinancialStore.class);
+            var jdbc=app.getBean(JdbcTemplate.class);
+            var tx=new org.springframework.transaction.support.TransactionTemplate(
+                    app.getBean(org.springframework.transaction.PlatformTransactionManager.class));
+            tx.setReadOnly(true);
+            tx.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_REPEATABLE_READ);
+            var context=context(15,Sector.INDUSTRIAL);
+            var period=new Period(LocalDate.of(2024,4,1),LocalDate.of(2024,4,1),LocalDate.of(2024,7,1),1,PeriodKind.QUARTER);
+            var now=store.dbNow();
+            var initial=store.submit(filing(context,period,1,null,now.minusSeconds(7200),
+                    input(Code.OPERATING_REVENUE,600),input(Code.OUTSTANDING_SHARES,100)),now.plusSeconds(600),ignored->{});
+            assertThat(store.witness()).isOne();
+            var cache=new FinancialPreparedState(2,metrics);
+            var listing=UUID.randomUUID();
+            var key=new FinancialPreparedState.Key(context,listing,period.endExclusive(),FinancialPeriods.Target.QUARTER,
+                    SOURCE,UUID.randomUUID(),now.plusSeconds(600),List.of(),"fixture-policy");
+            var market=store.dbNow();
+            var earlier=new Cut(market,market);
+            var first=tx.execute(ignored -> cache.select(key,earlier,store,true));
+            var laterMarket=store.dbNow();
+            var fresh=new Cut(laterMarket,laterMarket);
+            var second=tx.execute(ignored -> cache.select(key,fresh,store,true));
+            assertThat(second.stable()).isSameAs(first.stable());
+            var price=new Price(listing,UUID.randomUUID(),context.issuer(),java.math.BigDecimal.valueOf(31),
+                    laterMarket.minusSeconds(2),laterMarket.minusSeconds(1),FinancialFixture.CLASS,"fixture-price");
+            var maxAge=java.time.Duration.ofSeconds(5);
+            var expected=FinancialMath.calculate(FinancialPeriods.witnessed(store.statements(context.issuer(),SOURCE,context,fresh),
+                    context,fresh),key.end(),key.target(),fresh,price,maxAge,List.of());
+            assertThat(second.stable().reprice(second.shares(),fresh,price,maxAge,List.of())).isEqualTo(expected);
+            assertThat(metrics.counter("sentinel.financial.prepared","outcome","hit").count()).isEqualTo(1);
+
+            store.submit(filing(context,period,2,initial.id(),store.dbNow().minusSeconds(1),input(Code.OPERATING_REVENUE,725)),
+                    now.plusSeconds(600),ignored->{});
+            assertThat(store.witness()).isOne();
+            var revisedMarket=store.dbNow();
+            var revised=new Cut(revisedMarket,revisedMarket);
+            var third=tx.execute(ignored -> cache.select(key,revised,store,true));
+            assertThat(third.stable()).isNotSameAs(second.stable());
+            assertThat(third.stable().current().value(Code.OPERATING_REVENUE)).isEqualByComparingTo("725");
+            assertThat(metrics.counter("sentinel.financial.prepared","outcome","invalidate").count()).isEqualTo(1);
+
+            jdbc.update("UPDATE "+schema+".financial_filing SET retain_until=clock_timestamp() WHERE version=2");
+            var expiryMarket=store.dbNow();
+            var expired=new Cut(expiryMarket,expiryMarket);
+            var fourth=tx.execute(ignored -> cache.select(key,expired,store,true));
+            assertThat(fourth.stable().current().value(Code.OPERATING_REVENUE)).isNull();
+            assertThat(metrics.counter("sentinel.financial.prepared","outcome","invalidate").count()).isEqualTo(2);
+        }
+    }
+
     @Test void fiftyConcurrentImportsExactReplaysRestatementAndRestart() throws Exception {
         var url=System.getenv("SENTINEL_INTELLIGENCE_IT_URL");
         if(!ReferenceFormat.matches(url,"jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{4,5}/sentinel_intelligence")) {

@@ -88,6 +88,10 @@ public final class PackagedIntelligenceFixture {
                     Map.entry("sentinel.financial.fixture-source","synthetic-operational"),
                     Map.entry("sentinel.calculations.technical",true),Map.entry("sentinel.calculations.financial",true),
                     Map.entry("sentinel.calculations.valuation-cadence","2s")));
+            if (warmed) {
+                settings.put("sentinel.technical.benchmark-source","synthetic-independent-index");
+                settings.put("sentinel.technical.benchmark-authority",UUID.randomUUID().toString());
+            }
             taxonomy.path("sectors").forEach(sector ->
                     settings.put("sentinel.financial.sectors."+sector.path("id").asText(),"INDUSTRIAL"));
             var broker=new FixtureBroker.Bss(CLOCK,"sentinel",1,new FixtureBroker.AllocationGroup(1));
@@ -151,7 +155,7 @@ public final class PackagedIntelligenceFixture {
                     }
                 }
                 if (coherent) {
-                    measureDecision(seed,wire,http,root,reader,topic,cut,bindings,warmed,app.getBean(io.micrometer.core.instrument.MeterRegistry.class));
+                    measureDecision(seed,wire,http,root,reader,operator,topic,cut,bindings,warmed,app.getBean(io.micrometer.core.instrument.MeterRegistry.class));
                     return;
                 }
                 final UUID expectation=expectationId;
@@ -249,6 +253,20 @@ public final class PackagedIntelligenceFixture {
                         +"AND v#>>'{definition,key}'='market_cap' AND p#>>'{definition,key}'='market_cap' "
                         +"AND (v->>'value')::numeric=2*(p->>'value')::numeric",Long.class,issuer)>0,
                         Duration.ofSeconds(45),"linked restatement reprices the original market cut");
+                var financialMeters=app.getBean(io.micrometer.core.instrument.MeterRegistry.class);
+                var pricesAt=now().plusSeconds(3);
+                while (now().isBefore(pricesAt)) Thread.sleep(20);
+                emit(wire.latest(),pricesAt,13100);
+                await(() -> financialMeters.counter("sentinel.financial.prepared","outcome","hit").count()>=49,
+                        Duration.ofSeconds(35),"automatic qualified prepared financial reuse");
+                await(() -> seed.journal.backlog(Scope.SYNTHETIC).acknowledged()==152,Duration.ofSeconds(30),"prepared replay publication");
+                assertThat(observed(topic,152)).containsExactlyInAnyOrderElementsOf(sql.query("SELECT id FROM "
+                        +seed.table("market_observation"),(rs,n)->rs.getObject(1,UUID.class)));
+                System.out.println("C3 PREPARED "+JSON.writeValueAsString(Map.of(
+                        "hits",financialMeters.counter("sentinel.financial.prepared","outcome","hit").count(),
+                        "misses",financialMeters.counter("sentinel.financial.prepared","outcome","miss").count(),
+                        "invalidations",financialMeters.counter("sentinel.financial.prepared","outcome","invalidate").count(),
+                        "reconciledMarketSources",152)));
                 System.out.println("SNT04R/SNT05R PACKAGED 102 exact SQL/Kafka observations, 150 initial technical cuts, "
                         +"50 full durable books with 450 independent values, 50 initial filings, 50 valuation subjects, "
                         +"linked candle corrections, missing-bar repair, linked filing repricing, witnessed earnings surprise, withdrawal and HTTP explanation");
@@ -284,7 +302,7 @@ public final class PackagedIntelligenceFixture {
     }
 
     private static void measureDecision(MarketQaSupport seed,FixtureBroker.Socket wire,HttpClient http,String root,
-                                        String reader,String topic,Instant cut,
+                                        String reader,String operator,String topic,Instant cut,
                                         java.util.List<MarketData.Binding> bindings,boolean warmed,
                                         io.micrometer.core.instrument.MeterRegistry meters) throws Exception {
         var sql=seed.jdbc;
@@ -436,6 +454,7 @@ public final class PackagedIntelligenceFixture {
                     assertThat(checkpointSubjects).isEqualTo(50);
                     assertThat(checkpointHits).isGreaterThanOrEqualTo(50);
                     assertThat(suffixBars).isGreaterThanOrEqualTo(50);
+                    verifyIndependentBenchmark(http,root,reader,operator,bindings.getFirst(),cut,asOf);
                 }
                 assertThat(qualifiedBook).isEqualTo(50);
                 assertThat(terminal).isZero();
@@ -443,6 +462,50 @@ public final class PackagedIntelligenceFixture {
                 assertThat(httpStatus).isEqualTo(200);
             } finally { read.cancel(true); }
         }
+    }
+
+    private static void verifyIndependentBenchmark(HttpClient http,String root,String reader,String operator,
+                                                   MarketData.Binding binding,Instant cut,Instant beforeReceive) throws Exception {
+        putBenchmark(http,root,operator,Map.of("interval","MINUTE","marketAt",cut.minusSeconds(60),"revision",1,
+                "indexPoints",20000));
+        var newest=putBenchmark(http,root,operator,Map.of("interval","MINUTE","marketAt",cut,"revision",1,
+                "indexPoints",20020));
+        assertThat(benchmarkComparison(http,root,reader,binding,cut,beforeReceive).path("reason").asString())
+                .isEqualTo("NO_BENCHMARK");
+        var available=now();
+        var found=benchmarkComparison(http,root,reader,binding,cut,available);
+        var ordinal=(binding.token()-token(0))/256;
+        var expected=BigDecimal.valueOf(12500+ordinal).divide(BigDecimal.valueOf(12200+ordinal),java.math.MathContext.DECIMAL128)
+                .subtract(BigDecimal.ONE).subtract(new BigDecimal("0.001"));
+        assertThat(found.path("reason").isNull()).isTrue();
+        assertThat(found.path("value").decimalValue()).isCloseTo(expected,
+                org.assertj.core.data.Offset.offset(new BigDecimal("1e-10")));
+        putBenchmark(http,root,operator,Map.of("interval","MINUTE","marketAt",cut,"revision",2,"predecessor",newest));
+        assertThat(benchmarkComparison(http,root,reader,binding,cut,now()).path("reason").asString())
+                .isEqualTo("NO_BENCHMARK");
+        assertThat(benchmarkComparison(http,root,reader,binding,cut,available)).isEqualTo(found);
+        System.out.println("C3 BENCHMARK "+JSON.writeValueAsString(Map.of("numericComparisons",1,
+                "beforeReceiptWithheld",1,"afterWithdrawalWithheld",1,"earlierViewPreserved",1)));
+    }
+
+    private static UUID putBenchmark(HttpClient http,String root,String operator,Map<String,Object> input) throws Exception {
+        var request=HttpRequest.newBuilder(URI.create(root+"/api/v1/technical/benchmark-observations"))
+                .header("Authorization","Bearer "+operator).header("Content-Type","application/json")
+                .POST(HttpRequest.BodyPublishers.ofByteArray(JSON.writeValueAsBytes(input))).build();
+        var result=http.send(request,HttpResponse.BodyHandlers.ofString());
+        assertThat(result.statusCode()).isEqualTo(200);
+        return UUID.fromString(JSON.readTree(result.body()).path("id").asString());
+    }
+
+    private static tools.jackson.databind.JsonNode benchmarkComparison(HttpClient http,String root,String reader,
+                                                                       MarketData.Binding binding,Instant cut,Instant knowledge) throws Exception {
+        var request=HttpRequest.newBuilder(URI.create(root+"/api/v1/technical/benchmark-comparison?listing="+binding.listingId()
+                +"&interval=MINUTE&market="+cut+"&knownBefore="+knowledge))
+                .header("Authorization","Bearer "+reader).GET().build();
+        var result=http.send(request,HttpResponse.BodyHandlers.ofString());
+        assertThat(result.statusCode()).isEqualTo(200);
+        return java.util.stream.StreamSupport.stream(JSON.readTree(result.body()).path("fit").path("values").spliterator(),false)
+                .filter(node -> node.path("definition").path("key").asString().equals("relative_benchmark")).findFirst().orElseThrow();
     }
 
     private static void compareReturn(tools.jackson.databind.JsonNode results,String key,long numerator,long denominator) {

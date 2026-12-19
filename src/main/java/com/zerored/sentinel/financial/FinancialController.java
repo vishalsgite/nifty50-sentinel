@@ -50,16 +50,25 @@ class FinancialController {
     private final int repairPageSize;
     private final int valuationHistoryMaximum;
     private final int valuationHistoryMinimum;
+    private final FinancialPreparedState prepared;
+    private final com.zerored.sentinel.intelligence.SourceWithdrawals withdrawals;
+    private final org.springframework.transaction.support.TransactionTemplate repricingReads;
+    private final io.micrometer.core.instrument.Timer repricingTime;
     private final tools.jackson.databind.json.JsonMapper json=ReferenceFormat.mapper();
 
     FinancialController(FinancialSettings settings,FinancialStore store,CalculationLedger ledger,SentinelSettings configuration,
                         JdbcTemplate jdbc,ReferenceQueryService reference,Clock clock,CalculationDispatch dispatch,
+                        org.springframework.transaction.PlatformTransactionManager transactions,
+                        io.micrometer.core.instrument.MeterRegistry meters,
+                        com.zerored.sentinel.intelligence.SourceWithdrawals withdrawals,
+                        @Value("${sentinel.financial.prepared-entries:128}") int preparedEntries,
                         @Value("${sentinel.calculations.financial:false}") boolean automatic,
                         @Value("${sentinel.calculations.valuation-cadence:5s}") Duration cadence,
                         @Value("${sentinel.calculations.repair-page:32}") int repairPageSize,
                         @Value("${sentinel.financial.valuation-history-minimum:5}") int valuationHistoryMinimum,
                         @Value("${sentinel.financial.valuation-history-maximum:64}") int valuationHistoryMaximum) {
         this.settings=settings;this.store=store;this.ledger=ledger;this.clock=clock;
+        this.withdrawals=withdrawals;
         this.assembly=new FinancialAssembly(jdbc,configuration.storage().schema(),reference,settings);
         this.workers=new Semaphore(settings.workers());
         this.dispatch=dispatch;
@@ -70,12 +79,18 @@ class FinancialController {
         this.repairPageSize=repairPageSize;
         this.valuationHistoryMinimum=valuationHistoryMinimum;
         this.valuationHistoryMaximum=valuationHistoryMaximum;
+        prepared=new FinancialPreparedState(preparedEntries,meters);
+        repricingTime=meters.timer("sentinel.financial.prepared.repricing");
+        repricingReads=new org.springframework.transaction.support.TransactionTemplate(transactions);
+        repricingReads.setReadOnly(true);
+        repricingReads.setTimeout(15);
+        repricingReads.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_REPEATABLE_READ);
     }
 
     @PostConstruct
     void startDispatch() {
         if (automatic) dispatch.register(List.of("FINANCIAL","PRICE"),settings.fixtureExpiresAt(),cadence,
-                () -> { store.witness(); store.witnessExpectations(); store.reconcileCalculationObligations(settings.fixtureSource()); },
+                () -> { store.witness(); store.witnessExpectations(); store.reconcileCalculationObligations(settings.fixtureSource()); withdrawals.reconcile("PRICE"); },
                 () -> ledger.witness(FAMILY),this::automate);
     }
 
@@ -306,7 +321,8 @@ class FinancialController {
     private UUID persist(Command command,CalculationDispatch.Work claim) {
         var q=command.query();
         require(q);
-        var resolved=resolve(q);
+        boolean reuse=claim!=null&&"PRICE".equals(claim.kind());
+        var resolved=reuse?repricingReads.execute(ignored -> resolve(q,true)):resolve(q,false);
         var draft=new CalculationLedger.Draft(FAMILY,q.context().issuer(),variant(q),q.cut().market(),
                 q.cut().knowledge(),resolved.references(),resolved.detail(),command.predecessor(),resolved.retention());
         var id=claim==null?ledger.append(draft):ledger.appendOperational(draft,claim);
@@ -315,12 +331,18 @@ class FinancialController {
     }
 
     private Resolved resolve(Query q) {
+        return resolve(q,false);
+    }
+
+    private Resolved resolve(Query q,boolean reuse) {
         var authority=assembly.authority(q.context(),q.cut().market(),q.cut().knowledge());
         var quote=assembly.price(authority,q.listing(),q.cut());
-        var source=FinancialPeriods.witnessed(inputs(q),q.context(),q.cut());
         var actions=assembly.actions(authority);
-        var result=FinancialMath.calculate(source,q.end(),q.period(),q.cut(),quote==null?null:quote.price(),
-                settings.maxPriceAge(),actions);
+        var key=new FinancialPreparedState.Key(q.context(),q.listing(),q.end(),q.period(),settings.fixtureSource(),
+                authority.edition(),authority.retainUntil(),actions,variant(q));
+        var selected=prepared.select(key,q.cut(),store,reuse);
+        var result=repricingTime.record(() -> selected.stable().reprice(selected.shares(),q.cut(),
+                quote==null?null:quote.price(),settings.maxPriceAge(),actions));
         var earliest=expiry(authority.retainUntil());
         if(quote!=null&&quote.retainUntil().isBefore(earliest))earliest=quote.retainUntil();
         for(var input:result.inputs())if(input.retainUntil().isBefore(earliest))earliest=input.retainUntil();
@@ -329,9 +351,9 @@ class FinancialController {
         refs.addAll(result.actionEvidence());
         if(quote!=null)refs.add(quote.price().revision());
         var values=new ArrayList<>(result.values());
-        var earnings=source.select(q.end(),q.period()).values().get(Code.ORDINARY_PARENT_EARNINGS);
-        if (earnings!=null&&earnings.evidence().size()==1) {
-            var surprise=store.earningsSurprise(settings.fixtureSource(),earnings.evidence().getFirst(),q.context(),q.cut());
+        var earnings=selected.stable().ordinaryEarnings();
+        if (earnings!=null) {
+            var surprise=store.earningsSurprise(settings.fixtureSource(),earnings,q.context(),q.cut());
             if (surprise!=null&&surprise.value().reason()==null) {
                 replace(values,"earnings_surprise",surprise.value().difference(),null);
                 refs.add("first-release/"+surprise.firstFiling());

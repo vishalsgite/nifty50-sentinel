@@ -61,6 +61,8 @@ class TechnicalController {
     private final Timer candleTime;
     private final MeterRegistry meters;
     private final TechnicalStateStore states;
+    private final BenchmarkStore benchmark;
+    private final com.zerored.sentinel.intelligence.SourceWithdrawals withdrawals;
     private final org.springframework.transaction.support.TransactionTemplate stateReads;
     private final boolean incremental;
     private final java.util.concurrent.Semaphore limit=new java.util.concurrent.Semaphore(2);
@@ -68,6 +70,9 @@ class TechnicalController {
     TechnicalController(TechnicalSettings settings,SentinelSettings configuration,CalculationLedger ledger,
                         JdbcTemplate jdbc,ReferenceQueryService reference,Clock clock,CalculationDispatch dispatch,
                         CandleRevisions candles,MeterRegistry meters,org.springframework.transaction.PlatformTransactionManager transactions,
+                        com.zerored.sentinel.intelligence.SourceWithdrawals withdrawals,
+                        @Value("${sentinel.technical.benchmark-source:}") String benchmarkSource,
+                        @Value("${sentinel.technical.benchmark-authority:}") String benchmarkAuthority,
                         @Value("${sentinel.calculations.incremental-live:true}") boolean incremental,@Value("${sentinel.calculations.technical:false}") boolean automatic,
                         @Value("${sentinel.calculations.history-days:20}") int historyDays,
                         @Value("${sentinel.calculations.daily-history-days:120}") int dailyHistoryDays,
@@ -75,6 +80,7 @@ class TechnicalController {
                         @Value("${sentinel.calculations.maximum-snapshots:20000}") int maximumSnapshots,
                         @Value("${sentinel.calculations.repair-page:32}") int repairPageSize) {
         this.settings=settings;this.ledger=ledger;this.clock=clock;
+        this.withdrawals=withdrawals;
         var calendar=MarketCalendar.load(settings.calendarFile(),settings.calendarSha256());
         inputs=new TechnicalAssembly(jdbc,configuration.storage().schema(),reference,calendar,settings,clock);
         engine=new TechnicalEngine(settings.windows(),settings.annualization());
@@ -100,6 +106,9 @@ class TechnicalController {
         this.meters=meters;
         this.incremental=incremental;
         states=new TechnicalStateStore(jdbc,transactions,ledger,configuration.storage().schema());
+        benchmark=new BenchmarkStore(jdbc,transactions,configuration.storage().schema(),new BenchmarkStore.Policy(
+                benchmarkSource.isEmpty()?null:benchmarkSource,benchmarkAuthority.isEmpty()?null:UUID.fromString(benchmarkAuthority),
+                configuration.reference().indexId(),settings.calendarSha256(),settings.fixtureExpiresAt()));
         stateReads=new org.springframework.transaction.support.TransactionTemplate(transactions);
         stateReads.setReadOnly(true);
         stateReads.setTimeout(15);
@@ -109,7 +118,8 @@ class TechnicalController {
     @PostConstruct
     void startDispatch() {
         if (automatic) dispatch.register(List.of("LIVE","HISTORY"),settings.fixtureExpiresAt(),Duration.ofSeconds(1),
-                () -> { inputs.reconcileHistoryObligations(); if (incremental) states.expire(); },
+                () -> { inputs.reconcileHistoryObligations(); withdrawals.reconcile("LIVE"); withdrawals.reconcile("HISTORY");
+                    if (incremental) states.expire(); },
                 () -> ledger.witness("technical"),this::automate);
     }
 
@@ -408,6 +418,47 @@ class TechnicalController {
         } catch (IllegalArgumentException unavailable) {
             return false;
         }
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/fixture-evidence/{kind}/{id}")
+    ResponseEntity<?> withdrawEvidence(HttpServletRequest request,
+            @org.springframework.web.bind.annotation.PathVariable com.zerored.sentinel.intelligence.SourceWithdrawals.Kind kind,
+            @org.springframework.web.bind.annotation.PathVariable UUID id) {
+        authorise(request,true);
+        if (!limit.tryAcquire()) return ResponseEntity.status(429).cacheControl(CacheControl.noStore()).build();
+        try {
+            return (withdrawals.withdraw(kind,id)?ResponseEntity.noContent():ResponseEntity.notFound())
+                    .cacheControl(CacheControl.noStore()).build();
+        } finally { limit.release(); }
+    }
+
+    @PostMapping("/benchmark-observations")
+    ResponseEntity<?> admitBenchmark(HttpServletRequest request) throws IOException {
+        authorise(request,true);
+        if (!limit.tryAcquire()) return ResponseEntity.status(429).cacheControl(CacheControl.noStore()).build();
+        try {
+            byte[] bytes=request.getInputStream().readNBytes(4097);
+            if (bytes.length>4096) throw new IllegalArgumentException("Benchmark fixture body exceeds limit");
+            var id=benchmark.admit(ReferenceFormat.mapper().readValue(bytes,BenchmarkStore.Input.class));
+            return response(java.util.Map.of("id",id));
+        } finally { limit.release(); }
+    }
+
+    @GetMapping("/benchmark-comparison")
+    ResponseEntity<?> benchmarkComparison(HttpServletRequest request,@RequestParam UUID listing,
+                                            @RequestParam Interval interval,@RequestParam Instant market,
+                                            @RequestParam Instant knownBefore) {
+        authorise(request,false);
+        check(knownBefore);
+        if (!limit.tryAcquire()) return ResponseEntity.status(429).cacheControl(CacheControl.noStore()).build();
+        try {
+            var cut=new TechnicalInputs.Cut(market,knownBefore);
+            var requested=bounded(new CutRequest(listing,interval,null,cut,null,Source.LIVE_SNAPSHOT_BAR));
+            return response(stateReads.execute(ignored -> {
+                var assembled=inputs.bars(listing,interval,requested.from(),cut,requested.source());
+                return benchmark.compare(assembled.bars(),interval,cut,settings.windows());
+            }));
+        } finally { limit.release(); }
     }
 
     @GetMapping("/book")

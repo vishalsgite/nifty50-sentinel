@@ -82,7 +82,8 @@ class PackagedAcquisitionITCase {
             assertThat(fixture.exitValue()).describedAs(traceText).isZero();
             assertThat(traceText).contains(success);
             System.out.println(traceText.lines().filter(line -> line.startsWith(success)).findFirst().orElseThrow());
-            traceText.lines().filter(line -> line.startsWith("SNT04RC1 CHANGE ")).forEach(System.out::println);
+            traceText.lines().filter(line -> line.startsWith("SNT04RC1 CHANGE ")||line.startsWith("C3 PREPARED ")||line.startsWith("C3 BENCHMARK "))
+                    .forEach(System.out::println);
         } finally {
             if (fixture.isAlive()) fixture.destroyForcibly();
         }

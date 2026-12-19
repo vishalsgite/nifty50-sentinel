@@ -30,48 +30,59 @@ public final class FinancialMath {
     }
 
     public static Prepared prepare(FinancialPeriods periods,LocalDate end,FinancialPeriods.Target target,Cut cut) {
-        periods=periods.asOf(cut);
-        var current=periods.select(end,target);
-        var q=periods.select(end,QUARTER);
-        var priorQ=periods.select(end.minusMonths(3),QUARTER);
-        var twoPrior=periods.select(end.minusMonths(6),QUARTER);
-        var priorY=periods.select(end.minusYears(1),QUARTER);
-        var ttm=periods.select(end,TTM);
-        var oldTtm=periods.select(end.minusYears(1),TTM);
+        var qualified=periods.asOf(cut);
+        return new Prepared(fundamentals(qualified,end,target),qualified.latestShareCount(cut.market()),cut);
+    }
+
+    static Fundamentals fundamentals(FinancialPeriods qualified,LocalDate end,FinancialPeriods.Target target) {
+        var current=qualified.select(end,target);
+        var q=qualified.select(end,QUARTER);
+        var priorQ=qualified.select(end.minusMonths(3),QUARTER);
+        var twoPrior=qualified.select(end.minusMonths(6),QUARTER);
+        var priorY=qualified.select(end.minusYears(1),QUARTER);
+        var ttm=qualified.select(end,TTM);
+        var oldTtm=qualified.select(end.minusYears(1),TTM);
         var out=new FinancialOutput(current.context().sector());
         for(Code c:Code.values())out.report(c,current.value(c));
         profit(out,current,q,priorQ,twoPrior,priorY,ttm,oldTtm);
         balance(out,current,ttm,oldTtm,target);
         SectorMath.derive(out,current,priorY);
-        disclosures(out,current,cut);
         var all=new ArrayList<>(java.util.stream.Stream.of(current,q,priorQ,twoPrior,priorY,ttm,oldTtm)
                 .flatMap(frame->frame.proof().stream()).distinct().sorted(java.util.Comparator.comparing(Fact::id)).toList());
-        var issued=periods.latestShareCount(cut.market());
-        if(issued!=null&&all.stream().noneMatch(f->f.id().equals(issued.id())))all.add(issued);
-        return new Prepared(current,ttm,oldTtm,issued,cut,all.stream().map(Fact::id).toList(),List.copyOf(all),out.result());
+        return new Fundamentals(current,ttm,oldTtm,List.copyOf(all),out.result());
+    }
+
+    record Fundamentals(FinancialPeriods.Frame current,FinancialPeriods.Frame ttm,FinancialPeriods.Frame prior,
+                        List<Fact> facts,List<Result> values) {
+        Fact ordinaryEarnings() {
+            var term=current.values().get(Code.ORDINARY_PARENT_EARNINGS);
+            return term!=null&&term.evidence().size()==1?term.evidence().getFirst():null;
+        }
+
+        Calculation reprice(Fact shares,Cut cut,Price price,Duration maxAge,List<CorporateAction> actions) {
+            var valuations=new FinancialOutput(current.context().sector());
+            disclosures(valuations,current,cut);
+            var actionEvidence=ValuationMath.capital(valuations,current,ttm,prior,shares,price,cut,maxAge,actions);
+            var output=new ArrayList<>(values);
+            output.addAll(valuations.result());
+            var proof=new ArrayList<>(facts);
+            if (shares!=null&&proof.stream().noneMatch(f -> f.id().equals(shares.id()))) proof.add(shares);
+            return new Calculation(current.context(),current.from(),current.end(),cut,cut.mode(),
+                    proof.stream().map(Fact::id).toList(),List.copyOf(proof),actionEvidence,price,List.copyOf(output));
+        }
     }
 
     public static final class Prepared {
-        private final FinancialPeriods.Frame current,ttm,prior;
+        private final Fundamentals fundamentals;
         private final Fact shares;
         private final Cut cut;
-        private final List<UUID> factIds;
-        private final List<Fact> facts;
-        private final List<Result> fundamentals;
 
-        private Prepared(FinancialPeriods.Frame current,FinancialPeriods.Frame ttm,FinancialPeriods.Frame prior,Fact shares,
-                         Cut cut,List<UUID> factIds,List<Fact> facts,List<Result> fundamentals) {
-            this.current=current;this.ttm=ttm;this.prior=prior;this.shares=shares;this.cut=cut;
-            this.factIds=factIds;this.facts=facts;this.fundamentals=fundamentals;
+        private Prepared(Fundamentals fundamentals,Fact shares,Cut cut) {
+            this.fundamentals=fundamentals;this.shares=shares;this.cut=cut;
         }
 
         public Calculation evaluate(Price price,Duration maxAge,List<CorporateAction> actions) {
-            var valuations=new FinancialOutput(current.context().sector());
-            var actionEvidence=ValuationMath.capital(valuations,current,ttm,prior,shares,price,cut,maxAge,actions);
-            var values=new ArrayList<>(fundamentals);
-            values.addAll(valuations.result());
-            return new Calculation(current.context(),current.from(),current.end(),cut,cut.mode(),
-                    factIds,facts,actionEvidence,price,List.copyOf(values));
+            return fundamentals.reprice(shares,cut,price,maxAge,actions);
         }
     }
 

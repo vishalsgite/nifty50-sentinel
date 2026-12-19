@@ -64,6 +64,8 @@ final class FinancialAssembly {
                 SELECT o.body,x.durable_seen_at FROM %1$smarket_observation o JOIN %1$smarket_outbox x ON x.id=o.id
                 WHERE o.scope='SYNTHETIC' AND o.security_id=? AND o.exchange_at>=? AND o.exchange_at<?
                   AND x.durable_seen_at<? AND o.retain_until>clock_timestamp()
+                  AND NOT EXISTS (SELECT 1 FROM %1$sanalytical_source_withdrawal w
+                    WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.witnessed_at<?)
                 ORDER BY o.exchange_at DESC,o.received_at DESC,x.sequence DESC LIMIT 20
                 """.formatted(prefix),(rs,i)->{
                     Observation observation=json.readValue(rs.getString(1),Observation.class);
@@ -77,7 +79,7 @@ final class FinancialAssembly {
                             instant(rs.getObject(2,java.time.OffsetDateTime.class)),ValuationMath.RAW_COMMON,observation.id().toString(),
                             p.exchangeAt().plusSeconds(1));
                     return new Quote(price,observation.retainUntil());
-                },member.securityId(),sql(cut.market().minus(settings.maxPriceAge())),sql(cut.market()),sql(cut.knowledge()))
+                },member.securityId(),sql(cut.market().minus(settings.maxPriceAge())),sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()))
                 .stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 }

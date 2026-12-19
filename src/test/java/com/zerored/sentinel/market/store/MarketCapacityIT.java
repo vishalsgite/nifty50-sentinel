@@ -86,7 +86,8 @@ class MarketCapacityIT {
             } while (System.nanoTime()-startDrain<TimeUnit.SECONDS.toNanos(12));
             System.out.println("SNT04RC DRAIN "+ReferenceFormat.mapper().writeValueAsString(Map.of(
                     "mode",mode,"elapsedMs",TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-startDrain),
-                    "dispositions",unfinished,"pendingSources",pendingSources,"quietSamples",quietSamples)));
+                    "dispositions",unfinished,"pendingSources",pendingSources,"quietSamples",quietSamples,
+                    "analyticalState",analytics.stateCounters())));
         }
         assertThat(failedRates).as("matched workload rates with incomplete reconciliation").isEmpty();
     }

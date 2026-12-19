@@ -155,16 +155,17 @@ public class FinancialStore {
         return jdbc.update("""
                 WITH health AS MATERIALIZED (
                     SELECT clock_timestamp() AS observed
-                    FROM %1$scalculation_dispatch_grant WHERE kind='FINANCIAL' AND until_at>clock_timestamp()
+                    FROM %1$scalculation_dispatch_grant WHERE kind='FINANCIAL' AND until_at>clock_timestamp() FOR SHARE
                 ), pending AS MATERIALIZED (
                     SELECT f.id,f.issuer,f.series_key,f.available_upper,f.retain_until,f.version
                     FROM %1$sfinancial_filing f CROSS JOIN health
-                    WHERE f.source=? AND f.known_at IS NOT NULL AND f.available_upper IS NOT NULL
-                      AND f.retain_until>health.observed AND f.calculation_enqueued_at IS NULL
+                    WHERE f.source=? AND f.known_at IS NOT NULL AND f.calculation_considered_at IS NULL
+                      AND f.calculation_enqueued_at IS NULL
                     ORDER BY f.known_at,f.id LIMIT 32 FOR UPDATE OF f SKIP LOCKED
                 ), newest AS (
                     SELECT DISTINCT ON (issuer,series_key,available_upper) *
-                    FROM pending ORDER BY issuer,series_key,available_upper,version DESC
+                    FROM pending CROSS JOIN health WHERE retain_until>health.observed AND available_upper IS NOT NULL
+                    ORDER BY issuer,series_key,available_upper,version DESC
                 ), queued AS (
                     INSERT INTO %1$scalculation_work AS work(kind,subject,variant,market_cut,source_id,retain_until,available_at)
                     SELECT 'FINANCIAL',f.issuer,f.series_key,f.available_upper,f.id,f.retain_until,health.observed
@@ -176,7 +177,12 @@ public class FinancialStore {
                         < (SELECT version FROM %1$sfinancial_filing WHERE id=EXCLUDED.source_id)
                     RETURNING source_id
                 )
-                UPDATE %1$sfinancial_filing f SET calculation_enqueued_at=health.observed
+                UPDATE %1$sfinancial_filing f SET calculation_considered_at=health.observed,
+                    calculation_enqueued_at=CASE WHEN f.retain_until>health.observed AND f.available_upper IS NOT NULL
+                        THEN health.observed ELSE NULL END,
+                    calculation_disposition=CASE WHEN f.retain_until<=health.observed THEN 'EXPIRED'
+                        WHEN f.available_upper IS NULL THEN 'UNQUALIFIED'
+                        WHEN EXISTS (SELECT 1 FROM queued q WHERE q.source_id=f.id) THEN 'QUEUED' ELSE 'COALESCED' END
                 FROM pending CROSS JOIN health WHERE f.id=pending.id
                 """.formatted(prefix),source);
     }
@@ -203,9 +209,41 @@ public class FinancialStore {
     public List<Statement> statements(UUID issuer,String source,Context expected,Cut cut) {
         if(cut.knowledge().isAfter(dbNow()))throw new IllegalArgumentException("Future financial cut");
         var group=new LinkedHashMap<Period,Accumulator>();
+        var rows=jdbc.query(selectedFacts("*"),(rs,i)->Map.entry(json.readValue(rs.getString("period"),Period.class),
+                new Fact(rs.getObject("id",UUID.class),rs.getObject("predecessor",UUID.class),rs.getObject("filing_id",UUID.class),
+                    json.readValue(rs.getString("original"),Input.class),rs.getBigDecimal("normalized"),instant(rs.getObject("available_upper",OffsetDateTime.class)),
+                    instant(rs.getObject("received_at",OffsetDateTime.class)),instant(rs.getObject("known_at",OffsetDateTime.class)),
+                    rs.getString("document"),instant(rs.getObject("retain_until",OffsetDateTime.class)))),
+                selectionArguments(issuer,source,expected,cut));
+        if(rows.size()>10_000)throw new IllegalArgumentException("Financial source population exceeds bounded result");
+        for(var row:rows) {
+            var mapped=group.computeIfAbsent(row.getKey(),ignored->new Accumulator());
+            var fact=row.getValue();
+            if(fact.input().segment()==null) {
+                if(mapped.values.putIfAbsent(fact.input().code(),fact)!=null)throw new IllegalArgumentException("Conflicting fact selection");
+            } else mapped.segments.add(fact);
+        }
+        return group.entrySet().stream().map(row->new Statement(expected,row.getKey(),row.getValue().values,row.getValue().segments))
+                .sorted(java.util.Comparator.comparing((Statement s)->s.period().endExclusive()).thenComparing(s->s.period().kind())).toList();
+    }
+
+    record Selection(UUID id,Instant retainedUntil) {}
+
+    List<Selection> selectedRevisions(UUID issuer,String source,Context expected,Cut cut) {
+        if(cut.knowledge().isAfter(dbNow()))throw new IllegalArgumentException("Future financial cut");
+        return jdbc.query(selectedFacts("id,retain_until"),(rs,i) -> new Selection(rs.getObject(1,UUID.class),
+                instant(rs.getObject(2,OffsetDateTime.class))),selectionArguments(issuer,source,expected,cut));
+    }
+
+    private Object[] selectionArguments(UUID issuer,String source,Context expected,Cut cut) {
         LocalDate day=LocalDate.ofInstant(cut.market(),com.zerored.sentinel.history.History.EXCHANGE_ZONE);
-        String query="""
-                SELECT * FROM (
+        return new Object[]{issuer,source,expected.scope().name(),json.writeValueAsString(expected),day.minusYears(5),day,
+                sql(cut.knowledge()),sql(cut.market()),sql(cut.knowledge()),sql(cut.market())};
+    }
+
+    private String selectedFacts(String projection) {
+        return """
+                SELECT %2$s FROM (
                     SELECT DISTINCT ON (f.series_key,v.fact_key) f.period,f.document,f.context,f.available_upper,
                         f.received_at,f.known_at,f.retain_until,v.id,v.filing_id,v.predecessor,v.original,v.normalized
                     FROM %1$sfinancial_filing f JOIN %1$sfinancial_fact v ON f.id=v.filing_id
@@ -217,23 +255,7 @@ public class FinancialStore {
                             AND earlier.available_upper<? AND earlier.known_at<f.known_at)))
                     ORDER BY f.series_key,v.fact_key,f.version DESC
                 ) visible WHERE retain_until>clock_timestamp() AND original IS NOT NULL LIMIT 10001
-                """.formatted(prefix);
-        var rows=jdbc.query(query,(rs,i)->Map.entry(json.readValue(rs.getString("period"),Period.class),
-                new Fact(rs.getObject("id",UUID.class),rs.getObject("predecessor",UUID.class),rs.getObject("filing_id",UUID.class),
-                    json.readValue(rs.getString("original"),Input.class),rs.getBigDecimal("normalized"),instant(rs.getObject("available_upper",OffsetDateTime.class)),
-                    instant(rs.getObject("received_at",OffsetDateTime.class)),instant(rs.getObject("known_at",OffsetDateTime.class)),
-                    rs.getString("document"),instant(rs.getObject("retain_until",OffsetDateTime.class)))),issuer,source,expected.scope().name(),json.writeValueAsString(expected),
-                day.minusYears(5),day,sql(cut.knowledge()),sql(cut.market()),sql(cut.knowledge()),sql(cut.market()));
-        if(rows.size()>10_000)throw new IllegalArgumentException("Financial source population exceeds bounded result");
-        for(var row:rows) {
-            var mapped=group.computeIfAbsent(row.getKey(),ignored->new Accumulator());
-            var fact=row.getValue();
-            if(fact.input().segment()==null) {
-                if(mapped.values.putIfAbsent(fact.input().code(),fact)!=null)throw new IllegalArgumentException("Conflicting fact selection");
-            } else mapped.segments.add(fact);
-        }
-        return group.entrySet().stream().map(row->new Statement(expected,row.getKey(),row.getValue().values,row.getValue().segments))
-                .sorted(java.util.Comparator.comparing((Statement s)->s.period().endExclusive()).thenComparing(s->s.period().kind())).toList();
+                """.formatted(prefix,projection);
     }
 
     record ExpectationInput(Context context,Period period,Input estimate,Instant publishedUpper) {
@@ -285,7 +307,9 @@ public class FinancialStore {
                     WHERE id=? AND source=? AND withdrawn_at IS NULL AND retain_until>clock_timestamp()
                     RETURNING id,withdrawn_at
                 ), invalidated AS (
-                    UPDATE %1$scalculation_revision r SET invalidated_at=revoked.withdrawn_at
+                    UPDATE %1$scalculation_revision r SET invalidated_at=revoked.withdrawn_at,
+                        publication_abandoned_at=CASE WHEN r.known_at IS NULL AND r.dispatch_kind IS NOT NULL
+                            THEN revoked.withdrawn_at ELSE r.publication_abandoned_at END
                     FROM revoked WHERE r.family='fundamental' AND r.invalidated_at IS NULL
                         AND r.input_ids @> jsonb_build_array('expectation/'||revoked.id::text)
                 )
@@ -340,6 +364,7 @@ public class FinancialStore {
                 ) head
                 CROSS JOIN LATERAL jsonb_array_elements(head.payload#>'{result,values}') metric
                 WHERE head.invalidated_at IS NULL AND head.retain_until>clock_timestamp()
+                  AND NOT %1$sanalytical_evidence_withdrawn(head.input_ids,head.input_cut,?)
                   AND head.payload->>'referenceEdition'=? AND head.payload#>'{result,actionEvidence}'=?::jsonb
                   AND metric#>>'{definition,key}'='pe' AND (metric->>'value')::numeric>0
                   AND NOT EXISTS (
@@ -353,7 +378,7 @@ public class FinancialStore {
                         rs.getBigDecimal("multiple"),instant(rs.getObject("market_cut",OffsetDateTime.class)),
                         instant(rs.getObject("known_at",OffsetDateTime.class)),instant(rs.getObject("retain_until",OffsetDateTime.class)),
                         rs.getObject("id",UUID.class).toString()),issuer,variant,sql(cut.market()),sql(cut.market()),
-                authority.toString(),json.writeValueAsString(actions),maximum);
+                sql(cut.knowledge()),authority.toString(),json.writeValueAsString(actions),maximum);
     }
 
     public int purgeFixturePayloads() {

@@ -183,18 +183,29 @@ public class CalculationLedger {
     private int witness(String family,UUID exact) {
         return tx.execute(ignored -> {
             lockWitness(family);
-            return jdbc.update("""
-                    WITH ready AS (SELECT candidate.id FROM %1$scalculation_revision candidate WHERE candidate.family=? AND candidate.known_at IS NULL
-                    AND candidate.retain_until>clock_timestamp() AND candidate.publication_abandoned_at IS NULL
-                    AND candidate.invalidated_at IS NULL %2$s
-                    AND (candidate.dispatch_kind IS NULL OR EXISTS (SELECT 1 FROM %1$scalculation_dispatch_grant g
-                        WHERE g.kind=candidate.dispatch_kind AND g.grant_id=candidate.dispatch_grant_id
-                            AND g.until_at>clock_timestamp() FOR SHARE))
-                    AND (candidate.predecessor IS NULL OR EXISTS (SELECT 1 FROM
-                    %1$scalculation_revision prior WHERE prior.id=candidate.predecessor AND prior.known_at IS NOT NULL))
-                    ORDER BY candidate.input_cut,candidate.id LIMIT 256 FOR UPDATE OF candidate SKIP LOCKED)
-                    UPDATE %1$scalculation_revision r SET known_at=clock_timestamp() FROM ready WHERE r.id=ready.id
-                    """.formatted(prefix,exact==null?"":"AND candidate.id=?"),
+            return jdbc.queryForObject("""
+                    WITH ready AS (
+                        SELECT candidate.id,
+                          %1$sanalytical_evidence_withdrawn(candidate.input_ids,candidate.input_cut,clock_timestamp()) AS withdrawn
+                        FROM %1$scalculation_revision candidate
+                        WHERE candidate.family=? AND candidate.known_at IS NULL
+                          AND candidate.retain_until>clock_timestamp() AND candidate.publication_abandoned_at IS NULL
+                          AND candidate.invalidated_at IS NULL %2$s
+                          AND (candidate.dispatch_kind IS NULL OR EXISTS (SELECT 1 FROM %1$scalculation_dispatch_grant g
+                            WHERE g.kind=candidate.dispatch_kind AND g.grant_id=candidate.dispatch_grant_id
+                                AND g.until_at>clock_timestamp() FOR SHARE))
+                          AND (candidate.predecessor IS NULL OR EXISTS (SELECT 1 FROM %1$scalculation_revision prior
+                            WHERE prior.id=candidate.predecessor AND prior.known_at IS NOT NULL))
+                        ORDER BY candidate.input_cut,candidate.id LIMIT 256 FOR UPDATE OF candidate SKIP LOCKED
+                    ), applied AS (
+                        UPDATE %1$scalculation_revision r SET
+                            known_at=CASE WHEN NOT ready.withdrawn THEN clock_timestamp() END,
+                            invalidated_at=CASE WHEN ready.withdrawn THEN clock_timestamp() END,
+                            publication_abandoned_at=CASE WHEN ready.withdrawn AND r.dispatch_kind IS NOT NULL
+                                THEN clock_timestamp() END
+                        FROM ready WHERE r.id=ready.id RETURNING r.known_at)
+                    SELECT count(known_at)::integer FROM applied
+                    """.formatted(prefix,exact==null?"":"AND candidate.id=?"),Integer.class,
                     exact==null?new Object[]{family}:new Object[]{family,exact});
         });
     }
@@ -224,6 +235,7 @@ public class CalculationLedger {
                     ORDER BY input_cut DESC LIMIT 1) head
                 WHERE head.retain_until>clock_timestamp()
                   AND (head.invalidated_at IS NULL OR head.invalidated_at>=?)
+                  AND NOT %1$sanalytical_evidence_withdrawn(head.input_ids,head.input_cut,?)
                   AND NOT EXISTS (
                     SELECT 1 FROM %1$smarket_outbox x JOIN %1$smarket_observation o
                         ON o.id=x.id AND o.received_at=x.received_at
@@ -259,7 +271,7 @@ public class CalculationLedger {
                 """.formatted(prefix),(rs,i) -> new Revision(rs.getObject("id",UUID.class),rs.getObject("predecessor",UUID.class),
                 instant(rs.getObject("market_cut",OffsetDateTime.class)),instant(rs.getObject("input_cut",OffsetDateTime.class)),
                 instant(rs.getObject("known_at",OffsetDateTime.class)),rs.getString("payload"),rs.getString("input_ids")),
-                family,subject,variant,sql(marketCut),sql(knownBefore),sql(knownBefore),sql(knownBefore),sql(knownBefore)).stream().findFirst().orElse(null);
+                family,subject,variant,sql(marketCut),sql(knownBefore),sql(knownBefore),sql(knownBefore),sql(knownBefore),sql(knownBefore)).stream().findFirst().orElse(null);
     }
 
     public record Impact(UUID id, UUID subject, Instant marketCut, String payload) {}

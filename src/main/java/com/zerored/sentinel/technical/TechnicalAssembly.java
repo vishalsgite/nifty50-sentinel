@@ -93,7 +93,8 @@ final class TechnicalAssembly {
                 && previous.cut().market().isBefore(cut.market())&&previous.cut().knowledge().isBefore(cut.knowledge())
                 && previous.retention().isAfter(clock.instant())
                 && axis.values().stream().filter(a -> !a.end().isAfter(previous.cut().market())).count()==previous.expected()
-                && !prefixChanged(series,from,previous,cut) ? previous : null;
+                && !prefixChanged(series,from,previous,cut)&&!prefixWithdrawn(series,from,previous.cut(),cut)
+                ? previous : null;
         var first=retained==null?from.atStartOfDay(History.EXCHANGE_ZONE).toInstant():retained.cut().market();
         var rows=source==Source.LIVE_SNAPSHOT_BAR
                 ? liveRows(listing,member.securityId(),interval,first,cut)
@@ -158,19 +159,21 @@ final class TechnicalAssembly {
                     SELECT clock_timestamp() AS observed
                     FROM %1$scalculation_dispatch_grant WHERE kind='HISTORY' AND until_at>clock_timestamp() FOR SHARE
                 ), pending AS MATERIALIZED (
-                    SELECT r.window_id,r.retain_until,r.witnessed_at FROM %1$shistory_result r CROSS JOIN health
-                    WHERE r.disposition='COMPLETE' AND r.witnessed_at IS NOT NULL
-                      AND r.calculation_enqueued_at IS NULL AND r.retain_until>health.observed AND EXISTS (
-                        SELECT 1 FROM %1$shistory_revision v JOIN %1$sreference_edition e ON e.id=v.reference_edition
-                        WHERE v.result_id=r.window_id AND e.scope='SYNTHETIC' AND (e.approved_until IS NULL OR e.approved_until>health.observed)
-                          AND v.provider='kite-fixture' AND v.basis='UNADJUSTED')
+                    SELECT r.window_id,r.retain_until,r.witnessed_at,r.disposition
+                    FROM %1$shistory_result r JOIN %1$shistory_window w ON w.id=r.window_id CROSS JOIN health
+                    WHERE r.witnessed_at IS NOT NULL AND r.calculation_considered_at IS NULL
+                      AND r.calculation_enqueued_at IS NULL
+                      AND (w.intent->>'provider'='kite-fixture' OR EXISTS (
+                           SELECT 1 FROM %1$shistory_revision v JOIN %1$sreference_edition e ON e.id=v.reference_edition
+                           WHERE v.result_id=r.window_id AND e.scope='SYNTHETIC' AND v.provider='kite-fixture'))
                     ORDER BY r.witnessed_at,r.window_id LIMIT 32 FOR UPDATE OF r SKIP LOCKED
                 ), windows AS (
                     SELECT p.window_id,p.retain_until,p.witnessed_at,v.listing_id,v.candle_interval,
                         min(v.bucket_to) AS first_cut,max(v.bucket_to) AS cut
                     FROM pending p JOIN %1$shistory_revision v ON v.result_id=p.window_id
                     JOIN %1$sreference_edition e ON e.id=v.reference_edition CROSS JOIN health
-                    WHERE e.scope='SYNTHETIC' AND (e.approved_until IS NULL OR e.approved_until>health.observed)
+                    WHERE p.disposition='COMPLETE' AND p.retain_until>health.observed
+                      AND e.scope='SYNTHETIC' AND (e.approved_until IS NULL OR e.approved_until>health.observed)
                       AND v.provider='kite-fixture' AND v.basis='UNADJUSTED'
                     GROUP BY p.window_id,p.retain_until,p.witnessed_at,v.listing_id,v.candle_interval
                 ), newest AS (
@@ -195,7 +198,13 @@ final class TechnicalAssembly {
                             < (EXCLUDED.source_available_at,EXCLUDED.source_id)
                     RETURNING source_id
                 )
-                UPDATE %1$shistory_result r SET calculation_enqueued_at=health.observed
+                UPDATE %1$shistory_result r SET calculation_considered_at=health.observed,
+                    calculation_enqueued_at=CASE WHEN EXISTS (SELECT 1 FROM windows w WHERE w.window_id=r.window_id)
+                        THEN health.observed ELSE NULL END,
+                    calculation_disposition=CASE WHEN r.retain_until<=health.observed THEN 'EXPIRED'
+                        WHEN EXISTS (SELECT 1 FROM queued q WHERE q.source_id=r.window_id) THEN 'QUEUED'
+                        WHEN EXISTS (SELECT 1 FROM windows w WHERE w.window_id=r.window_id) THEN 'COALESCED'
+                        ELSE 'UNQUALIFIED' END
                 FROM pending CROSS JOIN health WHERE r.window_id=pending.window_id
                 """.formatted(prefix));
     }
@@ -223,19 +232,22 @@ final class TechnicalAssembly {
         return jdbc.query("""
                 SELECT * FROM (
                     SELECT DISTINCT ON (v.bucket_from) v.id,v.bucket_from,v.bucket_to,v.candle,v.reference_edition,
-                        r.witnessed_at,least(r.retain_until,e.approved_until) AS retain_until,r.disposition,v.calendar_sha256
+                        r.witnessed_at,least(r.retain_until,e.approved_until) AS retain_until,r.disposition,v.calendar_sha256,v.result_id
                     FROM %1$s v JOIN %2$shistory_result r ON r.window_id=v.result_id
                     JOIN %2$sreference_edition e ON e.id=v.reference_edition
                     WHERE v.listing_id=? AND v.security_id=? AND v.provider='kite-fixture' AND v.basis='UNADJUSTED'
                       AND v.candle_interval=? AND v.trade_date>=? AND v.trade_date<=? AND v.bucket_to<=?
                       AND r.witnessed_at<? AND e.scope='SYNTHETIC' AND e.known_at<?
                     ORDER BY v.bucket_from,v.ordinal DESC
-                ) stable WHERE retain_until>clock_timestamp() ORDER BY bucket_from LIMIT ?
+                ) stable WHERE retain_until>clock_timestamp()
+                    AND NOT EXISTS (SELECT 1 FROM %2$sanalytical_source_withdrawal w
+                      WHERE w.source_kind='HISTORY' AND w.source_id=stable.result_id AND w.witnessed_at<?)
+                  ORDER BY bucket_from LIMIT ?
                 """.formatted(table,prefix),(rs,i)->new InputRow(rs.getObject("id",UUID.class).toString(),rs.getObject("reference_edition",UUID.class),
                 instant(rs.getObject("bucket_from",java.time.OffsetDateTime.class)),instant(rs.getObject("bucket_to",java.time.OffsetDateTime.class)),
                 instant(rs.getObject("witnessed_at",java.time.OffsetDateTime.class)),instant(rs.getObject("retain_until",java.time.OffsetDateTime.class)),
                 rs.getString("disposition"),rs.getString("calendar_sha256"),rs.getString("candle")),
-                listing,security,interval.name(),from,day,sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()),settings.maximumBars()+1);
+                listing,security,interval.name(),from,day,sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()),sql(cut.knowledge()),settings.maximumBars()+1);
     }
 
     private boolean prefixChanged(Series series,LocalDate from,Prefix prior,Cut cut) {
@@ -247,6 +259,17 @@ final class TechnicalAssembly {
                 """.formatted(prefix),Boolean.class,series.security(),(int)series.interval().duration().toMinutes(),
                 sql(from.atStartOfDay(History.EXCHANGE_ZONE).toInstant()),sql(prior.cut().market()),
                 sql(cut.knowledge()),sql(cut.knowledge()),sql(prior.cut().knowledge()),sql(prior.cut().knowledge()),prior.generation()));
+    }
+
+    private boolean prefixWithdrawn(Series series,LocalDate from,Cut prior,Cut cut) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM %1$sanalytical_source_withdrawal w
+                    JOIN %1$smarket_outbox x ON x.id=w.source_id
+                    JOIN %1$smarket_observation o ON o.id=x.id AND o.received_at=x.received_at
+                    WHERE w.source_kind='MARKET' AND w.witnessed_at<? AND o.security_id=?
+                      AND o.exchange_at>=? AND o.exchange_at<?)
+                """.formatted(prefix),Boolean.class,sql(cut.knowledge()),series.security(),
+                sql(from.atStartOfDay(History.EXCHANGE_ZONE).toInstant()),sql(prior.market())));
     }
 
     private List<InputRow> liveRows(UUID listing,UUID security,Interval interval,Instant from,Cut cut) {
@@ -266,6 +289,8 @@ final class TechnicalAssembly {
                     JOIN %1$smarket_observation o ON o.received_at=x.received_at AND o.id=x.id
                     JOIN %1$sreference_edition e ON e.id=o.reference_edition
                     WHERE o.body#>>'{instrument,listingId}'=?
+                      AND NOT EXISTS (SELECT 1 FROM %1$sanalytical_source_withdrawal w
+                        WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.witnessed_at<?)
                     HAVING count(*)=jsonb_array_length(r.body->'inputs') AND count(DISTINCT o.reference_edition)=1
                 ) p WHERE p.expires>clock_timestamp()
                 ORDER BY r.bucket_from LIMIT ?
@@ -276,7 +301,7 @@ final class TechnicalAssembly {
                     instant(rs.getObject("recorded_at",java.time.OffsetDateTime.class)),
                     instant(rs.getObject("expires",java.time.OffsetDateTime.class)),"COMPLETE",null,rs.getString("body"));
         },security,(int)interval.duration().toMinutes(),sql(from),
-                sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()),listing.toString(),settings.maximumBars()+1);
+                sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()),listing.toString(),sql(cut.knowledge()),settings.maximumBars()+1);
     }
 
     private java.util.Map<Instant,Axis> axis(LocalDate from,LocalDate to,Interval interval,
@@ -337,12 +362,14 @@ final class TechnicalAssembly {
         String listingFilter=listing==null?"":" AND o.body#>>'{instrument,listingId}'=?";
         var parameters=new java.util.ArrayList<Object>(List.of(security,
                 sql(cut.market().minus(settings.bookMaxAge()).minusSeconds(2)),sql(cut.market().minusSeconds(1)),
-                sql(cut.knowledge()),sql(cut.knowledge())));
+                sql(cut.knowledge()),sql(cut.knowledge()),sql(cut.knowledge())));
         if (listing!=null) parameters.add(listing.toString());
         return jdbc.query("""
                 SELECT o.body,x.durable_seen_at FROM %1$smarket_observation o JOIN %1$smarket_outbox x ON x.id=o.id
                 WHERE o.scope='SYNTHETIC' AND o.security_id=? AND o.exchange_at>=? AND o.exchange_at<?
-                  AND x.durable_seen_at<? AND o.retain_until>GREATEST(clock_timestamp(),?)%2$s
+                  AND x.durable_seen_at<? AND o.retain_until>GREATEST(clock_timestamp(),?)
+                  AND NOT EXISTS (SELECT 1 FROM %1$sanalytical_source_withdrawal w
+                    WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.witnessed_at<?)%2$s
                 ORDER BY o.exchange_at DESC,o.received_at DESC,x.sequence DESC LIMIT 2
                 """.formatted(prefix,listingFilter),(rs,i)->new Microstructure.Visible(json.readValue(rs.getString(1),Observation.class),
                 instant(rs.getObject(2,java.time.OffsetDateTime.class))),parameters.toArray());

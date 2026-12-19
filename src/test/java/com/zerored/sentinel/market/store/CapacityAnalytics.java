@@ -123,6 +123,21 @@ final class CapacityAnalytics implements AutoCloseable {
         original=update;
     }
 
+    Map<String,Double> stateCounters() {
+        if (application==null) return Map.of();
+        var registry=application.getBean(io.micrometer.core.instrument.MeterRegistry.class);
+        var values=new java.util.TreeMap<String,Double>();
+        for (String name:List.of("sentinel.technical.checkpoint","sentinel.technical.checkpoint.bars",
+                "sentinel.financial.prepared")) {
+            for (var meter:registry.find(name).counters()) {
+                var id=meter.getId();
+                var tag=id.getTag("outcome")==null?id.getTag("mode"):id.getTag("outcome");
+                values.put(name+"/"+tag,meter.count());
+            }
+        }
+        return Map.copyOf(values);
+    }
+
     @Override
     public void close() {
         try {
