@@ -103,6 +103,36 @@ class CalculationClosureIT {
         }
     }
 
+    @Test void completedSourceRequeuedForWithdrawalHasFourNewOutcomes() throws Exception {
+        try (var fixture=new MarketQaSupport(files)) {
+            long time=MarketQaSupport.now().minusSeconds(1000).getEpochSecond();
+            var observed=fixture.input(fixture.normalizer(),com.zerored.sentinel.market.WireFixture.packet(
+                    com.zerored.sentinel.market.WireFixture.token(0),time,time,12500,1,100,5,6,0));
+            fixture.admit(observed);
+            fixture.journal.pending(fixture.lease,16);
+            var dispatch=fixture.context.getBean(CalculationDispatch.class);
+            var calls=new java.util.concurrent.ConcurrentLinkedQueue<CalculationDispatch.Work>();
+            dispatch.register(List.of("LIVE","PRICE"),MarketQaSupport.now().plusSeconds(60),
+                    java.time.Duration.ofSeconds(5),()->{},calls::add);
+            var source=observed.observation().id();
+            String outcomes=fixture.table("calculation_work_outcome");
+            String sql="SELECT count(*) FROM "+outcomes+" WHERE disposition='COMPLETED' AND source_id=?";
+            PackagedIntelligenceFixture.await(()->fixture.jdbc.queryForObject(sql,Integer.class,source)==4,
+                    java.time.Duration.ofSeconds(25),"four initial acknowledgements");
+            var withdrawals=fixture.context.getBean(com.zerored.sentinel.intelligence.SourceWithdrawals.class);
+            for (int i=0;i<2;i++) {
+                assertThat(withdrawals.withdraw(com.zerored.sentinel.intelligence.SourceWithdrawals.Kind.MARKET,source)).isTrue();
+                withdrawals.reconcile("LIVE");
+                withdrawals.reconcile("PRICE");
+            }
+            PackagedIntelligenceFixture.await(()->fixture.jdbc.queryForObject(sql,Integer.class,source)==8,
+                    java.time.Duration.ofSeconds(25),"four distinct withdrawal acknowledgements");
+            assertThat(fixture.jdbc.queryForObject("SELECT count(DISTINCT (kind,variant)) FROM "+outcomes+
+                    " WHERE source_id=? AND generation=2 AND disposition='COMPLETED'",Integer.class,source)).isEqualTo(4);
+            assertThat(calls).hasSize(8);
+        }
+    }
+
     @Test void marketDispatchRecoversASourceWitnessedBeforeActivation() throws Exception {
         try (var fixture=new MarketQaSupport(files)) {
             var source=MarketQaSupport.now().minusSeconds(1000).getEpochSecond();

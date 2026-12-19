@@ -358,7 +358,7 @@ public final class CalculationDispatch implements AutoCloseable {
                 disposition,repaired_count,unavailable_count,source_available_at,generation_seen_at,first_claimed_at)
             SELECT kind,subject,variant,market_cut,source_id,generation,'COMPLETED',repaired_count+?,unavailable_count+?,
                 source_available_at,generation_seen_at,first_claimed_at
-            FROM done ON CONFLICT DO NOTHING
+            FROM done
             """.formatted(ALL_RESULTS_WITNESSED)), work.kind(), work.subject(), work.variant(), sql(work.market()), work.fence(), work.generation(),repaired,unavailable);
         if (deleted==0) checkPendingPublication(work);
     }

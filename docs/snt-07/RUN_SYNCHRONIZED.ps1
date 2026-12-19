@@ -16,7 +16,7 @@ try {
     $boundary=$bootstrap.IndexOf("$"+'ErrorActionPreference=''Continue''')
     if($boundary -lt 0){throw 'Pinned C.3 fixture preamble is unavailable'}
     $checks=@'
-$mavenCases='-Dtest=CompanyIntelligencePostgresIT,PackagedAcquisitionITCase#synchronizedCompanyBasket'
+$mavenCases='-Dtest=CompanyIntelligencePostgresIT,CalculationClosureIT#completedSourceRequeuedForWithdrawalHasFourNewOutcomes+syntheticWithdrawalKeepsHistoricalViewAndDispatchesEvenAfterGrantAbsence+historicalWindowsRetainTheEarliestDirtyCutWhenTheirEndCoalesces,PackagedAcquisitionITCase#synchronizedCompanyBasket'
 mvn @mavenSettings -Ppostgres-it $mavenCases test
 if($LASTEXITCODE -ne 0){throw "Isolated SNT-07 suite failed with exit $LASTEXITCODE"}
 } finally {

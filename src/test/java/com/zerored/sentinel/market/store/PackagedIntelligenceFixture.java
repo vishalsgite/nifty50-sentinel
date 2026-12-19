@@ -572,7 +572,7 @@ public final class PackagedIntelligenceFixture {
         return values.stream().max(Double::compare).orElse(null);
     }
 
-    private static void await(java.util.function.BooleanSupplier done,Duration duration,String stage) throws InterruptedException {
+    static void await(java.util.function.BooleanSupplier done,Duration duration,String stage) throws InterruptedException {
         long limit=System.nanoTime()+duration.toNanos();
         while (!done.getAsBoolean() && System.nanoTime()<limit) Thread.sleep(100);
         assertThat(done.getAsBoolean()).as(stage).isTrue();

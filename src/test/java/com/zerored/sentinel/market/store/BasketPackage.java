@@ -96,7 +96,7 @@ final class BasketPackage {
         return id;
     }
 
-    static void resume(ApplicationContext app,Pending record) {
+    static void resume(ApplicationContext app,Pending record) throws Exception {
         var store=app.getBean(BasketStore.class);
         var clock=app.getBean(GmieProgress.class);
         assertThat(store.persist(record.request())).isEqualTo(record.pending());
@@ -116,6 +116,8 @@ final class BasketPackage {
                 .findFirst().orElseThrow();
         var withdrawal=app.getBean(com.zerored.sentinel.intelligence.SourceWithdrawals.class);
         assertThat(withdrawal.withdraw(com.zerored.sentinel.intelligence.SourceWithdrawals.Kind.MARKET,lost.end().revision())).isTrue();
+        var jdbc=app.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
+        var schema=app.getBean(com.zerored.sentinel.config.SentinelSettings.class).storage().schema();
         var next=company(app,restored.state().cut().market(),CompanyIntelligence.Profile.MARKET_ONLY);
         var partial=store.persist(new Request(Mode.MARKET_ONLY,next,record.request().start(),record.pending()));
         assertThat(store.witness(partial)).isTrue();
@@ -128,6 +130,11 @@ final class BasketPackage {
         assertThat(latest.attribution().basket().points()).isEqualByComparingTo(
                 java.math.BigDecimal.valueOf(25).subtract(heavy.points()));
         assertThat(store.read(record.pending(),clock.now()).state().attribution().basket().available()).isEqualTo(50);
+        PackagedIntelligenceFixture.await(()->jdbc.queryForObject("SELECT count(DISTINCT (kind,variant)) FROM "+schema+
+                        ".calculation_work_outcome WHERE source_id=? AND recorded_at>(SELECT available_at FROM "+schema+
+                        ".analytical_source_withdrawal WHERE source_id=? AND source_kind='MARKET') AND disposition='COMPLETED'",
+                        Integer.class,lost.end().revision(),lost.end().revision())==4,
+                java.time.Duration.ofSeconds(30),"LIVE 1/5/15 and PRICE all acknowledge the repeated source");
         System.out.println("SNT07 ALIGNED afterWithdrawal=49 missingWeight="+heavy.weight()
                 +" partialPoints="+latest.attribution().basket().points());
         System.out.println("SNT07 BASKET 150 exact observations, 3 profiles, correction, withdrawal, restart and revocation");

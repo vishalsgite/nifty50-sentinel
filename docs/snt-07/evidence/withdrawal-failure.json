@@ -1,0 +1,50 @@
+{
+  "code": "73ebbfb4cf27e31d38f22d1cc12e4cb31f8c0c9a",
+  "jar": "ca728c5632386fbc5b2039c079e9683d51f554514e6eb015549e371ee868993b",
+  "result": "FAIL_TERMINAL_ACCOUNTING",
+  "defaultTests": 136,
+  "integrationTestsPassed": 2,
+  "market": "2026-12-19T12:46:00Z",
+  "knowledge": "2026-12-19T12:46:14.894522Z",
+  "lastTechnicalWitness": "2026-12-19T12:46:14.767835Z",
+  "companyPublished": "2026-12-19T12:46:28.885781Z",
+  "basketPublished": "2026-12-19T12:46:30.466768Z",
+  "marketIdentities": 150,
+  "initialOutcomes": {
+    "LIVE": 250,
+    "PRICE": 150,
+    "FINANCIAL": 50,
+    "SUPERSEDED": 200
+  },
+  "maximumEffectiveQueueMs": {
+    "LIVE": 14722.814,
+    "PRICE": 6302.145,
+    "FINANCIAL": 22952.078
+  },
+  "basketAssemblyAndFirstReadMs": 1663.5667,
+  "postWithdrawal": {
+    "knowledge": "2026-12-19T12:47:13.358567Z",
+    "available": 49,
+    "referenceMass": "0.97",
+    "missingFloatedMass": "0.03004334659462027195534706965144588",
+    "points": "24.25",
+    "technicalReferencesEach": 49,
+    "observed": 50,
+    "technicalReplacements": 3,
+    "expectedAcknowledgements": 4,
+    "actualAcknowledgements": 2,
+    "missing": [
+      "LIVE/1",
+      "PRICE"
+    ],
+    "pending": 0
+  },
+  "reason": "Fresh work reused generation 1 after deletion. The original outcome key survived. Acknowledgement silently ignored the second conflict.",
+  "resourceObservation": {
+    "at": "2026-12-19T12:46:00Z",
+    "postgresMiB": 269.2,
+    "postgresCpuPercent": 39.49,
+    "kafkaMiB": 334.9,
+    "kafkaCpuPercent": 3.73
+  }
+}
