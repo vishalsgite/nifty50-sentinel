@@ -405,7 +405,8 @@ public final class PackagedIntelligenceFixture {
 
     private static FinancialFacts.Input fact(FinancialFacts.Code code,long number,Instant at,String basis) {
         return new FinancialFacts.Input(code,BigDecimal.valueOf(number),
-                basis==null?FinancialFacts.Unit.INR:FinancialFacts.Unit.SHARES,0,"reported-fixture",null,null,at,basis,false);
+                code.dimension()==FinancialFacts.Dimension.SHARES?FinancialFacts.Unit.SHARES:FinancialFacts.Unit.INR,
+                0,"reported-fixture",null,null,at,basis,false);
     }
 
     private static long size(org.springframework.jdbc.core.JdbcTemplate sql,String query) {
