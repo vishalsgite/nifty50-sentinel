@@ -35,16 +35,30 @@ final class TechnicalStateStore {
 
     Loaded load(UUID listing,Interval interval,String policy,TechnicalInputs.Cut cut) {
         var rows=jdbc.query("""
-                SELECT c.body,c.recorded_at,clock_timestamp() AS observed
+                SELECT c.body,c.recorded_at,clock_timestamp() AS observed,c.market_cut,c.input_cut
                 FROM %1$stechnical_live_checkpoint c
-                JOIN %1$scalculation_revision r ON r.id=c.result_id
+                JOIN %1$scalculation_revision r ON r.id=c.result_id AND r.family='technical'
+                    AND r.subject=c.listing AND r.market_cut=c.market_cut AND r.input_cut=c.input_cut
+                    AND r.dispatch_grant_id=c.dispatch_grant_id
+                    AND r.variant LIKE c.candle_interval||'/LIVE_SNAPSHOT_BAR/%'
+                    AND right(r.variant,length(c.policy)+1)='/'||c.policy
                 JOIN %1$scalculation_dispatch_grant g ON g.kind='LIVE' AND g.grant_id=c.dispatch_grant_id
                 WHERE c.listing=? AND c.candle_interval=? AND c.policy=?
                     AND c.market_cut<? AND c.input_cut<? AND r.known_at<?
                     AND c.retain_until>clock_timestamp() AND r.retain_until>clock_timestamp()
                     AND r.invalidated_at IS NULL AND g.until_at>clock_timestamp()
-                """.formatted(schema),(rs,i)-> new Loaded(json.readValue(rs.getString(1),Saved.class),
-                    Duration.between(rs.getObject(2,OffsetDateTime.class),rs.getObject(3,OffsetDateTime.class))),
+                """.formatted(schema),(rs,i)-> {
+                    Saved saved;
+                    try { saved=json.readValue(rs.getString(1),Saved.class); }
+                    catch (tools.jackson.core.JacksonException malformed) { return null; }
+                    if (saved==null||saved.prefix()==null||saved.state()==null) return null;
+                    var prefix=saved.prefix();
+                    var storedCut=new TechnicalInputs.Cut(rs.getObject(4,OffsetDateTime.class).toInstant(),
+                            rs.getObject(5,OffsetDateTime.class).toInstant());
+                    if (!storedCut.equals(prefix.cut())||prefix.series()==null||!listing.equals(prefix.series().listing())
+                            ||interval!=prefix.series().interval()||!prefix.series().equals(saved.state().series())) return null;
+                    return new Loaded(saved,Duration.between(rs.getObject(2,OffsetDateTime.class),rs.getObject(3,OffsetDateTime.class)));
+                },
                 listing,interval.name(),policy,sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()));
         return rows.isEmpty()?null:rows.getFirst();
     }

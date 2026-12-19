@@ -158,7 +158,7 @@ class TechnicalController {
         return new CutRequest(command.listing(),command.interval(),from,command.cut(),command.predecessor(),source);
     }
 
-    private record PreparedBars(TechnicalAssembly.Assembled assembled,TechnicalStateStore.Loaded previous) {}
+    private record PreparedBars(TechnicalAssembly.Assembled assembled,TechnicalStateStore.Loaded previous,TechnicalEngine.State restored) {}
 
     private UUID persist(CutRequest command,CalculationDispatch.Work claim) {
         return persist(command,claim,false);
@@ -168,9 +168,16 @@ class TechnicalController {
         var prepared=assemblyTime.record(() -> stateReads.execute(ignored -> {
             var previous=liveRoot?meters.timer("sentinel.technical.checkpoint.restore").record(
                     () -> states.load(command.listing(),command.interval(),policy,command.cut())):null;
+            TechnicalEngine.State restored=null;
+            if (previous!=null) {
+                try { restored=engine.restore(previous.saved().state()); }
+                catch (IllegalArgumentException incompatible) {
+                    meters.counter("sentinel.technical.checkpoint", "outcome","incompatible").increment();
+                }
+            }
             var assembled=inputs.bars(command.listing(),command.interval(),command.from(),command.cut(),command.source(),
-                    previous==null?null:previous.saved().prefix());
-            return new PreparedBars(assembled,previous);
+                    restored==null?null:previous.saved().prefix());
+            return new PreparedBars(assembled,previous,restored);
         }));
         var assembled=prepared.assembled();
         TechnicalStateStore.Saved state=null;
@@ -179,7 +186,7 @@ class TechnicalController {
             boolean hit=assembled.reused()!=null;
             meters.counter("sentinel.technical.checkpoint", "outcome",hit?"hit":prepared.previous()==null?"initialize":"rebuild").increment();
             meters.counter("sentinel.technical.checkpoint.bars", "mode",hit?"suffix":"full").increment(assembled.bars().size());
-            var accumulator=hit?engine.restore(prepared.previous().saved().state()):engine.start(assembled.series());
+            var accumulator=hit?prepared.restored():engine.start(assembled.series());
             if (hit) meters.timer("sentinel.technical.checkpoint.age").record(prepared.previous().age());
             values=mathematicsTime.record(() -> {
                 for (var bar:assembled.bars()) if (command.cut().admits(bar)) accumulator.accept(bar);

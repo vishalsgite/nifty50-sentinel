@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -71,8 +70,7 @@ public final class GmieFixtureCohort {
             default -> State.MISSING;
         };
         var frame=receipt.frame();
-        if (!Objects.equals(receipt.plan(),request.plan())||!frame.attempt().equals(request.attempt())
-                ||!frame.decision().equals(request.decision().toString())) return State.CONFLICTING;
+        if (!receipt.matches(request)) return State.CONFLICTING;
         var match=frame.rows().stream().filter(r -> kind.name().equals(r.family())&&id.equals(r.subject())).findFirst();
         if (match.isEmpty()) return State.MISSING;
         if (kind==GmieFixtureClient.Target.COMPANY) returnedCompanies.add(id);

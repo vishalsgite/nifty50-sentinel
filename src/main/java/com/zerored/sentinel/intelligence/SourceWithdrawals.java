@@ -6,6 +6,7 @@ import com.zerored.sentinel.config.SentinelSettings;
 import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Repository
 @DependsOnDatabaseInitialization
@@ -38,12 +39,26 @@ public class SourceWithdrawals {
                 SELECT ?,target.* FROM (%2$s) target WHERE target.retain_until>clock_timestamp()
                 ON CONFLICT DO NOTHING
                 """.formatted(schema,input),kind.name(),id);
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            jdbc.update("UPDATE "+schema+"analytical_source_withdrawal SET available_at=clock_timestamp()"+
+                    " WHERE source_kind=? AND source_id=? AND available_at IS NULL",kind.name(),id);
+        }
         return inserted==1||Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT EXISTS (SELECT 1 FROM "+schema+"analytical_source_withdrawal WHERE source_kind=? AND source_id=?)",
                 Boolean.class,kind.name(),id));
     }
 
     public int reconcile(String lane) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            jdbc.update("""
+                    WITH pending AS (
+                        SELECT source_kind,source_id FROM %1$sanalytical_source_withdrawal WHERE available_at IS NULL
+                        ORDER BY witnessed_at,source_kind,source_id LIMIT 32 FOR UPDATE SKIP LOCKED
+                    )
+                    UPDATE %1$sanalytical_source_withdrawal w SET available_at=clock_timestamp() FROM pending
+                    WHERE (w.source_kind,w.source_id)=(pending.source_kind,pending.source_id)
+                    """.formatted(schema));
+        }
         return jdbc.queryForObject("SELECT "+schema+"reconcile_analytical_withdrawal(?)",Integer.class,lane);
     }
 }

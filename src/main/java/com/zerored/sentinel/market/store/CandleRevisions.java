@@ -119,7 +119,7 @@ public class CandleRevisions {
                 WHERE o.scope=? AND o.security_id=? AND o.exchange_at>=? AND o.exchange_at<?
                   AND x.durable_seen_at<? AND o.retain_until>?
                   AND NOT EXISTS (SELECT 1 FROM %1$sanalytical_source_withdrawal w
-                    WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.witnessed_at<?)
+                    WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.available_at<?)
                 LIMIT ?
                 """.formatted(prefix),(rs,i) -> json.readValue(rs.getString(1),Observation.class),changed.scope().name(),
                 changed.instrument().securityId(),sql(bucket.from()),sql(bucket.to()),sql(cut),sql(now),sql(cut),cap+1);

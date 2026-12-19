@@ -267,6 +267,31 @@ class CalculationClosureIT {
         }
     }
 
+    @Test void delayedWithdrawalCommitCannotRewriteAnEarlierKnowledgeCut() throws Exception {
+        try (var fixture=new MarketQaSupport(files)) {
+            var ledger=fixture.context.getBean(CalculationLedger.class);
+            var source=UUID.randomUUID();
+            var subject=UUID.randomUUID();
+            var market=ledger.databaseNow().minusSeconds(60);
+            var revision=ledger.append(new CalculationLedger.Draft("fundamental",subject,"delayed",market,
+                    ledger.databaseNow(),List.of(source.toString()),Map.of("value",1),null,ledger.databaseNow().plusSeconds(600)));
+            ledger.witnessRevision("fundamental",revision);
+
+            var transactions=fixture.context.getBean(org.springframework.transaction.PlatformTransactionManager.class);
+            var earlier=new org.springframework.transaction.support.TransactionTemplate(transactions).execute(ignored -> {
+                fixture.jdbc.update("INSERT INTO "+fixture.table("analytical_source_withdrawal")
+                        +" (source_kind,source_id,retain_until) VALUES ('MARKET',?,clock_timestamp()+interval '5 minutes')",source);
+                return ledger.databaseNow();
+            });
+
+            var withdrawals=fixture.context.getBean(com.zerored.sentinel.intelligence.SourceWithdrawals.class);
+            withdrawals.reconcile("PRICE");
+            assertThat(ledger.read("fundamental",subject,"delayed",market,earlier)).isNotNull()
+                    .extracting(CalculationLedger.Revision::id).isEqualTo(revision);
+            assertThat(ledger.read("fundamental",subject,"delayed",market,ledger.databaseNow())).isNull();
+        }
+    }
+
     @Test void restoredGrantDoesNotPublishAnUnwitnessedResultFromTheRevokedGrant() throws Exception {
         try (var fixture=new MarketQaSupport(files)) {
             var ledger=fixture.context.getBean(CalculationLedger.class);

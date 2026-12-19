@@ -46,20 +46,37 @@ public final class GmieFixtureClient implements AutoCloseable {
         DEADLINE,INTERRUPTED,MALFORMED,INCOMPATIBLE,FIXTURE_LIMIT }
     public enum Target { COMPANY,SECTOR }
 
+    /** Installation assertion linking the opaque sealed cell to its exact upstream instrument. */
+    public record QuoteAuthority(String dataset,String instrument,String definition,String unit,String basis,
+                                 String calendar,String role,Duration maximumAge,Set<Integer> minutes,
+                                 boolean numericAllowed) {
+        public QuoteAuthority {
+            for (var value:List.of(dataset,instrument,definition,unit,basis,calendar)) GmieWire.identifier(value);
+            minutes=Set.copyOf(minutes);
+            if (!"CURRENT_MARKET".equals(role)||maximumAge==null||maximumAge.isZero()||maximumAge.isNegative()
+                    ||maximumAge.compareTo(Duration.ofDays(1))>0||minutes.isEmpty()||!UPSTREAM_MINUTES.containsAll(minutes)) {
+                throw new IllegalArgumentException("Invalid sealed GMIE quote authority");
+            }
+        }
+    }
+
     public record Plan(UUID id,String schema,String recipient,String policy,String scope,Set<Integer> minutes,
-                       Map<String,Target> targets,Set<String> quoteCells,boolean numericQuote,Instant expires) {
+                       Map<String,Target> targets,Map<String,QuoteAuthority> quoteCells,Instant expires) {
         public Plan {
             Objects.requireNonNull(id);Objects.requireNonNull(expires);
             GmieWire.identifier(recipient);GmieWire.identifier(policy);GmieWire.identifier(scope);
-            minutes=Set.copyOf(minutes);targets=Map.copyOf(targets);quoteCells=Set.copyOf(quoteCells);
+            minutes=Set.copyOf(minutes);targets=Map.copyOf(targets);quoteCells=Map.copyOf(quoteCells);
             if (minutes.isEmpty()||!UPSTREAM_MINUTES.containsAll(minutes)||targets.size()>32||quoteCells.size()>32
-                    ||!(GmieWire.V1.equals(schema)&&!targets.isEmpty()&&quoteCells.isEmpty()&&!numericQuote
+                    ||!(GmieWire.V1.equals(schema)&&!targets.isEmpty()&&quoteCells.isEmpty()
                          ||GmieWire.V2.equals(schema)&&targets.isEmpty()&&!quoteCells.isEmpty()
                             &&UUID.fromString(scope).toString().equals(scope))) {
                 throw new IllegalArgumentException("Incompatible isolated GMIE plan");
             }
             targets.keySet().forEach(GmieFixtureClient::targetLabel);
-            quoteCells.forEach(GmieFixtureClient::targetLabel);
+            for (var cell:quoteCells.entrySet()) {
+                GmieWire.identifier(cell.getKey());
+                if (!minutes.containsAll(cell.getValue().minutes())) throw new IllegalArgumentException("Quote horizon outside plan");
+            }
         }
     }
 
@@ -71,6 +88,12 @@ public final class GmieFixtureClient implements AutoCloseable {
         public boolean visibleAt(Instant knowledgeCut) {
             return receivedAt.isBefore(knowledgeCut)&&knowledgeCut.isBefore(plan.expires())
                     &&knowledgeCut.isBefore(Instant.parse(frame.expires()));
+        }
+
+        public boolean matches(Request request) {
+            return plan.equals(request.plan())&&matchesFrame(request,frame,receivedAt)
+                    &&frame.expires()!=null&&!Instant.parse(frame.expires()).isAfter(plan.expires())
+                    &&receivedAt.isBefore(Instant.parse(frame.expires()))&&qualifiedRows(plan,frame,request.minutes());
         }
 
         // A read received after its requested decision cannot qualify at that decision.
@@ -146,22 +169,26 @@ public final class GmieFixtureClient implements AutoCloseable {
         } catch (IllegalArgumentException malformed) {
             return result(Status.MALFORMED);
         }
-        if (!plan.schema().equals(frame.schema())||!"SYNTHETIC".equals(frame.mode())
-                ||!"CONSTITUENT_ENGINE".equals(frame.audience())||!plan.recipient().equals(frame.recipient())
-                ||!plan.policy().equals(frame.policy())||!plan.scope().equals(frame.scope())
-                ||!request.decision().toString().equals(frame.decision())||!request.attempt().equals(frame.attempt())
-                ||!("MINUTES:"+request.minutes()).equals(frame.horizon())||Instant.parse(frame.generated()).isAfter(received)) {
-            return result(Status.INCOMPATIBLE);
-        }
+        if (!matchesFrame(request,frame,received)) return result(Status.INCOMPATIBLE);
         if (frame.state()==GmieWire.State.AUTHORIZATION_DENIED) return result(Status.DENIED);
         if (frame.expires()==null) return result(Status.UNAVAILABLE);
         var expiry=Instant.parse(frame.expires());
         if (expiry.isAfter(plan.expires())||!received.isBefore(expiry)) return result(Status.EXPIRED);
-        if (!qualifiedRows(plan,frame)) return result(Status.INCOMPATIBLE);
+        if (!qualifiedRows(plan,frame,request.minutes())) return result(Status.INCOMPATIBLE);
         return new Result(Status.RECEIVED,new Receipt(plan,frame,received),null);
     }
 
-    private static boolean qualifiedRows(Plan plan,GmieWire.Frame frame) {
+    private static boolean matchesFrame(Request request,GmieWire.Frame frame,Instant received) {
+        var plan=request.plan();
+        return plan.minutes().contains(request.minutes())&&plan.schema().equals(frame.schema())
+                &&"SYNTHETIC".equals(frame.mode())&&"CONSTITUENT_ENGINE".equals(frame.audience())
+                &&plan.recipient().equals(frame.recipient())&&plan.policy().equals(frame.policy())
+                &&plan.scope().equals(frame.scope())&&request.decision().toString().equals(frame.decision())
+                &&request.attempt().equals(frame.attempt())&&("MINUTES:"+request.minutes()).equals(frame.horizon())
+                &&!Instant.parse(frame.generated()).isAfter(received);
+    }
+
+    private static boolean qualifiedRows(Plan plan,GmieWire.Frame frame,int minutes) {
         var decision=Instant.parse(frame.decision());
         var targetRows=new java.util.HashSet<String>();
         var cells=new java.util.HashSet<String>();
@@ -188,8 +215,9 @@ public final class GmieFixtureClient implements AutoCloseable {
             } else if ("GLOBAL_CONTEXT".equals(row.family())) {
                 boolean unbound="unbound-market-context".equals(row.subject())&&row.evidence().isEmpty()
                         &&row.fields().isEmpty();
-                if ((!unbound&&!plan.quoteCells().contains(row.subject()))||!cells.add(row.subject())
-                        ||!validQuote(plan,row,decision)) return false;
+                var authority=plan.quoteCells().get(row.subject());
+                if (!cells.add(row.subject())||!unbound&&(authority==null||!authority.minutes().contains(minutes)
+                        ||!validQuote(authority,row,decision))) return false;
             } else if (!"COVERAGE".equals(row.family())||!"unbound-intelligence-categories".equals(row.subject())
                     ||!"UNAVAILABLE".equals(row.state())||!row.evidence().isEmpty()
                     ||!row.fields().equals(Map.of("kind","COMPANY_SECTOR_RELATIONSHIP"))) return false;
@@ -197,24 +225,38 @@ public final class GmieFixtureClient implements AutoCloseable {
         return true;
     }
 
-    private static boolean validQuote(Plan plan,GmieWire.Row row,Instant decision) {
+    private static boolean validQuote(QuoteAuthority authority,GmieWire.Row row,Instant decision) {
         var fields=row.fields();
-        if (!Set.of("calendarVersion","definition","role","value","unit","basis","valueState").containsAll(fields.keySet())) {
+        if (fields.isEmpty()&&row.evidence().isEmpty()) return !ELIGIBLE_QUOTES.contains(row.state());
+        if (!Set.of("calendarVersion","definition","role","value","unit","basis","valueState").containsAll(fields.keySet())
+                ||!authority.definition().equals(fields.get("definition"))||!authority.calendar().equals(fields.get("calendarVersion"))
+                ||!authority.role().equals(fields.get("role"))||row.evidence().size()!=1) {
             return false;
         }
-        if (fields.containsKey("value")) {
-            if (!plan.numericQuote()||!ELIGIBLE_QUOTES.contains(row.state())||fields.containsKey("valueState")||!fields.containsKey("unit")
-                    ||!fields.containsKey("basis")||!fields.containsKey("calendarVersion")||!fields.containsKey("definition")
-                    ||!"CURRENT_MARKET".equals(fields.get("role"))||row.evidence().size()!=1
-                    ||!row.revision().equals(row.evidence().getFirst().revision())
-                    ||!Objects.equals(row.predecessor(),row.evidence().getFirst().predecessor())
-                    ||row.evidence().getFirst().committed()==null
-                    ||!row.evidence().getFirst().clocks().keySet().equals(Set.of("source","generated","received","committed"))) return false;
-            try { new java.math.BigDecimal(fields.get("value")); }
-            catch (NumberFormatException invalid) { return false; }
-        } else if (fields.containsKey("unit")||fields.containsKey("basis")
-                ||fields.containsKey("valueState")&&!"AUTHORIZATION_DENIED".equals(fields.get("valueState"))) return false;
-        return row.evidence().stream().noneMatch(e -> e.clocks().values().stream().anyMatch(t -> !strictlyBefore(t,decision)));
+        var evidence=row.evidence().getFirst();
+        if (!row.revision().equals(evidence.revision())||!Objects.equals(row.predecessor(),evidence.predecessor())
+                ||evidence.committed()==null||!evidence.clocks().keySet().equals(Set.of("source","generated","received","committed"))) {
+            return false;
+        }
+        try {
+            var source=Instant.parse(evidence.clocks().get("source"));
+            var generated=Instant.parse(evidence.clocks().get("generated"));
+            var received=Instant.parse(evidence.clocks().get("received"));
+            var committed=Instant.parse(evidence.clocks().get("committed"));
+            var visible=Instant.parse(evidence.committed());
+            if (source.isAfter(generated)||generated.isAfter(received)||received.isAfter(committed)
+                    ||committed.isAfter(visible)||!visible.isBefore(decision)) return false;
+            if (!fields.containsKey("value")) {
+                return !fields.containsKey("unit")&&!fields.containsKey("basis")
+                        &&(!fields.containsKey("valueState")||"AUTHORIZATION_DENIED".equals(fields.get("valueState")));
+            }
+            return authority.numericAllowed()&&ELIGIBLE_QUOTES.contains(row.state())&&!fields.containsKey("valueState")
+                    &&authority.unit().equals(fields.get("unit"))&&authority.basis().equals(fields.get("basis"))
+                    &&!source.isBefore(decision.minus(authority.maximumAge()))
+                    &&new java.math.BigDecimal(fields.get("value")).signum()>0;
+        } catch (java.time.DateTimeException|NumberFormatException invalid) {
+            return false;
+        }
     }
 
     private static boolean strictlyBefore(String value,Instant cut) {

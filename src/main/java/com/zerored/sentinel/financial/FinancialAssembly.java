@@ -65,7 +65,7 @@ final class FinancialAssembly {
                 WHERE o.scope='SYNTHETIC' AND o.security_id=? AND o.exchange_at>=? AND o.exchange_at<?
                   AND x.durable_seen_at<? AND o.retain_until>clock_timestamp()
                   AND NOT EXISTS (SELECT 1 FROM %1$sanalytical_source_withdrawal w
-                    WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.witnessed_at<?)
+                    WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.available_at<?)
                 ORDER BY o.exchange_at DESC,o.received_at DESC,x.sequence DESC LIMIT 20
                 """.formatted(prefix),(rs,i)->{
                     Observation observation=json.readValue(rs.getString(1),Observation.class);

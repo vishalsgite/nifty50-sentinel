@@ -90,8 +90,41 @@ class GmieFixtureTest {
                 .isEqualTo(INCOMPATIBLE);
         assertThat(GmieFixtureClient.accept(numeric,wire(numeric,List.of(quote(disclosed,CUT,"QUALIFIED"),coverage)),RECEIPT_TIME).status())
                 .isEqualTo(INCOMPATIBLE);
+        for (var field:List.of("definition","unit","basis","calendarVersion","role")) {
+            var wrong=new LinkedHashMap<>(disclosed);
+            wrong.put(field,"other");
+            assertThat(GmieFixtureClient.accept(numeric,wire(numeric,List.of(quote(wrong,quoteTime,"QUALIFIED"))),
+                    RECEIPT_TIME).status()).as(field).isEqualTo(INCOMPATIBLE);
+        }
+        var original=quote(disclosed,quoteTime,"QUALIFIED");
+        var otherInstrument=new GmieWire.Row(original.family(),"different-instrument-cell",original.revision(),
+                original.predecessor(),original.state(),original.fields(),original.evidence());
+        assertThat(GmieFixtureClient.accept(numeric,wire(numeric,List.of(otherInstrument)),RECEIPT_TIME).status())
+                .isEqualTo(INCOMPATIBLE);
+        var old=quote(disclosed,CUT.minusSeconds(31),"QUALIFIED");
+        assertThat(GmieFixtureClient.accept(numeric,wire(numeric,List.of(old)),RECEIPT_TIME).status()).isEqualTo(INCOMPATIBLE);
+        var reversed=new LinkedHashMap<>(original.evidence().getFirst().clocks());
+        reversed.put("received",quoteTime.minusSeconds(1).toString());
+        var badEvidence=new GmieWire.Evidence(original.revision(),null,List.of(),quoteTime.toString(),reversed);
+        var contradictory=new GmieWire.Row(original.family(),original.subject(),original.revision(),null,original.state(),
+                original.fields(),List.of(badEvidence));
+        assertThat(GmieFixtureClient.accept(numeric,wire(numeric,List.of(contradictory)),RECEIPT_TIME).status())
+                .isEqualTo(INCOMPATIBLE);
         assertThat(GmieFixtureClient.accept(new GmieFixtureClient.Request(metadata.plan(),CUT,30,ATTEMPT),valid,RECEIPT_TIME).status())
                 .isEqualTo(UNSUPPORTED_HORIZON);
+    }
+
+    @Test
+    void rejectsReplayAcrossHorizonsOfTheSamePlan() {
+        var targets=Map.of("invented-company",COMPANY);
+        var plan=new GmieFixtureClient.Plan(UUID.randomUUID(),GmieWire.V1,RECIPIENT,POLICY,SCOPE,
+                Set.of(5,15),targets,Map.of(),EXPIRY);
+        var shortRequest=new GmieFixtureClient.Request(plan,CUT,5,ATTEMPT);
+        var longRequest=new GmieFixtureClient.Request(plan,CUT,15,ATTEMPT);
+        var response=GmieFixtureClient.accept(longRequest,wire(longRequest,targets(targets)),RECEIPT_TIME);
+        assertThat(response.receipt()).isNotNull();
+        assertThat(GmieFixtureCohort.assess(targets,List.of(shortRequest),Map.of(plan.id(),response),
+                RECEIPT_TIME.plusSeconds(1)).targets()).containsEntry("invented-company",GmieFixtureCohort.State.CONFLICTING);
     }
 
     @Test
@@ -209,7 +242,9 @@ class GmieFixtureTest {
     private static GmieFixtureClient.Request request(String schema,String scope,Map<String,GmieFixtureClient.Target> targets,
                                                     boolean numeric) {
         var plan=new GmieFixtureClient.Plan(UUID.randomUUID(),schema,RECIPIENT,POLICY,scope,Set.of(5),targets,
-                GmieWire.V2.equals(schema)?Set.of("invented-quote"):Set.of(),numeric,EXPIRY);
+                GmieWire.V2.equals(schema)?Map.of("invented-quote",new GmieFixtureClient.QuoteAuthority(
+                        "fixture-dataset","fixture-index","fixture-definition","POINTS","INDEX_LEVEL","fixture-calendar",
+                        "CURRENT_MARKET",Duration.ofSeconds(30),Set.of(5),numeric)):Map.of(),EXPIRY);
         return new GmieFixtureClient.Request(plan,CUT,5,ATTEMPT);
     }
 
@@ -217,9 +252,9 @@ class GmieFixtureTest {
         var plan=request.plan();
         var state=GmieWire.V2.equals(plan.schema())?GmieWire.State.DEGRADED:GmieWire.State.AVAILABLE;
         var id=GmieWire.decisionId(plan.schema(),"SYNTHETIC","CONSTITUENT_ENGINE",RECIPIENT,POLICY,CUT.toString(),
-                "MINUTES:5",null,plan.scope());
+                "MINUTES:"+request.minutes(),null,plan.scope());
         return JSON.writeValueAsBytes(new GmieWire.Frame(plan.schema(),"SYNTHETIC","CONSTITUENT_ENGINE",RECIPIENT,POLICY,
-                "NIFTY",CUT.toString(),"MINUTES:5",null,plan.scope(),id,GmieWire.assessmentId(id,state,EXPIRY.toString(),rows),
+                "NIFTY",CUT.toString(),"MINUTES:"+request.minutes(),null,plan.scope(),id,GmieWire.assessmentId(id,state,EXPIRY.toString(),rows),
                 ATTEMPT,CUT.plusSeconds(1).toString(),EXPIRY.toString(),state,rows));
     }
 

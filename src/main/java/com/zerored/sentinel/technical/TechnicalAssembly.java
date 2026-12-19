@@ -241,7 +241,7 @@ final class TechnicalAssembly {
                     ORDER BY v.bucket_from,v.ordinal DESC
                 ) stable WHERE retain_until>clock_timestamp()
                     AND NOT EXISTS (SELECT 1 FROM %2$sanalytical_source_withdrawal w
-                      WHERE w.source_kind='HISTORY' AND w.source_id=stable.result_id AND w.witnessed_at<?)
+                      WHERE w.source_kind='HISTORY' AND w.source_id=stable.result_id AND w.available_at<?)
                   ORDER BY bucket_from LIMIT ?
                 """.formatted(table,prefix),(rs,i)->new InputRow(rs.getObject("id",UUID.class).toString(),rs.getObject("reference_edition",UUID.class),
                 instant(rs.getObject("bucket_from",java.time.OffsetDateTime.class)),instant(rs.getObject("bucket_to",java.time.OffsetDateTime.class)),
@@ -266,7 +266,7 @@ final class TechnicalAssembly {
                 SELECT EXISTS (SELECT 1 FROM %1$sanalytical_source_withdrawal w
                     JOIN %1$smarket_outbox x ON x.id=w.source_id
                     JOIN %1$smarket_observation o ON o.id=x.id AND o.received_at=x.received_at
-                    WHERE w.source_kind='MARKET' AND w.witnessed_at<? AND o.security_id=?
+                    WHERE w.source_kind='MARKET' AND w.available_at<? AND o.security_id=?
                       AND o.exchange_at>=? AND o.exchange_at<?)
                 """.formatted(prefix),Boolean.class,sql(cut.knowledge()),series.security(),
                 sql(from.atStartOfDay(History.EXCHANGE_ZONE).toInstant()),sql(prior.market())));
@@ -290,7 +290,7 @@ final class TechnicalAssembly {
                     JOIN %1$sreference_edition e ON e.id=o.reference_edition
                     WHERE o.body#>>'{instrument,listingId}'=?
                       AND NOT EXISTS (SELECT 1 FROM %1$sanalytical_source_withdrawal w
-                        WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.witnessed_at<?)
+                        WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.available_at<?)
                     HAVING count(*)=jsonb_array_length(r.body->'inputs') AND count(DISTINCT o.reference_edition)=1
                 ) p WHERE p.expires>clock_timestamp()
                 ORDER BY r.bucket_from LIMIT ?
@@ -369,7 +369,7 @@ final class TechnicalAssembly {
                 WHERE o.scope='SYNTHETIC' AND o.security_id=? AND o.exchange_at>=? AND o.exchange_at<?
                   AND x.durable_seen_at<? AND o.retain_until>GREATEST(clock_timestamp(),?)
                   AND NOT EXISTS (SELECT 1 FROM %1$sanalytical_source_withdrawal w
-                    WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.witnessed_at<?)%2$s
+                    WHERE w.source_kind='MARKET' AND w.source_id=o.id AND w.available_at<?)%2$s
                 ORDER BY o.exchange_at DESC,o.received_at DESC,x.sequence DESC LIMIT 2
                 """.formatted(prefix,listingFilter),(rs,i)->new Microstructure.Visible(json.readValue(rs.getString(1),Observation.class),
                 instant(rs.getObject(2,java.time.OffsetDateTime.class))),parameters.toArray());
