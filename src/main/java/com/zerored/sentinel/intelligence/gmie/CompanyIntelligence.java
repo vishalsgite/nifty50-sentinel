@@ -39,22 +39,38 @@ public class CompanyIntelligence {
     }
 
     public record Price(UUID revision,int paise,Instant exchangeAt,Instant lastTradeAt,Instant durableAt,
-                        String rights,Instant expires) {}
-    public record Feature(UUID revision,Instant market,Instant inputCut,Instant knownAt) {
+                        String rights,Instant expires,Instant from,Instant to) {}
+    public record Feature(UUID revision,Instant market,Instant inputCut,Instant knownAt,
+                          int numerical,Map<String,Integer> withheld,Map<String,BigDecimal> participation) {
         static Feature of(CalculationLedger.Revision value) {
-            return new Feature(value.id(),value.marketCut(),value.inputCut(),value.knownAt());
+            var payload=ReferenceFormat.mapper().readTree(value.payload());
+            var rows=payload.has("calculations")?payload.path("calculations"):payload.path("result").path("values");
+            var reasons=new java.util.TreeMap<String,Integer>();
+            var signals=new java.util.TreeMap<String,BigDecimal>();
+            int count=0;
+            for (var row:rows) {
+                var key=row.path("definition").path("key").asString();
+                if (row.path("value").isNumber()) {
+                    count++;
+                    if (Set.of("interval_volume","interval_rvol","rvol").contains(key))
+                        signals.put(key,row.path("value").decimalValue());
+                } else reasons.merge(row.path("reason").asString("UNAVAILABLE"),1,Integer::sum);
+            }
+            return new Feature(value.id(),value.marketCut(),value.inputCut(),value.knownAt(),count,
+                    Map.copyOf(reasons),Map.copyOf(signals));
         }
     }
     public record TargetUse(String status,UUID plan,String target) {}
     public record Company(UUID company,UUID issuer,UUID security,String isin,UUID listing,String sector,
                           BigDecimal weight,String marketState,Price price,String technicalState,Map<String,Feature> technical,
-                          String financialState,List<Feature> financial,TargetUse direct,TargetUse sectorIntelligence) {}
+                          String financialState,List<Feature> financial,TargetUse direct,TargetUse sectorIntelligence,String anchorState,Map<String,String> timeframes) {}
     public record PlanUse(UUID plan,String binding,String status,UUID request,Instant sourceDecision,Instant httpReceivedAt,
                           Instant durableAt,Instant expires,List<GmieWire.Row> rows) {}
     public record Event(String economicId,String revision,List<String> contexts) {}
+    public record Population(int count,BigDecimal originalWeight) {}
     public record Coverage(int expectedCompanies,Map<String,Integer> directStates,int expectedSectors,
                            Map<String,Integer> sectorStates,Integer reportedWeights,BigDecimal coveredWeight,
-                           BigDecimal uncoveredWeight,boolean crossPlanSnapshotProven) {}
+                           BigDecimal uncoveredWeight,boolean crossPlanSnapshotProven,Map<String,Population> dimensions,int anchorSeconds) {}
     public record Snapshot(String horizonVersion,Cut cut,UUID referenceEdition,String taxonomy,String taxonomyVersion,
                            Instant retainUntil,Coverage coverage,List<Company> companies,List<PlanUse> plans,List<Event> economicEvents) {}
 
@@ -65,9 +81,11 @@ public class CompanyIntelligence {
     private final ObjectProvider<TechnicalController> technical;
     private final ObjectProvider<FinancialController> financial;
     private final int expected;
+    private final AnchorPolicy anchors;
 
     public CompanyIntelligence(JdbcTemplate jdbc,SentinelSettings settings,ReferenceQueryService reference,GmieProgress gmie,
-                               ObjectProvider<TechnicalController> technical,ObjectProvider<FinancialController> financial) {
+                               ObjectProvider<TechnicalController> technical,ObjectProvider<FinancialController> financial,AnchorPolicy anchors) {
+        this.anchors=anchors;
         this.jdbc=jdbc;
         this.prefix=settings.storage().schema()+".";
         this.reference=reference;
@@ -130,8 +148,9 @@ public class CompanyIntelligence {
             var price=price(member,authority,cut);
             if (price!=null) expiry=min(expiry,price.expires());
             var tech=new LinkedHashMap<String,Feature>();
+            var frames=new LinkedHashMap<String,String>();
             if (technicalEngine!=null) {
-                technicalEngine.companyFeatures(member.primaryListing().id(),cut.market(),cut.knowledge()).forEach((name,value)->{
+                technicalEngine.companyFeatures(member.primaryListing().id(),cut.market(),cut.knowledge(),frames).forEach((name,value)->{
                     tech.put(name,Feature.of(value));
                     featureIds.add(value.id());
                 });
@@ -142,7 +161,7 @@ public class CompanyIntelligence {
             output.add(new Company(member.companyId(),member.issuerId(),member.securityId(),member.isin(),member.primaryListing().id(),
                     member.sectorId(),weight,price==null?"WITHHELD":"QUALIFIED",price,
                     tech.isEmpty()?"WITHHELD":tech.size()==3?"QUALIFIED":"PARTIAL",Map.copyOf(tech),
-                    fundamentals.isEmpty()?"WITHHELD":"QUALIFIED",fundamentals,direct,sector));
+                    fundamentals.isEmpty()?"WITHHELD":"QUALIFIED",fundamentals,direct,sector,anchors.status(cut,price),Map.copyOf(frames)));
         }
         if (!featureIds.isEmpty()) {
             var marks=String.join(",",java.util.Collections.nCopies(featureIds.size(),"?"));
@@ -152,7 +171,7 @@ public class CompanyIntelligence {
         }
         var coverage=new Coverage(expected,Map.copyOf(directStates),seenSectors.size(),Map.copyOf(sectorStates),
                 qualifiedWeight?reportedWeights:null,qualifiedWeight?covered:null,
-                qualifiedWeight?BigDecimal.ONE.subtract(covered).max(BigDecimal.ZERO):null,false);
+                qualifiedWeight?BigDecimal.ONE.subtract(covered).max(BigDecimal.ZERO):null,false,dimensions(output,reportedWeights==expected),anchors.seconds(cut.horizon()));
         var eligible=new java.util.HashSet<List<String>>();
         java.util.stream.Stream.concat(companyTargets.values().stream(),sectors.values().stream())
                 .filter(use->"QUALIFIED".equals(use.status())).forEach(use->eligible.add(List.of(use.plan().toString(),use.target())));
@@ -170,6 +189,28 @@ public class CompanyIntelligence {
         return new Snapshot(ForecastHorizon.VERSION,cut,edition,taxonomy.id(),taxonomy.version(),expiry,coverage,List.copyOf(output),
                 filtered,events.entrySet().stream().map(event->new Event(event.getKey().getFirst(),event.getKey().getLast(),
                         List.copyOf(event.getValue()))).toList());
+    }
+
+    static Map<String,Population> dimensions(List<Company> rows,boolean weights) {
+        var result=new LinkedHashMap<String,Population>();
+        java.util.function.BiConsumer<String,java.util.function.Predicate<Company>> add=(name,test)->{
+            var valid=rows.stream().filter(test).toList();
+            result.put(name,new Population(valid.size(),weights?valid.stream().map(Company::weight)
+                    .reduce(BigDecimal.ZERO,BigDecimal::add):null));
+        };
+        add.accept("membership",c->true);
+        add.accept("observed",c->c.price()!=null);
+        add.accept("anchor",c->"ELIGIBLE".equals(c.anchorState()));
+        for (var frame:List.of("MINUTE","FIVE_MINUTES","FIFTEEN_MINUTES"))
+            add.accept(frame,c->c.technical().containsKey(frame));
+        add.accept("financial",c->!c.financial().isEmpty());
+        add.accept("direct",c->"QUALIFIED".equals(c.direct().status()));
+        add.accept("sector",c->"QUALIFIED".equals(c.sectorIntelligence().status()));
+        add.accept("marketInputs",c->"ELIGIBLE".equals(c.anchorState())&&c.technical().size()==3
+                &&c.technical().values().stream().allMatch(f->f.numerical()>0));
+        // The exchange has no proof of an atomic evidence epoch across plans.
+        add.accept("crossPlanCoherent",c->false);
+        return Map.copyOf(result);
     }
 
     private List<GmieWire.Row> targets(GmieInstallation installed,ReferenceQuery.Response<List<ReferenceData.Member>> authority,
@@ -263,7 +304,7 @@ public class CompanyIntelligence {
                             ||quote.lastTradeAt()==null||quote.lastTradeAt().isAfter(quote.exchangeAt())
                             ||quote.lastTradeAt().isBefore(cut.market().minusSeconds(300))) return null;
                     return new Price(input.id(),quote.lastPricePaise(),quote.exchangeAt(),quote.lastTradeAt(),
-                            rs.getObject(2,OffsetDateTime.class).toInstant(),input.rightsId(),input.retainUntil());
+                            rs.getObject(2,OffsetDateTime.class).toInstant(),input.rightsId(),input.retainUntil(),input.session().from(),input.session().to());
                 },member.securityId(),sql(cut.market().minusSeconds(300)),sql(cut.market()),sql(cut.knowledge()),
                 authority.provenance().editionId(),sql(cut.knowledge())).stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }

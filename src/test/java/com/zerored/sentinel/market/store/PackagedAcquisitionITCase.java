@@ -78,6 +78,11 @@ class PackagedAcquisitionITCase {
         }
     }
 
+    @Test
+    void synchronizedCompanyBasket() throws Exception {
+        verifyPackage(PackagedIntelligenceFixture.class,"SNT07 ALIGNED",540,"basket");
+    }
+
     private void verifyPackage(Class<?> main, String success, int timeout,String... extra) throws Exception {
         var trace = files.resolve("fixture.log");
         var fixture = launch(main,trace,extra);

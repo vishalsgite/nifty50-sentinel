@@ -86,7 +86,7 @@ final class PackagedGmieScenario implements AutoCloseable {
         online.set(true);
     }
 
-    void verify(MarketQaSupport seed,HttpClient http,String root,String operator,String reader) throws Exception {
+    void verify(MarketQaSupport seed,HttpClient http,String root,String operator,String reader,Instant aligned) throws Exception {
         var progress=seed.context.getBean(GmieProgress.class);
         long limit=System.nanoTime()+Duration.ofSeconds(35).toNanos();
         while (System.nanoTime()<limit&&installations.stream().anyMatch(plan->
@@ -94,7 +94,7 @@ final class PackagedGmieScenario implements AutoCloseable {
             Thread.sleep(100);
         }
         var cut=MarketQaSupport.now();
-        var state=new CompanyIntelligence.Cut(CompanyIntelligence.Profile.GMIE_SYNTHETIC,cut,cut,ForecastHorizon.M5);
+        var state=new CompanyIntelligence.Cut(CompanyIntelligence.Profile.GMIE_SYNTHETIC,aligned==null?cut:aligned,cut,ForecastHorizon.M5);
         var payload=HttpRequest.newBuilder(URI.create(root+"/api/v1/company-intelligence/cuts"))
                 .header("Authorization","Bearer "+operator).header("Content-Type","application/json")
                 .timeout(Duration.ofSeconds(75)).POST(HttpRequest.BodyPublishers.ofByteArray(JSON.writeValueAsBytes(state))).build();
@@ -113,6 +113,18 @@ final class PackagedGmieScenario implements AutoCloseable {
         assertThat(data.path("coverage").path("crossPlanSnapshotProven").asBoolean()).isFalse();
         int prices=0, technical=0, financial=0;
         for (var company:data.path("companies")) {
+            if (aligned!=null) {
+                var features=company.path("technical");
+                assertThat(features.size()).describedAs(company.path("timeframes").toString()).isEqualTo(3);
+                for (String frame:List.of("MINUTE","FIVE_MINUTES","FIFTEEN_MINUTES")) {
+                    var item=features.path(frame);
+                    assertThat(Instant.parse(item.path("market").asString())).isEqualTo(aligned);
+                    assertThat(item.path("numerical").asInt()).isPositive();
+                    assertThat(item.path("withheld").isEmpty()).isFalse();
+                }
+                assertThat(company.path("financial").isEmpty()).isFalse();
+                assertThat(company.path("anchorState").asString()).isEqualTo("ELIGIBLE");
+            }
             if ("QUALIFIED".equals(company.path("marketState").asString())) prices++;
             if (company.path("technical").isEmpty()) {
                 assertThat(company.path("technicalState").asString()).isEqualTo("WITHHELD");
@@ -123,6 +135,7 @@ final class PackagedGmieScenario implements AutoCloseable {
         }
         assertThat(prices).isEqualTo(50);
 
+        if (aligned!=null) System.out.println("SNT07 ALIGNED "+aligned+" "+cut+" "+data.path("coverage").path("dimensions"));
         var pending=seed.jdbc.queryForObject("SELECT count(*) FROM "+seed.table("gmie_fixture_request")+" WHERE status='STORED'",Integer.class);
         System.out.println("SNT06R PACKAGED "+JSON.writeValueAsString(Map.of(
                 "qualifiedCompanies",50,"qualifiedSectors",data.path("coverage").path("expectedSectors").asInt(),

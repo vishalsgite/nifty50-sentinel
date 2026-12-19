@@ -417,19 +417,26 @@ public class TechnicalController {
         }
     }
 
-    public java.util.Map<String,CalculationLedger.Revision> companyFeatures(UUID listing,Instant market,Instant knowledge) {
+    public java.util.Map<String,CalculationLedger.Revision> companyFeatures(UUID listing,Instant market,Instant knowledge,java.util.Map<String,String> reasons) {
         var output=new java.util.LinkedHashMap<String,CalculationLedger.Revision>();
         for (var interval:List.of(Interval.MINUTE,Interval.FIVE_MINUTES,Interval.FIFTEEN_MINUTES)) {
             var selected=ledger.companyCuts("technical",listing,interval.name()+"/LIVE_SNAPSHOT_BAR/",market,knowledge,1);
-            if (selected.isEmpty()) continue;
+            if (selected.isEmpty()) { reasons.put(interval.name(),"NO_WITNESSED_CUT"); continue; }
             var candidate=selected.getFirst();
-            if (candidate.market().isBefore(market.minus(interval.duration()))) continue;
+            if (candidate.market().isBefore(market.minus(interval.duration()))) {
+                reasons.put(interval.name(),"STALE_CUT");
+                continue;
+            }
+            reasons.put(interval.name(),"REVISION_UNAVAILABLE");
             var revision=ledger.read("technical",listing,candidate.variant(),candidate.market(),knowledge);
             if (revision==null) continue;
             var prior=ReferenceFormat.mapper().readValue(revision.payload(),Details.class);
             var requested=new CutRequest(listing,interval,prior.historyFrom(),new TechnicalInputs.Cut(candidate.market(),knowledge),
                     null,Source.LIVE_SNAPSHOT_BAR);
-            if (variant(requested).equals(candidate.variant())&&currentProof(requested,revision)) output.put(interval.name(),revision);
+            if (variant(requested).equals(candidate.variant())&&currentProof(requested,revision)) {
+                output.put(interval.name(),revision);
+                reasons.put(interval.name(),"QUALIFIED");
+            } else reasons.put(interval.name(),"SOURCE_PROOF_CHANGED");
         }
         return java.util.Map.copyOf(output);
     }

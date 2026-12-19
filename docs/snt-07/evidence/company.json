@@ -1,0 +1,68 @@
+{
+  "reviewed": "4aef92f166fc219a844a809a432344ba0c438aef",
+  "migration": "668f1b597282bf49e5c039c2f058c559800220ce",
+  "prior": {
+    "market": "2026-12-19T10:11:54.112785Z",
+    "latestEach": "2026-12-19T10:00:00Z",
+    "each": 50,
+    "ageSeconds": 714.112785,
+    "nextMinute": "10:12Z",
+    "nextFiveAndFifteen": "10:15Z"
+  },
+  "market": "2026-12-19T12:28:00Z",
+  "knowledge": "2026-12-19T12:28:10.099284Z",
+  "coverage": {
+    "membership": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "marketInputs": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "observed": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "direct": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "financial": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "FIFTEEN_MINUTES": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "FIVE_MINUTES": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "anchor": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "sector": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "MINUTE": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "crossPlanCoherent": {
+      "count": 0,
+      "originalWeight": 0
+    }
+  },
+  "observations": 100,
+  "technicalRevisionsAtEnd": 150,
+  "warmedSyntheticBars": 79800,
+  "ratioChecks": 150,
+  "baseTests": 127,
+  "focusedTests": 15,
+  "integration": 2,
+  "jar": "0a8a6d95e280a2b334a613ed577f235adbfafac0df8261021986238ae4f2f31d"
+}

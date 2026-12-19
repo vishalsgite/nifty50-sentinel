@@ -253,6 +253,44 @@ class TechnicalContractTest {
                 .isCloseTo(Math.sqrt(expected*250),within(1e-12));
     }
 
+    @Test void fiftyWarmedCompaniesAcrossAllGridsAndSessionRatios() {
+        var engine=new TechnicalEngine(Windows.defaults(),new Annualization("fixture-session-60",250,60));
+        for (int name=1;name<=50;name++) {
+            var id=new UUID(100,name);
+            var grids=new ArrayList<List<Bar>>();
+            double[] variance=new double[3];
+            Instant end=START.plusSeconds(20*86400L+3600);
+            var cut=new Cut(end,end.plusSeconds(2));
+            for (var interval:List.of(Interval.MINUTE,Interval.FIVE_MINUTES,Interval.FIFTEEN_MINUTES)) {
+                var series=new Series(id,id,id,interval,Source.SYNTHETIC_FIXTURE,Basis.CASH_RAW,"uniform","calendar");
+                int step=(int)interval.duration().toMinutes();
+                int slots=60/step;
+                var bars=new ArrayList<Bar>();
+                for (int day=0;day<=20;day++) for (int slot=0;slot<slots;slot++) {
+                    var from=START.plusSeconds(86400L*day+slot*step*60L);
+                    var to=from.plusSeconds(step*60L);
+                    double open=100+name+day+slot*step;
+                    double close=open+step;
+                    long volume=(day==20?219:100+day)*step;
+                    bars.add(new Bar("v-"+name+"-"+step+"-"+day+"-"+slot,series,EDITION,from,to,to.plusSeconds(1),
+                            bars.size(),LocalDate.of(2026,1,1).plusDays(day),day+1,"session-60",slot,slots,
+                            open,close,open,close,volume,true,60));
+                    if (day==20) variance[grids.size()]+=Math.pow(Math.log(close/open),2);
+                }
+                var result=map(engine.batch(series,bars,cut,null));
+                assertThat(result.get("previous_close/").value()).isEqualByComparingTo(Integer.toString(179+name));
+                for (var key:List.of("interval_rvol/20","rvol/20"))
+                    assertThat(result.get(key).value()).isEqualByComparingTo("2");
+                assertThat(result.get("session_realized_variance/").value().doubleValue())
+                        .isCloseTo(variance[grids.size()],within(1e-12));
+                grids.add(bars.subList(bars.size()-slots,bars.size()));
+            }
+            var ratios=SessionVarianceRatios.calculate(grids.get(0),grids.get(1),grids.get(2),end.minusSeconds(3600),end,cut);
+            var expected=List.of(variance[0]/variance[1],variance[0]/variance[2],variance[1]/variance[2]);
+            for (int i=0;i<3;i++) assertThat(ratios.get(i).value().doubleValue()).isCloseTo(expected.get(i),within(1e-12));
+        }
+    }
+
     @Test void cutoffMissingSourceAndDeterministicReplayRemainExplicit() {
         var engine=new TechnicalEngine(Windows.defaults());
         var a=daily(0,10,11,9,10);

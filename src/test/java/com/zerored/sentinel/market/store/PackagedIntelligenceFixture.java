@@ -47,7 +47,8 @@ public final class PackagedIntelligenceFixture {
     public static void main(String[] args) throws Exception {
         assertThat(MarketRuntime.class.getResource("MarketRuntime.class").toString()).contains("BOOT-INF/classes");
         var files=Path.of(args[0]);
-        boolean withGmie=args.length==2&&"gmie".equals(args[1]);
+        boolean synchronizedCut=args.length==2&&"basket".equals(args[1]);
+        boolean withGmie=synchronizedCut||args.length==2&&"gmie".equals(args[1]);
         boolean warmed=args.length==2&&"warmed".equals(args[1]);
         boolean coherent=warmed||args.length==2&&"coherent".equals(args[1]);
         var meters=new SimpleMeterRegistry();
@@ -55,7 +56,7 @@ public final class PackagedIntelligenceFixture {
             seed.journal.disarm(seed.stream);
             assertThat(seed.journal.release(seed.lease)).isTrue();
             Instant now=now();
-            Instant cut=coherent?Instant.ofEpochSecond(now.getEpochSecond()+(warmed?110:45))
+            Instant cut=synchronizedCut?Instant.ofEpochSecond((now.getEpochSecond()/60+4)*60):coherent?Instant.ofEpochSecond(now.getEpochSecond()+(warmed?110:45))
                     :Instant.ofEpochSecond(now.getEpochSecond()/900*900);
             Instant sessionFrom=cut.minusSeconds(warmed?180:900);
             var sessionWindows=new ArrayList<MarketCalendar.Window>();
@@ -89,7 +90,7 @@ public final class PackagedIntelligenceFixture {
                     Map.entry("sentinel.financial.fixture-source","synthetic-operational"),
                     Map.entry("sentinel.calculations.technical",true),Map.entry("sentinel.calculations.financial",true),
                     Map.entry("sentinel.calculations.valuation-cadence","2s")));
-            if (warmed) {
+            if (warmed||synchronizedCut) {
                 settings.put("sentinel.technical.benchmark-source","synthetic-independent-index");
                 settings.put("sentinel.technical.benchmark-authority",UUID.randomUUID().toString());
             }
@@ -155,6 +156,27 @@ public final class PackagedIntelligenceFixture {
                         firstFiling=filing;
                         firstFilingId=UUID.fromString(JSON.readTree(response.body()).path("id").asString());
                     }
+                }
+                if (synchronizedCut) {
+                    gmie.restoreWhileAcquiring();
+                    for (int step=0;step<2;step++) {
+                        var stamp=cut.minusSeconds(step==0?64:4);
+                        assertThat(now()).isBefore(stamp);
+                        while (now().isBefore(stamp)) Thread.sleep(5);
+                        emit(wire.latest(),stamp,12500+step*100);
+                        putBenchmark(http,root,operator,Map.of("interval","MINUTE","marketAt",stamp,"revision",1,
+                                "indexPoints",3100+step*27));
+                    }
+                    await(()->seed.journal.backlog(Scope.SYNTHETIC).acknowledged()==100,Duration.ofSeconds(40),"all sources");
+                    assertThat(observed(topic,100)).containsExactlyInAnyOrderElementsOf(sql.query(
+                            "SELECT id FROM "+seed.table("market_observation"),(rs,n)->rs.getObject(1,UUID.class)));
+                    await(()->size(sql,"SELECT count(DISTINCT (subject,variant)) FROM "+ledger
+                            +" WHERE family='technical' AND market_cut='"+cut+"' AND known_at IS NOT NULL")>=150,
+                            Duration.ofSeconds(90),"all three closed intervals for each listing");
+                    await(()->size(sql,"SELECT count(*) FROM "+work+" WHERE kind IN ('LIVE','PRICE','FINANCIAL')")==0,
+                            Duration.ofSeconds(75),"automatic obligations drained");
+                    gmie.verify(seed,http,root,operator,reader,cut);
+                    return;
                 }
                 if (coherent) {
                     measureDecision(seed,wire,http,root,reader,operator,topic,cut,bindings,warmed,app.getBean(io.micrometer.core.instrument.MeterRegistry.class));
@@ -270,7 +292,7 @@ public final class PackagedIntelligenceFixture {
                         "misses",financialMeters.counter("sentinel.financial.prepared","outcome","miss").count(),
                         "invalidations",financialMeters.counter("sentinel.financial.prepared","outcome","invalidate").count(),
                         "reconciledMarketSources",152)));
-                if (gmie!=null) gmie.verify(seed,http,root,operator,reader);
+                if (gmie!=null) gmie.verify(seed,http,root,operator,reader,null);
                 System.out.println("SNT04R/SNT05R PACKAGED 102 exact SQL/Kafka observations, 150 initial technical cuts, "
                         +"50 full durable books with 450 independent values, 50 initial filings, 50 valuation subjects, "
                         +"linked candle corrections, missing-bar repair, linked filing repricing, witnessed earnings surprise, withdrawal and HTTP explanation");
