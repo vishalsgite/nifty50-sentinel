@@ -70,9 +70,12 @@ final class FinancialAssembly {
                     var p=observation.quote();
                     if(!listing.equals(observation.instrument().listingId())||!identity.edition().equals(observation.referenceEdition())
                             ||!observation.session().continuous()||p.lastPricePaise()==null||p.lastTradeAt()==null
-                            ||p.lastTradeAt().isBefore(observation.session().from())||p.lastTradeAt().isAfter(p.exchangeAt()))return null;
+                            ||p.lastTradeAt().isBefore(observation.session().from())||p.lastTradeAt().isAfter(p.exchangeAt())
+                            ||p.exchangeAt().plusSeconds(1).isAfter(cut.market())
+                            ||p.lastTradeAt().plusSeconds(1).isAfter(cut.market()))return null;
                     var price=new Price(listing,member.securityId(),member.issuerId(),BigDecimal.valueOf(p.lastPricePaise(),2),p.lastTradeAt(),
-                            instant(rs.getObject(2,java.time.OffsetDateTime.class)),ValuationMath.RAW_COMMON,observation.id().toString());
+                            instant(rs.getObject(2,java.time.OffsetDateTime.class)),ValuationMath.RAW_COMMON,observation.id().toString(),
+                            p.exchangeAt().plusSeconds(1));
                     return new Quote(price,observation.retainUntil());
                 },member.securityId(),sql(cut.market().minus(settings.maxPriceAge())),sql(cut.market()),sql(cut.knowledge()))
                 .stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);

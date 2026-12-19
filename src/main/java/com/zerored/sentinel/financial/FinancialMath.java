@@ -30,6 +30,7 @@ public final class FinancialMath {
     }
 
     public static Prepared prepare(FinancialPeriods periods,LocalDate end,FinancialPeriods.Target target,Cut cut) {
+        periods=periods.asOf(cut);
         var current=periods.select(end,target);
         var q=periods.select(end,QUARTER);
         var priorQ=periods.select(end.minusMonths(3),QUARTER);

@@ -103,6 +103,16 @@ public class CandleRevisions {
                 sql(knownBefore),sql(knownBefore)).stream().findFirst().orElse(null);
     }
 
+    public Observation witnessedObservation(UUID id) {
+        return jdbc.query("""
+                SELECT o.body FROM %1$smarket_outbox x JOIN %1$smarket_observation o
+                    ON o.id=x.id AND o.received_at=x.received_at
+                WHERE x.id=? AND x.scope='SYNTHETIC' AND x.durable_seen_at IS NOT NULL
+                    AND o.retain_until>clock_timestamp()
+                """.formatted(prefix),(rs,i)->json.readValue(rs.getString(1),Observation.class),id)
+                .stream().findFirst().orElseThrow(() -> new IllegalArgumentException("Synthetic observation unavailable"));
+    }
+
     private List<Observation> input(Observation changed, Bucket bucket, Instant cut, Instant now, int cap) {
         var rows = jdbc.query("""
                 SELECT o.body FROM %1$smarket_observation o JOIN %1$smarket_outbox x ON x.id=o.id

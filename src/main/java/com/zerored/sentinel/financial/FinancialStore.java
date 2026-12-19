@@ -150,6 +150,25 @@ public class FinancialStore {
                 """));
     }
 
+    record OperationalPeriod(Context context, LocalDate end) {}
+
+    OperationalPeriod filingPeriod(UUID id,String source) {
+        return jdbc.query("SELECT context,period_end FROM "+prefix+"""
+                financial_filing WHERE id=? AND source=? AND known_at IS NOT NULL AND retain_until>clock_timestamp()
+                """,(rs,i)->new OperationalPeriod(json.readValue(rs.getString(1),Context.class),
+                rs.getObject(2,LocalDate.class)),id,source).stream().findFirst().orElse(null);
+    }
+
+    List<OperationalPeriod> latestPeriods(UUID issuer,String source,Cut cut) {
+        var day=LocalDate.ofInstant(cut.market(),com.zerored.sentinel.history.History.EXCHANGE_ZONE);
+        return jdbc.query("SELECT DISTINCT ON (context) context,period_end FROM "+prefix+"""
+                financial_filing WHERE issuer=? AND source=? AND period_end<=? AND available_upper<?
+                    AND known_at<? AND retain_until>clock_timestamp()
+                ORDER BY context,period_end DESC LIMIT 9
+                """,(rs,i)->new OperationalPeriod(json.readValue(rs.getString(1),Context.class),
+                rs.getObject(2,LocalDate.class)),issuer,source,day,sql(cut.market()),sql(cut.knowledge()));
+    }
+
     public List<Statement> statements(UUID issuer,String source,Context expected,Cut cut) {
         if(cut.knowledge().isAfter(dbNow()))throw new IllegalArgumentException("Future financial cut");
         var group=new LinkedHashMap<Period,Accumulator>();

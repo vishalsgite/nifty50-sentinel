@@ -15,26 +15,79 @@ class PackagedAcquisitionITCase {
 
     @Test
     void bootsTheSealedApplicationWithOnlyIsolatedFixtureAdapters() throws Exception {
+        verifyPackage(PackagedAcquisitionFixture.class, "SNT02R PACKAGED 50+50 committed", 120);
+    }
+
+    @Test
+    void calculatesFromPackagedAcquisitionAndFinancialIntake() throws Exception {
+        verifyPackage(PackagedIntelligenceFixture.class, "SNT04R/SNT05R PACKAGED", 240);
+    }
+
+    @Test
+    void packagedWorkerRecoversACommittedResultAfterHardStopBeforeAcknowledgement() throws Exception {
+        try (var seed=new MarketQaSupport(files)) {
+            var ledger=seed.context.getBean(com.zerored.sentinel.intelligence.CalculationLedger.class);
+            var now=ledger.databaseNow();
+            var subject=java.util.UUID.randomUUID();
+            var source=java.util.UUID.randomUUID();
+            var schema=seed.schema;
+            seed.jdbc.update("INSERT INTO "+schema+".calculation_dispatch_grant VALUES ('HISTORY',?,1)",ledger.sql(now.plusSeconds(180)));
+            seed.jdbc.query("SELECT "+schema+".enqueue_fixture_calculation('HISTORY',?,'MINUTE',?,?,?)",rs->{},
+                    subject,ledger.sql(now.minusSeconds(1)),source,ledger.sql(now.plusSeconds(180)));
+            var first=files.resolve("calculation-interrupted.log");
+            var interrupted=launch(CalculationRecoveryChild.class,first,schema,"stop-after-persist");
+            try {
+                long limit=System.nanoTime()+TimeUnit.SECONDS.toNanos(60);
+                while (interrupted.isAlive()&&System.nanoTime()<limit
+                        && (!Files.exists(first)||!Files.readString(first).contains("persisted calculation before work acknowledgement"))) {
+                    Thread.sleep(150);
+                }
+                assertThat(Files.readString(first)).contains("persisted calculation before work acknowledgement");
+                assertThat(seed.jdbc.queryForObject("SELECT count(*) FROM "+schema+".calculation_work WHERE fence IS NOT NULL",Integer.class)).isOne();
+                assertThat(seed.jdbc.queryForObject("SELECT count(*) FROM "+schema+".calculation_revision WHERE known_at IS NULL",Integer.class)).isOne();
+            } finally {
+                if (interrupted.isAlive()) interrupted.destroyForcibly();
+                assertThat(interrupted.waitFor(20,TimeUnit.SECONDS)).isTrue();
+            }
+            var resumed=files.resolve("calculation-resumed.log");
+            var recovery=launch(CalculationRecoveryChild.class,resumed,schema,"resume");
+            try {
+                assertThat(recovery.waitFor(90,TimeUnit.SECONDS)).isTrue();
+                assertThat(recovery.exitValue()).describedAs(Files.readString(resumed)).isZero();
+                assertThat(seed.jdbc.queryForObject("SELECT count(*) FROM "+schema+".calculation_work",Integer.class)).isZero();
+                assertThat(seed.jdbc.queryForObject("SELECT count(*) FROM "+schema+".calculation_revision WHERE known_at IS NOT NULL",Integer.class)).isOne();
+                System.out.println("SNT04R PACKAGED hard stop after calculation persistence: one witnessed revision, one acknowledged work identity");
+            } finally {
+                if (recovery.isAlive()) recovery.destroyForcibly();
+            }
+        }
+    }
+
+    private void verifyPackage(Class<?> main, String success, int timeout) throws Exception {
+        var trace = files.resolve("fixture.log");
+        var fixture = launch(main,trace);
+        try {
+            assertThat(fixture.waitFor(timeout, TimeUnit.SECONDS)).isTrue();
+            var traceText = Files.readString(trace);
+            assertThat(fixture.exitValue()).describedAs(traceText).isZero();
+            assertThat(traceText).contains(success);
+            System.out.println(traceText.lines().filter(line -> line.startsWith(success)).findFirst().orElseThrow());
+        } finally {
+            if (fixture.isAlive()) fixture.destroyForcibly();
+        }
+    }
+
+    private Process launch(Class<?> main,Path trace,String... extra) throws Exception {
         var jar = Path.of("target", "nifty50-sentinel-0.1.0-SNAPSHOT.jar").toAbsolutePath();
         assertThat(jar).isRegularFile();
         var qaClasses = Path.of(PackagedAcquisitionFixture.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         var assertionLibrary = Path.of(Assertions.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-        var java = Path.of(System.getProperty("java.home"), "bin",
+        var executable = Path.of(System.getProperty("java.home"), "bin",
                 System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java");
-        var trace = files.resolve("fixture.log");
-        var fixture = new ProcessBuilder(java.toString(), "-Duser.timezone=UTC",
-                "-Dloader.path=" + qaClasses + "," + assertionLibrary,
-                "-Dloader.main=" + PackagedAcquisitionFixture.class.getName(), "-cp", jar.toString(),
-                "org.springframework.boot.loader.launch.PropertiesLauncher", files.toString())
-                .redirectErrorStream(true).redirectOutput(trace.toFile()).start();
-        try {
-            assertThat(fixture.waitFor(90, TimeUnit.SECONDS)).isTrue();
-            var traceText = Files.readString(trace);
-            assertThat(fixture.exitValue()).describedAs(traceText).isZero();
-            assertThat(traceText).contains("SNT02R PACKAGED 50+50 committed");
-            System.out.println(traceText.lines().filter(line -> line.startsWith("SNT02R PACKAGED")).findFirst().orElseThrow());
-        } finally {
-            if (fixture.isAlive()) fixture.destroyForcibly();
-        }
+        var args=new java.util.ArrayList<>(java.util.List.of(executable.toString(),"-Duser.timezone=UTC",
+                "-Dloader.path="+qaClasses+","+assertionLibrary,"-Dloader.main="+main.getName(),"-cp",jar.toString(),
+                "org.springframework.boot.loader.launch.PropertiesLauncher",files.toString()));
+        args.addAll(java.util.List.of(extra));
+        return new ProcessBuilder(args).redirectErrorStream(true).redirectOutput(trace.toFile()).start();
     }
 }

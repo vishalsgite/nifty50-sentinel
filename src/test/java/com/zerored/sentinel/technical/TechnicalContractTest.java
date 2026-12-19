@@ -61,6 +61,47 @@ class TechnicalContractTest {
                 compared++;
             }
         }
+        var intraday=ReferenceFormat.mapper().readTree(Files.readAllBytes(Path.of("target/snt04-intraday-decimal.json")));
+        int intradayComparisons=0;
+        double intradayMaxError=0;
+        for (var trial:intraday) {
+            int minutes=trial.path("minutes").asInt();
+            var interval=switch(minutes) {
+                case 1 -> Interval.MINUTE;
+                case 5 -> Interval.FIVE_MINUTES;
+                case 15 -> Interval.FIFTEEN_MINUTES;
+                default -> throw new AssertionError("Unexpected fixture interval");
+            };
+            var series=new Series(EDITION,EDITION,EDITION,interval,Source.SYNTHETIC_FIXTURE,Basis.CASH_RAW,"fixture-basis","calendar-fixture");
+            var bars=new ArrayList<Bar>();
+            for (var values:trial.path("bars")) {
+                int slot=bars.size();
+                var from=START.plusSeconds(slot*60L*minutes);
+                var to=from.plusSeconds(60L*minutes);
+                bars.add(new Bar("intraday-"+slot,series,EDITION,from,to,to.plusSeconds(1),slot,LocalDate.of(2026,1,1),
+                        1,"fixture-375",slot,375/minutes,decimal(values.get(0)),decimal(values.get(1)),decimal(values.get(2)),
+                        decimal(values.get(3)),100L+slot%13,true));
+            }
+            var head=bars.getLast();
+            var values=map(engine.batch(series,bars,new Cut(head.to(),head.available().plusSeconds(1)),1_000_000.0));
+            for (var entry:trial.path("expected").properties()) {
+                var result=values.get(entry.getKey());
+                assertThat(result).as(entry.getKey()).isNotNull();
+                if (entry.getValue().isNull()) {
+                    assertThat(result.reason()).isEqualTo(Reason.INVALID_DENOMINATOR);
+                } else {
+                    var expected=decimal(entry.getValue());
+                    assertThat(result.value()).as(entry.getKey()).isNotNull();
+                    double error=Math.abs(result.value().doubleValue()-expected);
+                    assertThat(error).as("%s %s %s",interval,trial.path("case").asString(),entry.getKey())
+                            .isLessThanOrEqualTo(Math.max(1e-10,Math.abs(expected)*1e-9));
+                    intradayMaxError=Math.max(intradayMaxError,error);
+                }
+                intradayComparisons++;
+            }
+        }
+        Files.writeString(Path.of("target/snt04-intraday-oracle-summary.json"),ReferenceFormat.mapper().writeValueAsString(
+                java.util.Map.of("windows",intraday.size(),"comparisons",intradayComparisons,"maxAbsolute",intradayMaxError)));
         Files.writeString(Path.of("target/snt04-oracle-summary.json"),ReferenceFormat.mapper().writeValueAsString(
                 java.util.Map.of("windows",cases.size(),"comparisons",compared,"withheld",withheld,"maxAbsolute",maxAbs,
                         "maxRelativeOutsideNearZero",maxRelative)));
@@ -98,6 +139,27 @@ class TechnicalContractTest {
         var later = new Cut(head.to(), delayed.available().plusNanos(1000));
         assertThat(state.result(later, null)).isEqualTo(engine.batch(DAILY, List.of(delayed, head), later, null));
         assertThat(map(state.result(later, null)).get("simple_return/").value()).isEqualByComparingTo("0.1");
+    }
+
+    @Test void openingRangeUsesContinuousMinutesOnEverySupportedIntradayGrid() {
+        for (var interval : List.of(Interval.MINUTE, Interval.FIVE_MINUTES, Interval.FIFTEEN_MINUTES)) {
+            var series = new Series(EDITION, EDITION, EDITION, interval, Source.SYNTHETIC_FIXTURE,
+                    Basis.CASH_RAW, "fixture-basis", "calendar-fixture");
+            int count = (int) (15 / interval.duration().toMinutes());
+            var bars = new ArrayList<Bar>();
+            for (int slot = 0; slot < count; slot++) {
+                var from = START.plus(interval.duration().multipliedBy(slot));
+                var until = from.plus(interval.duration());
+                bars.add(new Bar("open-" + slot, series, EDITION, from, until, until.plusSeconds(1), slot,
+                        LocalDate.of(2026, 1, 1), 1, "regular", slot, 375 / (int) interval.duration().toMinutes(),
+                        100, 110, 95, 101, 10L, true));
+            }
+            var until = START.plusSeconds(900);
+            var values = map(new TechnicalEngine(Windows.defaults()).batch(series, bars,
+                    new Cut(until, until.plusSeconds(2)), null));
+            assertThat(values.get("opening_high/15").value()).as("%s opening high", interval).isEqualByComparingTo("110");
+            assertThat(values.get("opening_low/15").value()).as("%s opening low", interval).isEqualByComparingTo("95");
+        }
     }
 
     @Test void independentlySolvedFitAndMidrank() {

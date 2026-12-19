@@ -17,8 +17,8 @@ public enum TechnicalMetric {
     OPENING_GAP("session open / compatible prior source close - 1","fraction"),
     PRIOR_LOW("minimum L of n prior completed bars","INR/share",PROXY), PRIOR_HIGH("maximum H of n prior completed bars","INR/share",PROXY),
     DISTANCE_PRIOR_LOW("C/prior rolling low-1","fraction",PROXY), DISTANCE_PRIOR_HIGH("C/prior rolling high-1","fraction",PROXY),
-    OPENING_HIGH("max H over first n complete session slots","INR/share"),
-    OPENING_LOW("min L over first n complete session slots","INR/share"),
+    OPENING_HIGH("max H over the first n continuous session minutes","INR/share"),
+    OPENING_LOW("min L over the first n continuous session minutes","INR/share"),
     OPENING_BREAK_UP("C/opening high-1 after opening range","fraction"), OPENING_BREAK_DOWN("C/opening low-1 after opening range","fraction"),
     SMA("mean of n closes","INR/share"), SMA_DISTANCE("C/SMA-1","fraction"),
     EMA("SMA seed then alpha=2/(n+1) recursive mean","INR/share"), EMA_DISTANCE("C/EMA-1","fraction"),
@@ -89,6 +89,6 @@ public enum TechnicalMetric {
     TechnicalMetric(String formula,String unit) { this(formula,unit,DERIVED); }
 
     TechnicalMetric(String formula,String unit,Nature nature) {
-        this.definition = new Definition(name().toLowerCase(java.util.Locale.ROOT),"SNT04-1",formula,unit,nature);
+        this.definition = new Definition(name().toLowerCase(java.util.Locale.ROOT),"SNT04-2",formula,unit,nature);
     }
 }

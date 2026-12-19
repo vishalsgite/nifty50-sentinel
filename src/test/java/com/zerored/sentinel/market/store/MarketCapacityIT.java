@@ -39,20 +39,41 @@ import static org.assertj.core.api.Assertions.*;
 class MarketCapacityIT {
     @TempDir Path files;
 
+    public static void main(String[] args) throws Exception {
+        var benchmark=new MarketCapacityIT();
+        benchmark.files=Path.of(args[0]);
+        java.nio.file.Files.createDirectories(benchmark.files);
+        benchmark.fiveClosedLoopMeasuredWorkloads();
+    }
+
     @Test
     void fiveClosedLoopMeasuredWorkloads() throws Exception {
         int limit = Integer.getInteger("sentinel.fixture.maximum-seconds",Integer.MAX_VALUE);
-        int selected = Integer.getInteger("sentinel.fixture.rate", 0);
-        assertThat(selected).isIn(0, 50, 100, 250, 500, 1000);
+        var selection=java.util.Arrays.stream(System.getProperty("sentinel.fixture.rates",
+                System.getProperty("sentinel.fixture.rate","0")).split(",")).mapToInt(Integer::parseInt).boxed().toList();
+        assertThat(selection).allMatch(java.util.Set.of(0,50,100,250,500,1000)::contains);
+        boolean continueRates=Boolean.getBoolean("sentinel.fixture.continue-rates");
+        var failedRates=new ArrayList<Integer>();
         int[][] plan = {{50,12},{100,12},{250,75},{500,60},{1000,12}};
-        try (var rig = new MarketQaSupport(files)) {
+        String mode=System.getProperty("sentinel.fixture.analytics","acquisition");
+        assertThat(mode).isIn("acquisition","technical","technical-financial","technical-financial-history");
+        try (var rig = new MarketQaSupport(files); var analytics=CapacityAnalytics.open(rig,files,mode)) {
             for (int[] entry : plan) {
-                if (selected == 0 || selected == entry[0]) run(rig, entry[0], Math.min(entry[1],limit));
+                int seconds=entry[0]==250&&Boolean.getBoolean("sentinel.fixture.sustain-250")?entry[1]:Math.min(entry[1],limit);
+                if (!selection.contains(0)&&!selection.contains(entry[0])) continue;
+                try {
+                    run(rig,entry[0],seconds,mode,analytics);
+                } catch (AssertionError failed) {
+                    if (!continueRates) throw failed;
+                    failedRates.add(entry[0]);
+                    System.out.println("SNT04R TRIAL FAILED "+mode+" "+entry[0]+" "+failed.getMessage());
+                }
             }
         }
+        assertThat(failedRates).as("matched workload rates with incomplete reconciliation").isEmpty();
     }
 
-    private void run(MarketQaSupport rig,int rate,int seconds) throws Exception {
+    private void run(MarketQaSupport rig,int rate,int seconds,String mode,CapacityAnalytics analytics) throws Exception {
         String topic = newTopic("rate" + rate);
         var probe = new Probe();
         var publisherStop = new AtomicBoolean();
@@ -121,13 +142,15 @@ class MarketCapacityIT {
 
             try {
                 await(() -> gateway.health().dispatched() == 50,Duration.ofSeconds(10),"all-50 dispatch");
-                long warmSecond = now().getEpochSecond();
+                long lagSeconds=Long.getLong("sentinel.fixture.market-lag-seconds",0L);
+                long warmSecond=now().getEpochSecond()-lagSeconds;
                 byte[][] warm = new byte[50][];
                 for (int i=0;i<50;i++) warm[i]=packet(token(i),warmSecond,warmSecond,12500,1,100,11,16,0);
                 probe.source.put(1L,new SourcePlan(System.nanoTime(),0,50,true));
                 socket.latest().emit(frame(warm));
                 await(() -> probe.kafkaReader.size()>=50 && gateway.health().firstObserved()==50,
                         Duration.ofSeconds(12),"fixture warmup");
+                analytics.beginConcurrentSources();
                 var startMeter = resource();
                 long sqlBytesBefore = sqlBytes(rig);
                 int offered = rate * seconds;
@@ -136,7 +159,7 @@ class MarketCapacityIT {
                 int cursor=0;
                 byte[] prior = null;
                 long begin = System.nanoTime();
-                long epoch = now().getEpochSecond();
+                long epoch=now().getEpochSecond()-lagSeconds;
                 long step = 1_000_000_000L/rate;
                 while (cursor < offered) {
                     int n = Math.min(offered-cursor, 1+(int) (frameNo % 7));
@@ -198,6 +221,15 @@ class MarketCapacityIT {
                         ? -1L : Math.max(t.cross,probe.kafkaReader.get(t.id))-t.received));
                 var results = new HashMap<String,Object>();
                 results.put("rate",rate);
+                results.put("mode",mode);
+                results.put("sourceLagSeconds",lagSeconds);
+                results.put("historyRevisions",rig.jdbc.queryForObject("SELECT count(*) FROM "+rig.table("history_revision"),Long.class));
+                results.put("activeCalculationWork",rig.jdbc.queryForObject("SELECT count(*) FROM "+rig.table("calculation_work")
+                        +" WHERE terminal IS NULL",Long.class));
+                results.put("terminalCalculationWork",rig.jdbc.queryForObject("SELECT count(*) FROM "+rig.table("calculation_work")
+                        +" WHERE terminal IS NOT NULL",Long.class));
+                results.put("witnessedCalculationRevisions",rig.jdbc.queryForList("SELECT family,count(*) AS revisions,"
+                        +"count(DISTINCT subject) AS subjects FROM "+rig.table("calculation_revision")+" WHERE known_at IS NOT NULL GROUP BY family"));
                 results.put("seconds",seconds);
                 results.put("offered",offered);
                 results.put("scheduledDuplicates",scheduledDuplicates);

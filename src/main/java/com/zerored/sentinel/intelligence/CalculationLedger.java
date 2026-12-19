@@ -37,12 +37,20 @@ public class CalculationLedger {
     }
 
     public UUID append(Draft draft) {
+        return append(draft,false);
+    }
+
+    public UUID appendOperational(Draft draft) {
+        return append(draft,true);
+    }
+
+    private UUID append(Draft draft,boolean operational) {
         if (!List.of("technical","fundamental").contains(draft.family()) || draft.subject() == null
                 || !ReferenceFormat.matches(draft.variant(),"[A-Za-z0-9_.:/-]{1,120}")
                 || !ReferenceFormat.instant(draft.marketCut()) || !ReferenceFormat.instant(draft.inputCut())
                 || draft.inputCut().isBefore(draft.marketCut()) || !ReferenceFormat.instant(draft.retainUntil())
                 || !draft.retainUntil().isAfter(draft.inputCut()) || draft.references() == null
-                || draft.references().size() > 12_000 || draft.references().stream().anyMatch(r -> r == null || r.length() > 200)
+                || draft.references().size() > 12_016 || draft.references().stream().anyMatch(r -> r == null || r.length() > 200)
                 || draft.result() == null) throw new IllegalArgumentException("Invalid calculation evidence");
         String payload = json.writeValueAsString(draft.result());
         String inputs = json.writeValueAsString(draft.references());
@@ -63,12 +71,15 @@ public class CalculationLedger {
                 if (!content.equals(previous.getFirst())) throw new IllegalArgumentException("Calculation identity conflict");
                 return id;
             }
-            var head = jdbc.query("SELECT id,input_cut FROM " + prefix + """
+            var head = jdbc.query("SELECT id,input_cut,input_sha256,retain_until FROM " + prefix + """
                     calculation_revision WHERE series_key=? ORDER BY input_cut DESC LIMIT 1
-                    """,(rs,i) -> new Head(rs.getObject(1,UUID.class),instant(rs.getObject(2,OffsetDateTime.class))),series)
-                    .stream().findFirst().orElse(null);
-            if ((head == null && draft.predecessor() != null)
-                    || (head != null && (!head.id().equals(draft.predecessor()) || !draft.inputCut().isAfter(head.cut())))) {
+                    """,(rs,i) -> new Head(rs.getObject(1,UUID.class),instant(rs.getObject(2,OffsetDateTime.class)),
+                    rs.getString(3),instant(rs.getObject(4,OffsetDateTime.class))),series).stream().findFirst().orElse(null);
+            if (operational && head != null && (draft.inputCut().isBefore(head.cut())
+                    || (provenance.equals(head.inputSha()) && now.isBefore(head.retainUntil())))) return head.id();
+            UUID predecessor = operational && head != null ? head.id() : draft.predecessor();
+            if ((head == null && predecessor != null)
+                    || (head != null && (!head.id().equals(predecessor) || !draft.inputCut().isAfter(head.cut())))) {
                 throw new IllegalArgumentException("Calculation predecessor missing, stale or unordered");
             }
             jdbc.update("INSERT INTO " + prefix + """
@@ -76,7 +87,7 @@ public class CalculationLedger {
                         input_ids,input_sha256,payload,payload_sha256,retain_until)
                     VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?::jsonb,?,?)
                     """,id,series,draft.family(),draft.subject(),draft.variant(),sql(draft.marketCut()),sql(draft.inputCut()),
-                    draft.predecessor(),inputs,provenance,payload,content,sql(draft.retainUntil()));
+                    predecessor,inputs,provenance,payload,content,sql(draft.retainUntil()));
             return id;
         });
     }
@@ -124,6 +135,31 @@ public class CalculationLedger {
                 json.writeValueAsString(List.of(sourceRevision)),limit);
     }
 
+    public List<String> replaySubjects(String family,UUID subject,Instant known,int limit) {
+        return jdbc.query("SELECT payload FROM " + prefix + """
+                calculation_revision r WHERE r.family=? AND r.subject=? AND r.input_cut<?
+                AND r.retain_until>clock_timestamp() AND r.payload IS NOT NULL AND NOT EXISTS (
+                    SELECT 1 FROM
+                """ + prefix + """
+                calculation_revision newer WHERE newer.predecessor=r.id)
+                ORDER BY r.market_cut DESC,r.variant LIMIT ?
+                """,(rs,i)->rs.getString(1),family,subject,sql(known),limit);
+    }
+
+    public record TechnicalRepair(Instant marketCut, java.time.LocalDate historyFrom) {}
+
+    public List<TechnicalRepair> technicalRepairs(UUID subject,String interval,String source,String policy,
+                                                 java.time.LocalDate changedDate,Instant from,Instant until,int limit) {
+        return jdbc.query("SELECT DISTINCT market_cut,split_part(variant,'/',3) AS history_from FROM " + prefix + """
+                calculation_revision WHERE family='technical' AND subject=?
+                AND market_cut>=? AND market_cut<=? AND retain_until>clock_timestamp()
+                AND split_part(variant,'/',1)=? AND split_part(variant,'/',2)=?
+                AND split_part(variant,'/',3)<=? AND split_part(variant,'/',4)=?
+                ORDER BY market_cut,history_from LIMIT ?
+                """,(rs,i)->new TechnicalRepair(instant(rs.getObject(1,OffsetDateTime.class)),
+                java.time.LocalDate.parse(rs.getString(2))),subject,sql(from),sql(until),interval,source,changedDate.toString(),policy,limit);
+    }
+
     public int removeExpiredPayloads(String family) {
         return jdbc.update("WITH expired AS (SELECT id FROM " + prefix + """
                 calculation_revision WHERE family=? AND retain_until<=clock_timestamp() AND payload IS NOT NULL
@@ -140,5 +176,5 @@ public class CalculationLedger {
 
     public static OffsetDateTime sql(Instant value) { return value.atOffset(ZoneOffset.UTC); }
     public static Instant instant(OffsetDateTime value) { return value.toInstant(); }
-    private record Head(UUID id,Instant cut) {}
+    private record Head(UUID id,Instant cut,String inputSha,Instant retainUntil) {}
 }

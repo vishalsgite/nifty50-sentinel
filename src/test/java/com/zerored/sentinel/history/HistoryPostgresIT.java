@@ -117,6 +117,13 @@ class HistoryPostgresIT {
                 Map.entry("sentinel.history.workers","1"),Map.entry("sentinel.history.poll-delay","5m"),
                 Map.entry("sentinel.history.candles-per-request","5"),Map.entry("server.address","127.0.0.1"),
                 Map.entry("server.port","0"),Map.entry("logging.level.root","WARN")));
+        if (Boolean.getBoolean("sentinel.fixture.verify-history-calculations")) {
+            props.putAll(Map.of("sentinel.technical.enabled",true,"sentinel.calculations.technical",true,
+                    "sentinel.technical.read-bearer",READER,"sentinel.technical.operator-bearer",OPERATOR,
+                    "sentinel.technical.calendar-file",calendarFile.toString(),
+                    "sentinel.technical.calendar-sha256",MarketNormalizer.digest(calendar),
+                    "sentinel.technical.fixture-expires-at",props.get("sentinel.history.fixture-expires-at")));
+        }
         start();
         seedReference();
     }
@@ -251,6 +258,8 @@ class HistoryPostgresIT {
         assertThat(equal.statusCode()).isEqualTo(200);
         assertThat(ReferenceFormat.mapper().readTree(equal.body()).path("data")).hasSize(2);
 
+        var automatic=Boolean.getBoolean("sentinel.fixture.verify-history-calculations");
+        if (automatic) awaitTechnicalReturn("0.01",false);
         var repair = plan(Mode.REPAIR,Set.of(retained),Set.of(Interval.FIVE_MINUTES),1,30);
         store.submit(repair,planner.plan(repair),20_000,store.databaseNow().plusSeconds(600));
         assertThat(store.status(repair.id()).done()).isOne();
@@ -268,6 +277,10 @@ class HistoryPostgresIT {
         assertThat(visible(retained,corrected.getFirst().knownAt())).extracting(Revision::id)
                 .containsExactlyElementsOf(original.stream().map(Revision::id).toList());
 
+        if (automatic) {
+            awaitTechnicalReturn("-0.00980392156862745",true);
+            System.out.println("SNT04R HISTORY witnessed import and linked automatic correction through causal cut");
+        }
         application.close();
         start();
         assertThat(visible(retained,store.databaseNow())).extracting(Revision::id)
@@ -597,6 +610,20 @@ class HistoryPostgresIT {
 
     private List<Revision> visible(UUID listing,Instant cut) {
         return store.read("kite-fixture",Basis.UNADJUSTED,Interval.FIVE_MINUTES,listing,FIRST,FIRST.plusDays(1),cut,20);
+    }
+
+    private void awaitTechnicalReturn(String value,boolean corrected) throws InterruptedException {
+        String counts="SELECT count(*) FROM "+SCHEMA+".calculation_revision r CROSS JOIN LATERAL "
+                +"jsonb_array_elements(r.payload->'calculations') x WHERE r.family='technical' AND r.known_at IS NOT NULL "
+                +"AND (r.predecessor IS NOT NULL)=? AND x#>>'{definition,key}'='simple_return' "
+                +"AND abs((x->>'value')::numeric-?::numeric)<0.00000000000001";
+        var until=System.nanoTime()+Duration.ofSeconds(20).toNanos();
+        int found;
+        do {
+            found=jdbc.queryForObject(counts,Integer.class,corrected,value);
+            if (found==0) Thread.sleep(80);
+        } while (found==0&&System.nanoTime()<until);
+        assertThat(found).as("automatic historical technical cut and expected return").isOne();
     }
 
     private void awaitBudget() throws Exception {

@@ -30,10 +30,14 @@ class MarketDependencyIT {
     void compoundPauseResumesWithExactAcceptedIds() throws Exception {
         String run = System.getenv("SENTINEL_SNT02_DOCKER_RUN");
         assertThat(run).matches("[a-f0-9]{12}");
-        String database = ownedResource(run,System.getenv("SENTINEL_SNT02_DB_CONTAINER"),"/sentinel_it_" + run);
-        String kafka = ownedResource(run,System.getenv("SENTINEL_SNT02_KAFKA_CONTAINER"),"/sentinel_kafka_" + run);
+        boolean calculations=Boolean.getBoolean("sentinel.fixture.calculation-outage");
+        String database = ownedResource(run,System.getenv("SENTINEL_SNT02_DB_CONTAINER"),
+                calculations?"/sentinel-r-"+run+"-pg":"/sentinel_it_"+run,calculations);
+        String kafka = ownedResource(run,System.getenv("SENTINEL_SNT02_KAFKA_CONTAINER"),
+                calculations?"/sentinel-r-"+run+"-broker":"/sentinel_kafka_"+run,calculations);
 
-        try (var rig = new MarketQaSupport(files)) {
+        try (var rig = new MarketQaSupport(files);
+             var analytics=CapacityAnalytics.open(rig,files,calculations?"technical":"acquisition")) {
             String topic = newTopic("compound");
             var retryCount = new java.util.concurrent.atomic.AtomicInteger();
             var events = new java.util.concurrent.CopyOnWriteArrayList<Result>();
@@ -55,7 +59,8 @@ class MarketDependencyIT {
                     pgPaused=true;
                     for (int i=0;i<10;i++) {
                         var n = now();
-                        var snapshot = packet(token(i),n.getEpochSecond(),n.getEpochSecond(),12500+i,1,100+i,5,6,0);
+                        long source=n.getEpochSecond()-(calculations?920:0);
+                        var snapshot = packet(token(i),source,source,12500+i,1,100+i,5,6,0);
                         assertThat(intake.offer(new MarketNormalizer.Frame(rig.admission,i+1,n,System.nanoTime(),frame(snapshot)))).isTrue();
                     }
                     await(() -> retryCount.get()>0,Duration.ofSeconds(12),"PostgreSQL retry");
@@ -79,7 +84,16 @@ class MarketDependencyIT {
                             (rs,i)->rs.getObject(1,UUID.class))).containsExactlyInAnyOrderElementsOf(exact);
                     assertThat(problems).isEmpty();
                     assertThat(rig.journal.backlog(Scope.SYNTHETIC)).isEqualTo(new MarketJournal.Backlog(0,10,0));
-                    System.out.println("SNT02 RECOVERY paused PostgreSQL and Kafka, exact IDs=10, intake retry batches="+retryCount.get());
+                    if (calculations) {
+                        await(() -> rig.jdbc.queryForObject("SELECT count(*) FROM "+rig.table("calculation_revision")
+                                +" WHERE family='technical' AND known_at IS NOT NULL",Integer.class)==30,
+                                Duration.ofSeconds(45),"30 automatically recovered calculation cuts");
+                        assertThat(rig.jdbc.queryForObject("SELECT count(*) FROM "+rig.table("calculation_work"),
+                                Integer.class)).isZero();
+                        System.out.println("SNT04R RECOVERY compound pause, 10 matched observations, 30 technical results, work drained");
+                    } else {
+                        System.out.println("SNT02 RECOVERY paused PostgreSQL and Kafka, exact IDs=10, intake retry batches="+retryCount.get());
+                    }
                 } finally {
                     if (pgPaused) docker("unpause",database);
                     if (kafkaPaused) docker("unpause",kafka);
@@ -88,11 +102,12 @@ class MarketDependencyIT {
         }
     }
 
-    private static String ownedResource(String run,String id,String name) throws Exception {
+    private static String ownedResource(String run,String id,String name,boolean calculations) throws Exception {
         assertThat(id).matches("[a-f0-9]{64}");
         assertThat(docker("inspect","--format","{{.Name}}",id)).isEqualTo(name);
         var labels = ReferenceFormat.mapper().readTree(docker("inspect","--format","{{json .Config.Labels}}",id));
-        assertThat(labels.path("com.zerored.sentinel.snt02").asString()).isEqualTo(run);
+        if (calculations) assertThat(labels.path("sentinel.phase").asString()).isEqualTo("snt0405r");
+        else assertThat(labels.path("com.zerored.sentinel.snt02").asString()).isEqualTo(run);
         return id;
     }
 

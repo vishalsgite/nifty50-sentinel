@@ -52,16 +52,21 @@ class FinancialCapacityTest {
                 var result=prepared.get(i).evaluate(price(fixture.get(i),price),
                         Duration.ofSeconds(30),List.of());
                 var row=new java.util.TreeMap<String,BigDecimal>();
+                var contracts=new java.util.TreeMap<String,Object>();
                 for(var metric:result.values()) {
                     String key=metric.definition().key();
                     metrics.putIfAbsent(key,metric.definition());
+                    if (repetition==0) contracts.put(key,Map.of("key",key,"version",metric.definition().version(),
+                            "unit",metric.definition().unit(),"reason",metric.reason()==null?"NUMERIC":metric.reason().name()));
                     scalarCount++;
                     if(metric.value()!=null) {
                         eligible.add(key);eligibleCount++;
                         row.put(key,metric.value());
                     } else missing.merge(metric.reason().name(),1L,Long::sum);
                 }
-                if(repetition==0)vectors.add(Map.of("issuer",i,"sector",fixture.get(i).sector(),"price",price,"values",row));
+                if(repetition==0)vectors.add(Map.of("issuer",i,"sector",fixture.get(i).sector(),"price",price,
+                        "values",row,"contracts",contracts,"factIds",result.factIds(),
+                        "priceRevision",result.price().revision()));
             }
             calculations.add(System.nanoTime()-batch);
             maxHeap=Math.max(maxHeap,memory.getHeapMemoryUsage().getUsed());

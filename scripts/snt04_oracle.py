@@ -117,5 +117,39 @@ def ohlc(case, length):
 with localcontext() as ctx:
     ctx.prec = 48
     fixtures = [ohlc(['flat','up','down','zig','varied'][i%5],75+i%31) for i in range(105)]
+def intraday(case, minutes):
+    # Each fixture is a regular 375-minute session and uses completed, non-overlapping cuts.
+    bars = [series(case, i) for i in range(375 // minutes)]
+    opening = bars[:15 // minutes]
+    opens, highs, lows, closes = map(list, zip(*bars))
+    volumes = [D(100 + i % 13) for i in range(len(bars))]
+    changes = [(right / left).ln() for left, right in zip(closes, closes[1:])]
+    period = changes[-20:]
+    rv = sum(x*x for x in period)
+    high, low, close = max(highs), min(lows), closes[-1]
+    median_price_proxy = sum((h+l+c)*v for (_,h,l,c),v in zip(bars,volumes))/(3*sum(volumes))
+    opening_high = max(bar[1] for bar in opening)
+    opening_low = min(bar[2] for bar in opening)
+    metrics = {
+        'opening_high/15': opening_high, 'opening_low/15': opening_low,
+        'opening_break_up/15': close/opening_high-1, 'opening_break_down/15': close/opening_low-1,
+        'open_return/': close/opens[0]-1, 'range/': high-low,
+        'normalized_range/': (high-low)/close, 'range_position/': (close-low)/(high-low) if high!=low else None,
+        'realized_variance/20': rv, 'realized_volatility/20': rv.sqrt(),
+        'sample_return_volatility/20': moment(period,1).sqrt(),
+        'price_pop_variance/20': moment(closes[-20:],0), 'price_sample_variance/20': moment(closes[-20:],1),
+        'sma/20': mean(closes[-20:]), 'ema/20': smooth(closes,20,D(2)/21),
+        'candle_average_proxy/': median_price_proxy, 'candle_average_distance/': close/median_price_proxy-1,
+        'interval_volume/': volumes[-1], 'session_volume/': sum(volumes),
+        'turnover_proxy/': close*volumes[-1], 'float_participation/': volumes[-1]/D('1000000'),
+    }
+    return {'case':case,'minutes':minutes,'bars':[[str(x) for x in row] for row in bars],
+            'expected':{key: str(value) if value is not None else None for key,value in metrics.items()}}
+
+
+with localcontext() as ctx:
+    ctx.prec = 48
+    intraday_fixtures = [intraday(case,minutes) for minutes in (1,5,15) for case in ('flat','up','zig','varied')]
 Path('target').mkdir(exist_ok=True)
 Path('target/snt04-decimal.json').write_text(json.dumps(fixtures,separators=(',',':')),encoding='utf-8')
+Path('target/snt04-intraday-decimal.json').write_text(json.dumps(intraday_fixtures,separators=(',',':')),encoding='utf-8')

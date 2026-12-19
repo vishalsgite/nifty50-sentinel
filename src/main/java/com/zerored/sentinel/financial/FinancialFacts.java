@@ -177,7 +177,13 @@ public final class FinancialFacts {
         public String mode() {return market.equals(knowledge)?"POINT_IN_TIME_SYNTHETIC":"RETROSPECTIVE_SYNTHETIC";}
     }
     public record Price(UUID listing,UUID security,UUID issuer,BigDecimal value,Instant marketAt,Instant knownAt,
-                        String shareBasis,String revision) {}
+                        String shareBasis,String revision,Instant marketUpper) {
+        /** Use this overload only for an input whose market instant is exact. */
+        public Price(UUID listing,UUID security,UUID issuer,BigDecimal value,Instant marketAt,Instant knownAt,
+                     String shareBasis,String revision) {
+            this(listing,security,issuer,value,marketAt,knownAt,shareBasis,revision,marketAt);
+        }
+    }
     public record NormalizedPeriod(Context context,LocalDate from,LocalDate end,List<UUID> factIds,
                                    Map<Code,BigDecimal> values,Map<Code,List<UUID>> lineage) {
         public BigDecimal value(Code code){return values.get(code);}

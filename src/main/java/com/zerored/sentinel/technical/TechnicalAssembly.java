@@ -37,17 +37,20 @@ final class TechnicalAssembly {
         this.jdbc=jdbc; prefix=schema+"."; this.reference=reference; this.calendar=calendar; this.settings=settings; this.clock=clock;
     }
 
-    record Assembled(Series series,List<Bar> bars,Instant retention,Double floatShares,int expected,int withheld,boolean latestComplete) {}
+    record Assembled(Series series,List<Bar> bars,Instant retention,Double floatShares,int expected,int withheld,boolean latestComplete, UUID edition) {}
     private record Axis(LocalDate date,long session,int slot,int count,String shape,Instant end,long sequence) {}
 
-    Assembled bars(UUID listing,Interval interval,LocalDate from,TechnicalInputs.Cut cut) {
+    Assembled bars(UUID listing,Interval interval,LocalDate from,TechnicalInputs.Cut cut,Source source) {
         var day=LocalDate.ofInstant(cut.market(),History.EXCHANGE_ZONE);
         if (from==null||from.isAfter(day)||from.isBefore(day.minusDays(366))) throw new IllegalArgumentException("Invalid technical date range");
         var identity=reference.listing(reference.cut(Scope.SYNTHETIC,cut.market().minusNanos(1000),cut.knowledge()),listing);
-        if (identity.status()!=Status.AVAILABLE) throw new IllegalArgumentException("Listing authority unavailable at the technical cut");
+        if (identity.status()!=Status.AVAILABLE || !listing.equals(identity.data().listingId())
+                || !listing.equals(identity.data().member().primaryListing().id())
+                || identity.data().member().primaryListing().status()!=com.zerored.sentinel.reference.ReferenceData.ListingStatus.ACTIVE) throw new IllegalArgumentException("Listing authority unavailable at the technical cut");
         var member=identity.data().member();
-        var series=new Series(member.companyId(),member.securityId(),listing,interval,Source.HISTORICAL_PROXY,
-                Basis.CASH_RAW,"kite-fixture-unadjusted",settings.calendarSha256());
+        var series=new Series(member.companyId(),member.securityId(),listing,interval,source,
+                Basis.CASH_RAW,source==Source.LIVE_SNAPSHOT_BAR?"kite-raw-snapshots":"kite-fixture-unadjusted",
+                settings.calendarSha256());
         var actions=reference.actions(reference.cut(Scope.SYNTHETIC,cut.market(),cut.knowledge()),member.securityId());
         var breaks=new java.util.HashSet<LocalDate>();
         if (actions.status()!=Status.AVAILABLE) throw new IllegalArgumentException("Corporate-action authority unavailable");
@@ -63,11 +66,67 @@ final class TechnicalAssembly {
             }
         }
         var axis=axis(from,day,interval,identity.membership().calendar(),cut,breaks);
+        var rows=source==Source.LIVE_SNAPSHOT_BAR
+                ? liveRows(listing,member.securityId(),interval,from,cut)
+                : historicalRows(listing,member.securityId(),interval,from,day,cut);
+        if (rows.size()>settings.maximumBars()) throw new IllegalArgumentException("Technical input exceeds configured bound");
+        var output=new ArrayList<Bar>();
+        Instant expires=settings.fixtureExpiresAt();
+        if (identity.provenance().approvalExpiresAt()!=null && identity.provenance().approvalExpiresAt().isBefore(expires)) {
+            expires=identity.provenance().approvalExpiresAt();
+        }
+        for (var row:rows) {
+            var position=axis.get(row.from());
+            if (position==null||!position.end().equals(row.to())||!"COMPLETE".equals(row.disposition())||row.candle()==null) continue;
+            Bar bar;
+            if (source==Source.LIVE_SNAPSHOT_BAR) {
+                if (!identity.provenance().editionId().equals(row.edition())) continue;
+                var value=json.readValue(row.candle(),com.zerored.sentinel.market.CandleMath.Candle.class);
+                var proof=identity.membership().calendar();
+                if (!value.intervalElapsed()||!proof.id().equals(value.session().calendarId())
+                        ||!proof.version().equals(value.session().calendarVersion())
+                        ||!proof.evidence().equals(value.session().evidence())) continue;
+                bar=new Bar(row.id(),series,row.edition(),row.from(),row.to(),row.available(),position.sequence(),
+                        position.date(),position.session(),position.shape(),position.slot(),position.count(),
+                        value.openPaise()/100.0,value.highPaise()/100.0,value.lowPaise()/100.0,value.closePaise()/100.0,
+                        value.exactVolume(),true);
+            } else {
+                if (!settings.calendarSha256().equals(row.calendar())) continue;
+                var value=json.readValue(row.candle(),History.Candle.class).values();
+                bar=new Bar(row.id(),series,row.edition(),row.from(),row.to(),row.available(),position.sequence(),
+                        position.date(),position.session(),position.shape(),position.slot(),position.count(),
+                        value.open().doubleValue(),value.high().doubleValue(),value.low().doubleValue(),value.close().doubleValue(),
+                        value.volume(),true);
+            }
+            output.add(bar);
+            if(row.expires().isBefore(expires))expires=row.expires();
+        }
+        Double quantity=null;
+        if(member.position()!=null&&member.position().sharesOutstanding()!=null&&member.position().investibleWeightFactor()!=null) {
+            quantity=member.position().sharesOutstanding().multiply(member.position().investibleWeightFactor()).doubleValue();
+        }
+        var expectedLatest = axis.entrySet().stream().filter(e -> e.getValue().date().equals(day))
+                .map(java.util.Map.Entry::getKey).max(Instant::compareTo).orElse(null);
+        boolean latestComplete = !output.isEmpty() && output.getLast().from().equals(expectedLatest);
+        return new Assembled(series,List.copyOf(output),expires,quantity,axis.size(),axis.size()-output.size(),latestComplete,identity.provenance().editionId());
+    }
+
+    private record InputRow(String id,UUID edition,Instant from,Instant to,Instant available,Instant expires,
+                            String disposition,String calendar,String candle) {}
+
+    Instant historyChangedSince(UUID resultId) {
+        var first=jdbc.queryForObject("SELECT min(bucket_to) FROM "+prefix+"history_revision WHERE result_id=?",
+                java.time.OffsetDateTime.class,resultId);
+        if (first==null) throw new IllegalArgumentException("No retained historical input for calculation");
+        return instant(first);
+    }
+
+    private List<InputRow> historicalRows(UUID listing,UUID security,Interval interval,LocalDate from,LocalDate day,Cut cut) {
         String table=prefix+"history_revision";
-        var rows=jdbc.query("""
+        return jdbc.query("""
                 SELECT * FROM (
                     SELECT DISTINCT ON (v.bucket_from) v.id,v.bucket_from,v.bucket_to,v.candle,v.reference_edition,
-                        r.witnessed_at,r.retain_until,r.disposition,v.calendar_sha256
+                        r.witnessed_at,least(r.retain_until,e.approved_until) AS retain_until,r.disposition,v.calendar_sha256
                     FROM %1$s v JOIN %2$shistory_result r ON r.window_id=v.result_id
                     JOIN %2$sreference_edition e ON e.id=v.reference_edition
                     WHERE v.listing_id=? AND v.security_id=? AND v.provider='kite-fixture' AND v.basis='UNADJUSTED'
@@ -75,35 +134,42 @@ final class TechnicalAssembly {
                       AND r.witnessed_at<? AND e.scope='SYNTHETIC' AND e.known_at<?
                     ORDER BY v.bucket_from,v.ordinal DESC
                 ) stable WHERE retain_until>clock_timestamp() ORDER BY bucket_from LIMIT ?
-                """.formatted(table,prefix),(rs,i)->new InputRow(rs.getObject("id",UUID.class),rs.getObject("reference_edition",UUID.class),
+                """.formatted(table,prefix),(rs,i)->new InputRow(rs.getObject("id",UUID.class).toString(),rs.getObject("reference_edition",UUID.class),
                 instant(rs.getObject("bucket_from",java.time.OffsetDateTime.class)),instant(rs.getObject("bucket_to",java.time.OffsetDateTime.class)),
                 instant(rs.getObject("witnessed_at",java.time.OffsetDateTime.class)),instant(rs.getObject("retain_until",java.time.OffsetDateTime.class)),
                 rs.getString("disposition"),rs.getString("calendar_sha256"),rs.getString("candle")),
-                listing,member.securityId(),interval.name(),from,day,sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()),settings.maximumBars()+1);
-        if (rows.size()>settings.maximumBars()) throw new IllegalArgumentException("Technical history exceeds configured bound");
-        var output=new ArrayList<Bar>();
-        Instant expires=settings.fixtureExpiresAt();
-        for (var row:rows) {
-            var position=axis.get(row.from());
-            if (position==null||!position.end().equals(row.to())||!settings.calendarSha256().equals(row.calendar())
-                    ||!"COMPLETE".equals(row.disposition())||row.candle()==null) continue;
-            var value=json.readValue(row.candle(),History.Candle.class).values();
-            output.add(new Bar(row.id().toString(),series,row.edition(),row.from(),row.to(),row.available(),position.sequence(),
-                    position.date(),position.session(),position.shape(),position.slot(),position.count(),value.open().doubleValue(),
-                    value.high().doubleValue(),value.low().doubleValue(),value.close().doubleValue(),value.volume(),true));
-            if(row.expires().isBefore(expires))expires=row.expires();
-        }
-        Double quantity=null;
-        if(member.position()!=null&&member.position().sharesOutstanding()!=null&&member.position().investibleWeightFactor()!=null) {
-            quantity=member.position().sharesOutstanding().multiply(member.position().investibleWeightFactor()).doubleValue();
-        }
-        var expectedLatest = axis.keySet().stream().max(Instant::compareTo).orElse(null);
-        boolean latestComplete = !output.isEmpty() && output.getLast().from().equals(expectedLatest);
-        return new Assembled(series,List.copyOf(output),expires,quantity,axis.size(),axis.size()-output.size(),latestComplete);
+                listing,security,interval.name(),from,day,sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()),settings.maximumBars()+1);
     }
 
-    private record InputRow(UUID id,UUID edition,Instant from,Instant to,Instant available,Instant expires,
-                            String disposition,String calendar,String candle) {}
+    private List<InputRow> liveRows(UUID listing,UUID security,Interval interval,LocalDate from,Cut cut) {
+        if (interval.daily()) return List.of();
+        return jdbc.query("""
+                WITH latest AS (
+                    SELECT DISTINCT ON (bucket_from) * FROM %1$smarket_candle_revision
+                    WHERE scope='SYNTHETIC' AND security_id=? AND minutes=? AND bucket_from>=?
+                      AND bucket_from<? AND source_cut<? AND recorded_at<?
+                    ORDER BY bucket_from,revision DESC
+                )
+                SELECT r.bucket_from,r.revision,r.body,r.recorded_at,p.expires,p.edition
+                FROM latest r CROSS JOIN LATERAL (
+                    SELECT min(least(o.retain_until,e.approved_until)) AS expires,(array_agg(o.reference_edition))[1] AS edition
+                    FROM jsonb_array_elements_text(r.body->'inputs') AS id(value)
+                    JOIN %1$smarket_outbox x ON x.id=id.value::uuid
+                    JOIN %1$smarket_observation o ON o.received_at=x.received_at AND o.id=x.id
+                    JOIN %1$sreference_edition e ON e.id=o.reference_edition
+                    WHERE o.body#>>'{instrument,listingId}'=?
+                    HAVING count(*)=jsonb_array_length(r.body->'inputs') AND count(DISTINCT o.reference_edition)=1
+                ) p WHERE p.expires>clock_timestamp()
+                ORDER BY r.bucket_from LIMIT ?
+                """.formatted(prefix),(rs,i)->{
+            Instant start=instant(rs.getObject("bucket_from",java.time.OffsetDateTime.class));
+            return new InputRow("live/"+interval.name()+"/"+start+"/"+rs.getLong("revision"),
+                    rs.getObject("edition",UUID.class),start,start.plus(interval.duration()),
+                    instant(rs.getObject("recorded_at",java.time.OffsetDateTime.class)),
+                    instant(rs.getObject("expires",java.time.OffsetDateTime.class)),"COMPLETE",null,rs.getString("body"));
+        },security,(int)interval.duration().toMinutes(),sql(from.atStartOfDay(History.EXCHANGE_ZONE).toInstant()),
+                sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()),listing.toString(),settings.maximumBars()+1);
+    }
 
     private java.util.Map<Instant,Axis> axis(LocalDate from,LocalDate to,Interval interval,
                                             com.zerored.sentinel.reference.ReferenceData.CalendarReference proof,Cut cut,

@@ -92,7 +92,122 @@ def oracle(i, price, sector):
         'book_to_bill': dec(550 + i) / 370 if sector == 'INFRASTRUCTURE' else None,
         'rd_intensity': dec(300 + i) / sales(11) if sector == 'PHARMA' else None,
     }
+    # Current discrete quarter, with separate reported and derived definitions.
+    reported = {
+        'operating_revenue': sales(11), 'net_profit': net(11), 'ordinary_parent_earnings': net(11),
+        'operating_profit': 800+11*i, 'ebit': 630+11*i, 'ebitda': 750+15*i, 'cost_of_sales': 1300+10*i,
+        'tax_expense': 70, 'profit_before_tax': net(11)+70, 'assets': assets_end, 'equity': equity,
+        'parent_common_equity': equity, 'liabilities': assets_end-equity, 'current_assets': current_assets,
+        'current_liabilities': current_liabilities, 'inventory': inventory, 'receivables': receivable,
+        'payables': payable, 'purchases': 1500+10*i, 'interest_expense': 150+2*i, 'cfo': quarterly_cash,
+        'gross_capex': 180+23*i, 'basic_weighted_shares': 80+5*i, 'outstanding_shares': 100+5*i,
+        'long_debt': 1500+150*i, 'short_debt': 250+6*i, 'lease_debt': 15, 'preferred_claims': 0,
+        'noncontrolling_equity': None if i%7==0 else 45+i, 'liquid_nonoperating_investments': 20,
+        'unrestricted_cash': cash, 'free_float': D(40+i%25)/100,
+        'ordinary_dividend_per_share': 2, 'common_dividends': 30,
+        'interest_income': 350+10*i if credit else None, 'bank_interest_expense': 100+4*i if credit else None,
+        'gross_npa': 35 if credit else None, 'gross_advances': 2900+40*i if credit else None,
+        'casa_deposits': 30 if sector=='BANK' else None, 'total_deposits': 100 if sector=='BANK' else None,
+        'ape': 200+i if sector=='INSURANCE' else None, 'vnb': 45+i if sector=='INSURANCE' else None,
+        'solvency': D('1.85') if sector=='INSURANCE' else None, 'aum': 10000+200*i if sector=='ASSET_MANAGER' else None,
+        'fee_income': 100+4*i if sector=='ASSET_MANAGER' else None,
+        'constant_currency_revenue_growth': D(10+i%20)/100 if sector=='TECHNOLOGY' else None,
+        'attrition': D('0.09') if sector=='TECHNOLOGY' else None,
+        'sales_units': 133+4*i if sector in SALES_SECTORS else None,
+        'order_inflow': 550+i if sector=='INFRASTRUCTURE' else None,
+        'execution_revenue': 370 if sector=='INFRASTRUCTURE' else None,
+        'rd_expenditure': 300+i if sector=='PHARMA' else None,
+        'service_revenue': 340+6*i if sector=='TELECOM' else None,
+        'average_subscribers': 120+6*i if sector=='TELECOM' else None,
+    }
+    if not industrial:
+        for key in INDUSTRIAL_REPORTED:
+            reported[key] = None
+    results.update({f'reported_{key}':value for key,value in reported.items()})
     return results
+
+
+SALES_SECTORS = {'ENERGY', 'MATERIALS', 'AUTOMOTIVE', 'CONSUMER'}
+INDUSTRIAL_REPORTED = {'ebit', 'ebitda', 'cost_of_sales', 'inventory', 'purchases', 'lease_debt'}
+REPORTED_BY_SECTOR = {
+    **dict.fromkeys(('interest_income', 'bank_interest_expense', 'gross_npa', 'gross_advances'), {'BANK','LENDER'}),
+    **dict.fromkeys(('casa_deposits', 'total_deposits'), {'BANK'}),
+    **dict.fromkeys(('ape', 'vnb', 'solvency'), {'INSURANCE'}),
+    **dict.fromkeys(('aum', 'fee_income'), {'ASSET_MANAGER'}),
+    **dict.fromkeys(('constant_currency_revenue_growth', 'attrition'), {'TECHNOLOGY'}),
+    'sales_units': SALES_SECTORS,
+    **dict.fromkeys(('order_inflow', 'execution_revenue'), {'INFRASTRUCTURE'}),
+    'rd_expenditure': {'PHARMA'},
+    **dict.fromkeys(('service_revenue', 'average_subscribers'), {'TELECOM'}),
+}
+
+MONETARY = {
+    'market_cap', 'free_float_market_cap', 'enterprise_value', 'interest_bearing_debt', 'net_debt',
+    'working_capital', 'operating_working_capital', 'free_cash_flow', 'net_interest_income', 'reported_gross_profit',
+}
+FRACTIONS = {
+    'earnings_yield', 'dividend_yield', 'operating_cash_flow_yield', 'free_cash_flow_yield',
+    'operating_revenue_yoy', 'operating_revenue_qoq', 'net_profit_ttm_yoy',
+}
+INDUSTRIAL = {
+    'enterprise_value', 'ev_sales', 'ev_ebit', 'ev_ebitda', 'gross_margin', 'reported_gross_profit',
+    'interest_bearing_debt', 'net_debt', 'working_capital', 'operating_working_capital',
+    'current_ratio', 'quick_ratio', 'asset_turnover', 'debt_assets', 'debt_equity', 'net_debt_ebitda',
+    'interest_cover', 'inventory_turnover', 'inventory_days', 'receivable_days', 'payable_days',
+    'cash_conversion_cycle', 'free_cash_flow', 'cfo_margin', 'fcf_margin', 'cash_conversion', 'accrual_proxy',
+}
+SECTOR = {
+    'casa_ratio': {'BANK'}, 'credit_deposit_ratio': {'BANK'}, 'gnpa_ratio': {'BANK', 'LENDER'},
+    'net_interest_income': {'BANK', 'LENDER'}, 'new_business_margin': {'INSURANCE'},
+    'book_to_bill': {'INFRASTRUCTURE'}, 'rd_intensity': {'PHARMA'},
+}
+
+
+def unit(key):
+    if key.startswith('reported_'):
+        code=key.removeprefix('reported_')
+        if code in {'free_float','solvency','constant_currency_revenue_growth','attrition'}:
+            return 'fraction'
+        if code in {'basic_weighted_shares','outstanding_shares'}:
+            return 'shares'
+        if code in {'sales_units','average_subscribers'}:
+            return 'declared-unit'
+        if code=='ordinary_dividend_per_share':
+            return 'INR/share'
+        return 'INR'
+    if key in MONETARY:
+        return 'INR'
+    if key in FRACTIONS:
+        return 'fraction'
+    if key in {'basic_eps', 'book_value_per_share'}:
+        return 'INR/share'
+    if key in {'inventory_days', 'receivable_days', 'payable_days', 'cash_conversion_cycle'}:
+        return 'days'
+    if key == 'seconds_since_qualified_disclosure':
+        return 'seconds'
+    if key == 'selected_revised_fact_count':
+        return 'facts'
+    return 'ratio'
+
+
+def withholding(key, i, sector):
+    code=key.removeprefix('reported_')
+    if (key in INDUSTRIAL or code in INDUSTRIAL_REPORTED) and sector in {'BANK', 'LENDER', 'ASSET_MANAGER', 'INSURANCE'}:
+        return 'NOT_APPLICABLE'
+    if (key in SECTOR and sector not in SECTOR[key]) or (key.startswith('reported_')
+            and code in REPORTED_BY_SECTOR and sector not in REPORTED_BY_SECTOR[code]):
+        return 'NOT_APPLICABLE'
+    if key in {'pe', 'net_profit_ttm_yoy', 'dividend_payout', 'peg_ttm_yoy'} and i % 5 == 0:
+        if key == 'peg_ttm_yoy':
+            return 'MISSING_INPUT'
+        return 'INVALID_DENOMINATOR'
+    if key in {'pb', 'debt_equity'} and i % 11 == 0:
+        return 'INVALID_DENOMINATOR'
+    if key == 'price_fcf' and i % 9 and 420 - i * 15 <= 0:
+        return 'INVALID_DENOMINATOR'
+    if key == 'cash_conversion' and i % 5 == 0:
+        return 'INVALID_DENOMINATOR'
+    return 'MISSING_INPUT'
 
 
 def main():
@@ -105,14 +220,22 @@ def main():
     with localcontext() as ctx:
         ctx.prec = 60
         for row in actual:
+            assert row['factIds'] and len(set(row['factIds'])) == len(row['factIds']), row['issuer']
+            assert row['priceRevision'] == 'synthetic-observation', row['issuer']
             for key, expected in oracle(row['issuer'], row['price'], row['sector']).items():
                 checked.add(key)
                 got = row['values'].get(key)
+                contract = row['contracts'].get(key)
+                assert contract is not None, (row['issuer'], key, 'missing definition')
+                assert contract['key'] == key and contract['version'] == 'SNT05-1', (row['issuer'], key, contract)
+                assert contract['unit'] == unit(key), (row['issuer'], key, contract, unit(key))
                 if expected is None:
                     assert got is None, (row['issuer'], key, got)
+                    want = withholding(key, row['issuer'], row['sector'])
+                    assert contract['reason'] == want, (row['issuer'], key, contract['reason'], want)
                     withheld += 1
                     continue
-                assert got is not None, (row['issuer'], key, expected)
+                assert got is not None and contract['reason'] == 'NUMERIC', (row['issuer'], key, expected, contract)
                 delta = abs(D(got) - expected)
                 assert delta <= tol, (row['issuer'], key, got, expected, delta)
                 largest_absolute = max(largest_absolute, delta)
@@ -120,7 +243,7 @@ def main():
                     largest_relative = max(largest_relative, delta / abs(expected))
                 hits += 1
     report = {'decimalPrecision': 60, 'absoluteTolerance': str(tol), 'nearZeroUsesAbsoluteTolerance': True,
-              'numericComparisons': hits, 'withholdingComparisons': withheld, 'metricNames': sorted(checked),
+              'numericComparisons': hits, 'withholdingComparisons': withheld, 'metricNames': sorted(checked), 'metadataComparisons': hits + withheld,
               'maximumAbsoluteError': str(largest_absolute), 'maximumRelativeErrorOutsideNearZero': str(largest_relative)}
     (target / 'snt05-oracle.json').write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8', newline='\n')
     print(json.dumps(report))

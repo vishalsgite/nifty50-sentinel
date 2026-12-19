@@ -24,12 +24,47 @@ public final class FinancialPeriods {
 
     private final List<Statement> statements;
     private final Context context;
+    private final Cut witnessedCut;
 
     public FinancialPeriods(List<Statement> statements,Context context) {
+        this(statements,context,null);
+    }
+
+    static FinancialPeriods witnessed(List<Statement> statements,Context context,Cut cut) {
+        return new FinancialPeriods(statements,context,cut);
+    }
+
+    private FinancialPeriods(List<Statement> statements,Context context,Cut witnessedCut) {
         if(statements.size()>160||context==null||statements.stream().anyMatch(s->!context.equals(s.context()))) {
             throw new IllegalArgumentException("Mixed or unbounded financial statement series");
         }
-        this.statements=List.copyOf(statements);this.context=context;
+        this.statements=List.copyOf(statements);
+        this.context=context;
+        this.witnessedCut=witnessedCut;
+    }
+
+    FinancialPeriods asOf(Cut cut) {
+        boolean storeProvedMarketAvailability=cut.equals(witnessedCut);
+        var marketDate=LocalDate.ofInstant(cut.market(),com.zerored.sentinel.history.History.EXCHANGE_ZONE);
+        var eligible=new ArrayList<Statement>();
+        for (var statement : statements) {
+            if (statement.period().endExclusive().isAfter(marketDate)) continue;
+            var facts=new EnumMap<Code,Fact>(Code.class);
+            statement.facts().forEach((code,fact) -> {
+                if (visible(fact,cut,storeProvedMarketAvailability)) facts.put(code,fact);
+            });
+            var segments=statement.segments().stream().filter(fact -> visible(fact,cut,storeProvedMarketAvailability)).toList();
+            eligible.add(new Statement(context,statement.period(),facts,segments));
+        }
+        return new FinancialPeriods(eligible,context,storeProvedMarketAvailability?cut:null);
+    }
+
+    private static boolean visible(Fact fact,Cut cut,boolean storeProvedMarketAvailability) {
+        return fact.publicationUpper()!=null && fact.receivedAt()!=null && fact.knownAt()!=null && fact.retainUntil()!=null
+                && !fact.publicationUpper().isAfter(fact.receivedAt()) && !fact.receivedAt().isAfter(fact.knownAt())
+                && fact.publicationUpper().isBefore(cut.knowledge()) && fact.knownAt().isBefore(cut.knowledge())
+                && fact.retainUntil().isAfter(cut.knowledge())
+                && (storeProvedMarketAvailability || fact.publicationUpper().isBefore(cut.market()));
     }
 
     Frame select(LocalDate end,Target target) {
@@ -152,8 +187,8 @@ public final class FinancialPeriods {
 
     Fact latestShareCount(java.time.Instant market) {
         return statements.stream().map(s->s.fact(Code.OUTSTANDING_SHARES)).filter(java.util.Objects::nonNull)
-                .filter(f->f.input().effectiveAt()==null||!f.input().effectiveAt().isAfter(market))
+                .filter(f->f.input().effectiveAt()!=null&&!f.input().effectiveAt().isAfter(market))
                 .max(java.util.Comparator.comparing((Fact f)->f.input().effectiveAt(),
-                        java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())).thenComparing(Fact::knownAt)).orElse(null);
+                        java.util.Comparator.naturalOrder()).thenComparing(Fact::knownAt)).orElse(null);
     }
 }

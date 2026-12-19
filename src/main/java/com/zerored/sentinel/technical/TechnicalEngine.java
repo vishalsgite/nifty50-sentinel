@@ -57,6 +57,9 @@ public final class TechnicalEngine {
         final List<Long> interval = new ArrayList<>();
         final List<Long> accumulated = new ArrayList<>();
         final double open;
+        final java.time.Instant start;
+        java.time.Instant openingEnd;
+        boolean openingContiguous;
         double high,low,close,weightedPrices;
         double openingHigh = UNAVAILABLE, openingLow = UNAVAILABLE;
         long volume;
@@ -66,14 +69,20 @@ public final class TechnicalEngine {
         Session(Bar bar) {
             id=bar.sessionNumber(); shape=bar.sessionShape(); slots=bar.expectedSlots();
             open=bar.open(); high=bar.high(); low=bar.low(); close=bar.close();
+            start=bar.from();
+            openingEnd=start;
             completePath=bar.slot()==0;
+            openingContiguous=completePath;
         }
 
         void add(Bar bar,int opening) {
             if (bar.slot()!=nextSlot || slots!=bar.expectedSlots() || !shape.equals(bar.sessionShape())) completePath=false;
             nextSlot=bar.slot()+1;
             high=Math.max(high,bar.high()); low=Math.min(low,bar.low()); close=bar.close();
-            if (bar.slot()<opening) {
+            var openingBoundary=start.plusSeconds(60L*opening);
+            if (openingContiguous && bar.from().isBefore(openingBoundary)) {
+                openingContiguous=openingEnd.equals(bar.from()) && !bar.to().isAfter(openingBoundary);
+                if (openingContiguous) openingEnd=bar.to();
                 openingHigh=Double.isNaN(openingHigh)?bar.high():Math.max(openingHigh,bar.high());
                 openingLow=Double.isNaN(openingLow)?bar.low():Math.min(openingLow,bar.low());
             }
@@ -126,8 +135,9 @@ public final class TechnicalEngine {
             boolean consecutive=last!=null && last.complete() && bar.sequence()==last.sequence()+1 && (sameSegment||dailyAdjacent);
             if (!consecutive) reset();
             if (newSession) {
+                if (session!=null && bar.sessionNumber()>session.id+1) baselines.clear();
                 prior=session!=null&&session.complete()&&session.id+1==bar.sessionNumber()?session:null;
-                if (session!=null && session.complete() && session.volumeKnown) {
+                if (prior!=null && prior.volumeKnown) {
                     var baseline=new Baseline(session.shape,session.id,List.copyOf(session.interval),List.copyOf(session.accumulated));
                     if (baselines.size()==w.volumeSessions()*4) baselines.removeFirst();
                     baselines.addLast(baseline);
@@ -270,7 +280,8 @@ public final class TechnicalEngine {
             out.add(RANGE_POSITION.definition,null,(close-floor)/(ceiling-floor),floor==ceiling?INVALID_DENOMINATOR:unavailable);
             put(out,PREVIOUS_HIGH,null,prior==null?UNAVAILABLE:prior.high); put(out,PREVIOUS_LOW,null,prior==null?UNAVAILABLE:prior.low);
             put(out,PREVIOUS_CLOSE,null,previous);
-            boolean completeOpening=eligible&&!series.interval().daily()&&session.nextSlot>=w.opening();
+            boolean completeOpening=eligible&&!series.interval().daily()&&session.openingContiguous
+                    &&session.openingEnd.equals(session.start.plusSeconds(60L*w.opening()));
             double openingHigh=completeOpening?session.openingHigh:UNAVAILABLE, openingLow=completeOpening?session.openingLow:UNAVAILABLE;
             put(out,OPENING_HIGH,w.opening(),openingHigh); put(out,OPENING_LOW,w.opening(),openingLow);
             put(out,OPENING_BREAK_UP,w.opening(),ratioReturn(close,openingHigh));

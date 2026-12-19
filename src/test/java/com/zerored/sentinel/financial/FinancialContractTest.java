@@ -79,6 +79,46 @@ class FinancialContractTest {
                 .isEqualByComparingTo("9600");
     }
 
+    @Test void directPreparedValuationRespectsTheSourceTimeUpperBound() {
+        var issuer=context(4,INDUSTRIAL);
+        var quote=price(issuer,80);
+        var uncertain=new Price(quote.listing(),quote.security(),quote.issuer(),quote.value(),quote.marketAt(),
+                quote.knownAt(),quote.shareBasis(),quote.revision(),CUT.plusNanos(1000));
+        var prepared=FinancialMath.prepare(new FinancialPeriods(corpus(issuer,4),issuer),END,
+                FinancialPeriods.Target.QUARTER,new Cut(CUT,CUT));
+        assertThat(metric(prepared.evaluate(uncertain,Duration.ofSeconds(10),List.of()),"market_cap").reason())
+                .isEqualTo(Measures.Reason.UNQUALIFIED_SOURCE);
+    }
+
+    @Test void aPriceBeforeAnEffectiveSplitCannotValuePostSplitShares() {
+        var issuer = context(4, INDUSTRIAL);
+        var quote = price(issuer, 80);
+        var split = action(issuer, quote, ActionKind.SPLIT, 15, CUT.minusSeconds(1),
+                CUT.minusSeconds(1), 2, 1);
+        var prepared = FinancialMath.prepare(new FinancialPeriods(corpus(issuer, 4), issuer), END,
+                FinancialPeriods.Target.QUARTER, new Cut(CUT, CUT));
+        var staleBasis = prepared.evaluate(quote, Duration.ofSeconds(10), List.of(split));
+        for (var key : List.of("market_cap", "free_float_market_cap", "pe", "pb", "earnings_yield", "dividend_yield", "enterprise_value")) {
+            assertThat(metric(staleBasis, key).value()).as(key).isNull();
+            assertThat(metric(staleBasis, key).reason()).as(key).isEqualTo(Measures.Reason.INCOMPATIBLE_BASIS);
+        }
+    }
+
+    @Test void reusablePreparationExcludesFinancialFactsAtTheExclusiveWitnessBoundary() {
+        var issuer = context(4, INDUSTRIAL);
+        var statements = new java.util.ArrayList<>(corpus(issuer, 4));
+        var latest = statements.removeLast();
+        var facts = new java.util.EnumMap<Code, Fact>(latest.facts());
+        var sales = facts.get(Code.OPERATING_REVENUE);
+        facts.put(Code.OPERATING_REVENUE, new Fact(sales.id(), sales.predecessor(), sales.filingId(), sales.input(),
+                sales.normalized(), sales.publicationUpper(), sales.receivedAt(), CUT, sales.document(), sales.retainUntil()));
+        statements.add(new Statement(issuer, latest.period(), facts, latest.segments()));
+        var result = FinancialMath.calculate(new FinancialPeriods(statements, issuer), END,
+                FinancialPeriods.Target.QUARTER, new Cut(CUT, CUT), price(issuer, 80), Duration.ofSeconds(10), List.of());
+        assertThat(metric(result, "reported_operating_revenue").value()).isNull();
+        assertThat(result.factIds()).doesNotContain(sales.id());
+    }
+
     @Test void sharesRespectKnownCorporateActionsAndWithholdComplexSuccessions() {
         var c=context(4,INDUSTRIAL);
         var p=price(c,80);
@@ -89,6 +129,34 @@ class FinancialContractTest {
         var start=new Cut(CUT,CUT);
         assertThat(ValuationMath.shares(raw,p,start,List.of(bonus,split,late)).shares()).isEqualByComparingTo("300");
         assertThat(ValuationMath.shares(raw,p,new Cut(CUT,CUT.plusSeconds(11)),List.of(bonus,split,late)).reason())
+                .isEqualTo(Measures.Reason.UNRESOLVED_ACTION);
+    }
+
+    @Test void contemporaneousActionsPermitPostSplitPriceAndOnlyApplyEffectiveFreeFloat() {
+        var issuer=context(4,INDUSTRIAL);
+        var price=price(issuer,80);
+        var cut=new Cut(CUT,CUT);
+        var split=action(issuer,price,ActionKind.SPLIT,20,CUT.minusSeconds(3),CUT.minusSeconds(3),2,1);
+        var floatTerms=new ActionTerms(null,null,null,null,null,null,null,null,null,new BigDecimal("0.33"));
+        var floatChange=new CorporateAction(new UUID(32,21),1,null,ActionKind.FREE_FLOAT_CHANGE,ActionStatus.EFFECTIVE,
+                issuer.issuer(),price.security(),CUT.minusSeconds(4),CUT.minusSeconds(4),CUT.minusSeconds(4),
+                END,END,"fixture-float",floatTerms);
+        var prepared=FinancialMath.prepare(new FinancialPeriods(corpus(issuer,4),issuer),END,FinancialPeriods.Target.QUARTER,cut);
+        var result=prepared.evaluate(price,Duration.ofSeconds(10),List.of(split,floatChange));
+        assertThat(metric(result,"market_cap").value()).isEqualByComparingTo("19200");
+        assertThat(metric(result,"free_float_market_cap").value()).isEqualByComparingTo("6336");
+        assertThat(result.actionEvidence()).contains(floatChange.id()+"/1");
+        assertThat(metric(result,"dividend_yield").reason()).isEqualTo(Measures.Reason.INCOMPATIBLE_BASIS);
+    }
+
+    @Test void aDateOnlyShareActionWithholdsUntilItsContemporaneousBasisIsKnown() {
+        var issuer=context(4,INDUSTRIAL);
+        var price=price(issuer,80);
+        var issued=fact(input(Code.OUTSTANDING_SHARES,100),issuer,1);
+        var day=LocalDate.ofInstant(CUT,com.zerored.sentinel.history.History.EXCHANGE_ZONE);
+        var announced=new CorporateAction(new UUID(32,22),1,null,ActionKind.SPLIT,ActionStatus.CONFIRMED,
+                issuer.issuer(),price.security(),RELEASE,RELEASE,null,day,day,"fixture-date-only",null);
+        assertThat(ValuationMath.shares(issued,price,new Cut(CUT,CUT),List.of(announced)).reason())
                 .isEqualTo(Measures.Reason.UNRESOLVED_ACTION);
     }
 

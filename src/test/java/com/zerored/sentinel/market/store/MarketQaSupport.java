@@ -75,6 +75,12 @@ final class MarketQaSupport implements AutoCloseable {
     static ConfigurableApplicationContext start(String schema, Path files, Map<String,Object> settings,
             org.springframework.context.ApplicationContextInitializer<org.springframework.context.support.GenericApplicationContext>
                     fixture) {
+        return start(schema,files,settings,fixture,WebApplicationType.NONE);
+    }
+
+    static ConfigurableApplicationContext start(String schema, Path files, Map<String,Object> settings,
+            org.springframework.context.ApplicationContextInitializer<org.springframework.context.support.GenericApplicationContext>
+                    fixture, WebApplicationType webType) {
         String url = System.getenv("SENTINEL_IT_DB_URL");
         if (url == null || !url.matches("jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{2,5}/sentinel_it_[a-f0-9]{12}")
                 || !schema.matches("sentinel_snt02_[a-f0-9]{32}")) {
@@ -99,7 +105,7 @@ final class MarketQaSupport implements AutoCloseable {
         properties.putAll(settings);
         var app = new SpringApplication(SentinelApplication.class);
         app.setAdditionalProfiles("integration");
-        app.setWebApplicationType(WebApplicationType.NONE);
+        app.setWebApplicationType(webType);
         app.addInitializers(c -> c.getEnvironment().getPropertySources().addFirst(new MapPropertySource("owned-market-fixture",properties)));
         app.addInitializers(fixture);
         return app.run();
