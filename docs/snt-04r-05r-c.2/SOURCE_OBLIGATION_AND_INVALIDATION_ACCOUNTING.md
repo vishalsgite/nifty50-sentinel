@@ -1,0 +1,11 @@
+# Source obligation and invalidation accounting
+
+V14 checkpoints a market source and its eligible work in the same SQL statement. LIVE and PRICE each retain a status after that lane checks a witness. `QUEUED` means the source changed at least one work row. `COALESCED` indicates an eligible source that did not create a new row in that page. `UNQUALIFIED`, `EXPIRED` and `SOURCE_UNAVAILABLE` preserve the remaining source dispositions. SQL retains checked flags from earlier versions. A checked flag with a null disposition is pre-V14 evidence whose exact classification is unavailable. For a LIVE source, a source status can summarize up to three intervals. The work table and immutable outcome ledger account for the interval keys and generations separately.
+
+Use the lane flags independently of current work. A zero-row queue does not establish source completeness. Current work is classified as ready, leased, future or terminal. Archived events are generation records, so the same logical cut may have supersession and completion. Rows with a persisted timestamp and no knowledge witness remain separately measurable. History and filings still use their existing source marks, so source-level disposition coverage outside LIVE and PRICE remains partial.
+
+The V14 trigger records changes in generation even when the source ID matches. Grant validity is checked at claim, repair freeze or transfer, result persistence and acknowledgement. An unwitnessed revision can only be published under the same grant that allowed its persistence. When another attempt reaches that series after revocation, the earlier pending branch retains its payload and predecessor with an abandonment timestamp. The replacement can reference the previous published result. Published history retains its original knowledge time.
+
+Pending work guards, expectation withdrawal and retained source expiry still apply at their existing boundaries. Generalized invalidation and repair after reference, listing, calendar or corporate-action supersession, market withdrawal and expiry/purge remain incomplete. Independent lane scheduling does not by itself close those input lifecycles. An audit of sources marked before V14 must keep that limitation visible.
+
+[Independent lifecycle findings](INDEPENDENT_FINDINGS_AND_DISPOSITION.md) · [Source and work aggregates](evidence/results.json)

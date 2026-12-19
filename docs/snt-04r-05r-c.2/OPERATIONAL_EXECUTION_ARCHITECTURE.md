@@ -1,0 +1,9 @@
+# Operational execution architecture
+
+The former service invoked market discovery, historical and financial discovery, result witnessing, expiry and up to 16 calculations from the same fixed-delay tasks. The new dispatcher uses independent market discovery tasks for LIVE and PRICE, a separate source coordinator for the bounded historical and financial intake hooks, and a separate witness and expiry runner. Coordinator operations share a bounded semaphore. Connection demand and hardware still matter because the lanes use the existing Hikari pool and PostgreSQL.
+
+The default execution budget reserves one worker for LIVE roots, one for PRICE and two for background HISTORY, FINANCIAL and deferred LIVE repair pages. Background jobs yield after one bounded claim per poll. A fresh LIVE worker rebuilds the base slot and persists the root at its frozen cut. If descendants or a completed-session ratio remain, it transfers the existing fenced work key to the background generation. A new source generation or grant routes the key back through the root. Background repair starts from the recorded exclusive knowledge cut and resumes at the persisted keyset cursor. Each of these internal tasks belongs to Sentinel.
+
+Existing inline witnesses preserve root and repair ordering. The independent runner witnesses persisted results after a retry or restart. This release still pays the cost of inline witnesses and full input assembly on the hot path. It measures handler, coordination and claim timing with fixed stage and lane labels, and records new revision persistence time to distinguish write-to-witness latency. Existing receipt, market-journal, work-generation and input-cut clocks remain available for independent SQL checks.
+
+[Work and source accounting](SOURCE_OBLIGATION_AND_INVALIDATION_ACCOUNTING.md) · [Deployment bounds](INSTALLER_CONFIGURATION_CONTRACT.md)

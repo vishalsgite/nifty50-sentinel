@@ -27,3 +27,5 @@ The addendum uses the existing observation/security clock index and existing tec
 V9–V11 repair, source-marker, batch dispatch and optional synthetic annualization settings are described in the [current Installer inventory](../snt-04r-05r-c/INSTALLER_CONFIGURATION_CHANGES.md).
 
 The [C.1 Installer inventory](../snt-04r-05r-c.1/INSTALLER_AND_ROADMAP.md) specifies grant restoration, reconciliation markers and expectation evidence for the successor stack.
+
+The [C.2 installer contract](../snt-04r-05r-c.2/INSTALLER_CONFIGURATION_CONTRACT.md) and [machine-readable inventory](../snt-04r-05r-c.2/installer.json) describe V14 and supersede the worker layout and bounds documented for the V8 release.

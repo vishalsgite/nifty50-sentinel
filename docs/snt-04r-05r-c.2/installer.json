@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "migration": 14,
+  "scope": "SYNTHETIC",
+  "previousInventory": "../snt-04r-05r/installer.json",
+  "requiresRestart": true,
+  "defaultAutomaticActivation": false,
+  "connectionBudget": {
+    "property": "spring.datasource.hikari.maximum-pool-size",
+    "minimumOtherConnections": 2,
+    "minimumIncludes": [
+      "sentinel.calculations.workers",
+      "sentinel.calculations.background-workers",
+      "sentinel.calculations.coordination-concurrency"
+    ]
+  },
+  "configuration": {
+    "sentinel.calculations.workers": {
+      "default": 2,
+      "min": 2,
+      "max": 4
+    },
+    "sentinel.calculations.background-workers": {
+      "default": 2,
+      "min": 1,
+      "max": 4
+    },
+    "sentinel.calculations.coordination-concurrency": {
+      "default": 2,
+      "min": 1,
+      "max": 4
+    },
+    "sentinel.calculations.reconciliation-poll": {
+      "default": "250ms",
+      "min": "50ms",
+      "max": "10s"
+    },
+    "sentinel.calculations.batch": {
+      "default": 16,
+      "min": 1,
+      "max": 100,
+      "scope": "fresh"
+    },
+    "sentinel.calculations.market-reconcile-page": {
+      "default": 256,
+      "min": 1,
+      "max": 1024
+    }
+  },
+  "ownership": [
+    "owned PostgreSQL schema",
+    "existing Hikari pool",
+    "existing Kafka durability and observer"
+  ],
+  "schemaObjects": [
+    "calculation_work.background_generation",
+    "calculation_work.background_grant_id",
+    "calculation_work.repair_grant_id",
+    "calculation_revision.dispatch_grant_id",
+    "calculation_revision.publication_abandoned_at",
+    "calculation_revision.persisted_at",
+    "calculation_predecessor_publishing",
+    "market_outbox.live_calculation_disposition",
+    "market_outbox.price_calculation_disposition",
+    "calculation_work_transition",
+    "reconcile_witnessed_market"
+  ],
+  "observationMetrics": [
+    "sentinel.calculation.source.checked",
+    "sentinel.calculation.coordination.delayed",
+    "sentinel.calculation.coordination",
+    "sentinel.calculation.handler",
+    "sentinel.calculation.due.to.claim"
+  ]
+}

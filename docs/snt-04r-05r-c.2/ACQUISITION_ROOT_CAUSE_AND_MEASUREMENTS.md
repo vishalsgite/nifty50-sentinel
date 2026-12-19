@@ -1,0 +1,20 @@
+# Acquisition root cause and measurements
+
+The corrected transport-epoch and frame-number harness ran on the unchanged published C.1 package. The verified baseline seal was `6bbc351aad65eb71a9e9f24c109011e657501a8eca5c4293b288879d15c95f20`. Docker exposed 12 logical processors and 8,162,918,400 bytes of memory. No explicit per-container CPU or memory limit was set in these fixtures. The PostgreSQL and Kafka images were digest-pinned and the fixture stores were isolated. The capacity harness retained the existing 920 s event offset for comparison. The stage clock for acquisition starts at observed ingress.
+
+| Baseline mode at 250/sec for 95 s | Scheduled to emit p99, ms | Receipt to normalization start p99, ms | Normalization p99, ms | SQL transaction p99, ms | SQL to Kafka acknowledgement p99, ms | Combined independent visibility p99, ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Acquisition | 35.608 | 26.324 | 0.423 | 36.831 | 55.218 | 138.550 |
+| Full analytics and history | 35.349 | 40.264 | 0.502 | 57.556 | 69.722 | 190.996 |
+
+Across both 250 and 500/sec arms, 55,500 offers resolved to 51,234 accepted and 4,266 intended duplicates. Rejected, missing and unseen Kafka counts were zero. The historical failure included 2,783 `FENCED` and 69 `NOT_DISPATCHED` receipts. Fencing can arise at the gateway or the durable journal. Dispatch eligibility is checked by the normalizer. The baseline repeat did not reproduce a disruption on either path. The available data do not isolate the cause of the earlier transport failure.
+
+On the unchanged full workload, the leading `pg_stat_statements` groups included outbox-related queries at 8.70 s across 1,115 calls, candle queries at 6.28 s across 1,115 calls, and work queries at 1.59 s across 215 calls. These are database execution totals. They omit client pool wait, checkpoint overlap, network and observer wait. Resource artifacts carry WAL, checkpoint and I/O snapshots. No causal result supports changing owner fencing, transaction durability or Kafka acknowledgement. The candidate preserves these acquisition contracts.
+
+## Extended candidate profile
+
+During the 150-second full candidate run, receipt-to-normalization-start rose to 59.78 ms p99 and the SQL transaction reached 88.50 ms p99. Receipt-to-SQL was 151.68 ms p99, receipt-to-the-independent-Kafka-observer was 242.45 ms p99, and combined independent visibility reached 278.13 ms. The matching 95-second full run measured 35.03, 44.12, 92.60, 152.03 and 172.14 ms at the same boundaries. These percentiles describe different populations and cannot be added.
+
+The extended SQL profile attributes 25.66 s across 8,505 owner-row shared-lock statements and 9.55 s across 5,094 owner-row update-lock statements. Candle source and live-prefix queries account for another 10.26 s and 9.58 s respectively. The reconciliation function and its nested SQL report 8.29 s and 7.63 s for the same 1,227 calls. The latter measurements overlap. WAL grew by 335,697,047 bytes during the extended interval, which included one requested checkpoint completion. The full checkpoint write time may include work started in a prior interval. A different bounded runtime snapshot found 16 idle client sessions, one active statement and no visible lock waiter at that instant. The machine had approximately 1.5 GiB free during that sample. Owner-row timing and slower SQL stages establish where to investigate further. One of four bounded repeat snapshots caught two active acquisition owner queries waiting for transaction-ID and tuple locks. This independently establishes owner-row contention during the workload. These snapshots do not quantify its share of the latency tail or isolate locking, storage, pool wait or host scheduling as a sole cause. The harness's parent-relation size does not include TimescaleDB chunks. The storage evidence reports observed WAL and Kafka growth separately.
+
+[Sanitized measurements and resource totals](evidence/results.json) · [Prior failed runs and source calibration](../snt-04r-05r-c.1/OPERATIONAL_FRESHNESS.md)

@@ -1,0 +1,7 @@
+# Incremental technical and financial state
+
+LIVE roots are independently scheduled from their deferred repair descendants. Transfer preserves the source generation, grant, frozen knowledge cutoff and cursor. This separates repair execution from the current cut. The root still reconstructs its candle from the journal, reads the qualified live or historical prefix, resolves reference and calendar evidence, and runs the technical engine. The live prefix query still verifies every candle input ID against the retained observation, listing and reference authority. A rebuilt result continues to carry that lineage.
+
+The packaged workload uses the existing financial assembly and point-in-time market-price selection. PRICE work now has its own executor. It still selects filings, actions and market evidence, and uses the current `FinancialMath.prepare` for each reprice. The existing prepared object fixes its input cut, including cut-sensitive disclosure fields. Durable incremental technical checkpoints and a qualified reusable financial prepared-state cache remain open. Qualification needs full independent batch parity after restart, corrections, withdrawals and changes in reference or source permission. For repricing, this also requires the disclosure age, actual release lineage and historical valuations to be reevaluated at the fresh cut.
+
+[Technical mathematical closure](../snt-04r-05r-c/MATHEMATICAL_CLOSURE.md) · [Numerical and operational scope](MATHEMATICAL_ASSEMBLY_QUALIFICATION.md)
