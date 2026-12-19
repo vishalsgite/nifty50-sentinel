@@ -25,3 +25,5 @@ The [underlying SNT-05 matrix](../snt-05/ACCEPTANCE_MATRIX.md) retains the origi
 | 21–23 Regression, required evidence and report | Partial | See the [pipeline report](OPERATIONAL_PIPELINE_QUALIFICATION.md), [durability report](RECOVERY_AND_DURABILITY_REPORT.md) and [findings](SNT_04R_05R_INDEPENDENT_FINDINGS.md). |
 
 **SNT-05R partially verified. Independent re-review and remaining engineering are required.**
+
+[Quantitative addendum acceptance and SNT-06 prerequisite](QUANTITATIVE_ADDENDUM_ACCEPTANCE.md)

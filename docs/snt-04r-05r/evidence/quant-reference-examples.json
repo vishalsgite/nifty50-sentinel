@@ -1,0 +1,59 @@
+{
+  "baseline_theoretical_INR": 231.91014945356255,
+  "baseline_IV_fraction": 0.09277283119779023,
+  "baseline_IV_residual_INR": 0.0,
+  "p9_repriced_nominal_iterations_INR": [
+    166.6498103218437,
+    151.23903776460975,
+    151.09043369993014
+  ],
+  "effective_spot_INR": 25823.00764748211,
+  "effective_forward_INR": 25855.21804425585,
+  "theoretical_surface_greeks": {
+    "delta": 0.5280609685948866,
+    "gamma": 0.0007368290858343556,
+    "theta_per_calendar_day": -17.755983767071648,
+    "vega_per_percentage_point": 14.32880233219796,
+    "rho_per_percentage_point": 2.5885952120025872,
+    "vanna_per_percentage_point": -0.001316535257018189,
+    "volga_per_percentage_point_squared": 0.0033370261240675656,
+    "charm_per_calendar_day": -0.0020010461132419313
+  },
+  "market_fitted_greeks": {
+    "delta": 0.5411976345947446,
+    "gamma": 0.0011879259480806494,
+    "theta_per_calendar_day": -11.947032213712834,
+    "vega_per_percentage_point": 14.287691050887476,
+    "rho_per_percentage_point": 2.669807383458726,
+    "vanna_per_percentage_point": -0.0038753546478126344,
+    "volga_per_percentage_point_squared": 0.014435229784810707,
+    "charm_per_calendar_day": -0.0029322054222446674
+  },
+  "p10_11_exact_changes_INR": [
+    27.320847070241143,
+    -25.480075457418934,
+    28.66346090022489,
+    -28.649864416922355,
+    -18.34705649758871,
+    -1.0332291290324065,
+    3.1878523597752064
+  ],
+  "p24_exact_after_INR": [
+    265.924976542663,
+    186.1518628417507
+  ],
+  "p25_fitted_IV_fraction": 0.10531298340424292,
+  "p25_fitted_greeks": {
+    "delta": 0.5786478190694062,
+    "gamma": 0.0010488930003033632,
+    "theta_per_calendar_day": -13.455787161821407,
+    "vega_per_percentage_point": 13.851792315383125,
+    "rho_per_percentage_point": 2.751982250899439,
+    "vanna_per_percentage_point": -0.006838557002389009,
+    "volga_per_percentage_point_squared": 0.04805407557658989,
+    "charm_per_calendar_day": 0.00047074230694574645
+  },
+  "p25_IV_residual_INR": -3.694822225952521e-13,
+  "p25_midpoint_INR": 186.89999999999998,
+  "p25_unverifiable_microprice": "missing bid and ask quantities"
+}

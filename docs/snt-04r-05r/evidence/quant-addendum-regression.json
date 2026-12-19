@@ -1,0 +1,72 @@
+{
+  "reviewedBaseline": "f49439d5c7d8dee9900a4f6baf137b8928619a79",
+  "implementationRevision": "a642d3d2ae0f73da56401cd26b8456cdababb4c4",
+  "technicalRegistryDefinitions": 116,
+  "scope": "broker-free synthetic fixtures and offline reference audit",
+  "source": {
+    "pages": 29,
+    "filename": "Indian Options Pricing, Analytics & Strategy Engine Specification.pdf",
+    "version": "No explicit version; PDF metadata 2026-11-14T02:27:37Z",
+    "sha256": "0ad46e829a99b3047ec22158a9066052a430ebac12e95a1f72c7ef934501f2d9"
+  },
+  "documentInventory": {
+    "pdf": 173,
+    "snt00": 8,
+    "technical": 32,
+    "run": 25,
+    "partial": 4,
+    "missing": 3,
+    "later": 39,
+    "sentinelLater": 15
+  },
+  "discrepancyGroups": 10,
+  "definitionsAdded": {
+    "total": 13,
+    "volatilityAndVariance": 6,
+    "bookAndTradeQuality": 7,
+    "bookDefinitionsIndependentlyVerifiedAndPublishedByPackagedFixture": 7
+  },
+  "defaultRegression": {
+    "passed": 110,
+    "failed": 0,
+    "skipped": 0
+  },
+  "focusedDatabaseRegression": {
+    "passed": 2,
+    "initialAttemptSetupFailed": 2,
+    "reason": "Dedicated sentinel_intelligence database fixture was absent; reran with required isolated database."
+  },
+  "packaged": {
+    "passed": 1,
+    "postgres": "16.15",
+    "timescale": "2.31.0",
+    "broker": "Pinned Kafka container",
+    "implementationRevision": "a642d3d2ae0f73da56401cd26b8456cdababb4c4",
+  "technicalRegistryDefinitions": 116,
+  "scope": "fresh loopback containers and sealed packaged Sentinel",
+    "acceptedSqlIds": 102,
+    "readCommittedKafkaIds": 102,
+    "missingOrDuplicateIdentities": 0,
+    "initialTechnicalCuts": 150,
+    "syntheticBookSubjects": 50,
+    "durableBookBlocks": 50,
+    "independentBookChecks": 450,
+    "initialFilings": 50,
+    "valuationSubjects": 50,
+    "lateCandleLinkedSuccessors": 3,
+    "linkedMissingBarRepair": true,
+    "linkedFilingRestatement": true,
+    "authenticatedExplanation": true,
+    "elapsedTestSeconds": 27.75
+  },
+  "currentPerformance": {
+    "matchedRerun": false,
+    "reason": "This rerun verifies operational correctness and reconciliation, without a matched traffic benchmark. Earlier combined p99 miss remains."
+  },
+  "status": {
+    "snt04r": "PARTIAL",
+    "snt05r": "PARTIAL",
+    "snt06": "BLOCKED",
+    "snt07": "NOT STARTED"
+  }
+}

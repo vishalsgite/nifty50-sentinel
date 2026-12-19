@@ -12,10 +12,14 @@ V8 adds `calculation_dispatch_grant` and `calculation_work` to the Sentinel sche
 | `sentinel.calculations.poll` | 250ms | Validated 50ms–10s. |
 | `sentinel.calculations.retry` | 1s | Validated base delay 100ms–30s with a capped multiplier. |
 | `sentinel.calculations.lease` | 45s | Claim lease, validated 20s–5m. |
-| `sentinel.calculations.history-days` | 20 | Explicit depth for default historical calculation initialization, validated 0–366. |
+| `sentinel.calculations.history-days` | 20 | Depth in calendar days for default historical intraday initialization, validated 0–366. |
+| `sentinel.calculations.daily-history-days` | 120 | Daily history initialization span in calendar days, validated 1–366. Presence of sufficient qualified sessions determines warmup. |
+| `sentinel.technical.daily-volatility` | 5, 10, 20, 30, 60 | Up to 16 unique daily sample lookbacks between 2 and 512. Configured values outside the available coverage remain withheld. |
 | `sentinel.calculations.maximum-snapshots` | 20000 | Per-bucket reconstruction limit, validated 1–200000. |
 | `sentinel.calculations.valuation-cadence` | 5s | Whole seconds, validated 1–300. |
 
 Use the existing owned durable PostgreSQL configuration, existing Kafka acquisition configuration and existing Micrometer infrastructure. Grant writers need the existing schema privileges plus register/work read and write rights. Preserve work rows and lease evidence during recovery. The grant expires with the synthetic fixture authority and work cannot outlive input retention. Grants allow sources to queue work during a worker restart. Configure bearer tokens through the existing secret mechanism. The default profile leaves real acquisition and financial providers disabled.
 
 [Migration source](../../src/main/resources/db/migration/V8__fixture_calculation_work.sql) · [Technical settings](../snt-04/DATABASE_AND_INSTALLER_INVENTORY.md) · [Financial settings](../snt-05/DATABASE_AND_INSTALLER_INVENTORY.md)
+
+The addendum uses the existing observation/security clock index and existing technical ledger. A book block attaches to a technical one-minute result. The result inherits the earliest applicable source expiry, and V1–V8 remain intact. [Formula catalogue](MATHEMATICAL_FORMULA_CATALOGUE.md)

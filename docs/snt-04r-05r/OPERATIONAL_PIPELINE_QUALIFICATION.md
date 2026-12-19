@@ -24,3 +24,7 @@ The historical job test admitted input through the loopback fixture, published a
 Open items include broad calendar and reference invalidation, unmaterialized or long-range recursive correction dispatch, expired source propagation, application deadlocks and compound fault scenarios, end-to-end latency across all observation tiers and independent numerical coverage beyond the checked populations.
 
 [Correction and recovery](RECOVERY_AND_DURABILITY_REPORT.md) · [Matched measurements](MATCHED_CONCURRENT_PERFORMANCE.md) · [Installer inventory](INSTALLER_CALCULATION_WORK.md)
+
+## Quantitative addendum rerun
+
+The packed fixture also verified durable FULL book blocks for all 50 listing identities at the completed one-minute cut, using each observation ID from the accepted journal. The automatic calculation result keeps the book block separate from rolling bar measures. The comparison samples nine values per listing. [Audit and independent comparison](FORMULA_LEVEL_ORACLE_VERIFICATION.md)
