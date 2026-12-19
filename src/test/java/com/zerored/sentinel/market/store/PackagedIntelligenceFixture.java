@@ -326,7 +326,7 @@ public final class PackagedIntelligenceFixture {
                         Integer.class,cut.atOffset(java.time.ZoneOffset.UTC));
                 var qualifiedBook=sql.queryForObject("SELECT count(DISTINCT subject)"+cohort
                         +" AND EXISTS (SELECT 1 FROM jsonb_array_elements(payload#>'{snapshot,measures}') m"
-                        +" WHERE m#>>'{definition,key}'='spread' AND (m->>'value')::numeric=0.20)",
+                        +" WHERE m#>>'{definition,key}'='spread' AND abs((m->>'value')::numeric-0.20)<=1e-10)",
                         Integer.class,cut.atOffset(java.time.ZoneOffset.UTC));
                 var expectedSeen=sql.query("SELECT id FROM "+seed.table("market_observation"),(rs,n)->rs.getObject(1,UUID.class));
                 var stages=sql.queryForList("SELECT r.column1 AS subject,EXTRACT(epoch FROM o.source_available_at-?::timestamptz)*1000 AS sql_ms,"
