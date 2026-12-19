@@ -106,7 +106,10 @@ public class BasketAssembly {
                     &&m.primaryListing().status()==ListingStatus.ACTIVE,"IDENTITY_OR_LISTING_CHANGED");
             var changes=references.actions(universe.cut(),m.securityId());
             require(changes.status()==AVAILABLE,"ACTION_AUTHORITY_MISSING");
-            for (var action:changes.data()) {
+            var heads=new HashMap<UUID,CorporateAction>();
+            for (var action:changes.data()) if (action.publishedThrough().isBefore(k))
+                heads.merge(action.id(),action,(a,b)->a.revision()>b.revision()?a:b);
+            for (var action:heads.values()) {
                 if (action.status()==ActionStatus.WITHDRAWN) continue;
                 require(action.effectiveAt()!=null,"UNRESOLVED_ACTION");
                 if (action.effectiveAt().isAfter(u)) continue;
@@ -157,7 +160,47 @@ public class BasketAssembly {
         return new BasketState(BasketMath.VERSION,request.profile(),source.id(),source.available(),cut,t,snapshot.referenceEdition(),
                 universe.provenance().sha256(),snapshot.taxonomy(),snapshot.taxonomyVersion(),settings.calendarSha256(),
                 weights,config,times.until,left,right,skew(lineage,true,left),skew(lineage,false,right),
-                Map.copyOf(counts),List.copyOf(lineage),result,matrix,List.copyOf(panelIds),context,"HISTORICAL_OBSERVATION_ONLY");
+                Map.copyOf(counts),participation(lineage,result,u),List.copyOf(lineage),result,matrix,List.copyOf(panelIds),context,"HISTORICAL_OBSERVATION_ONLY");
+    }
+
+    private Map<String,Participation> participation(List<Lineage> rows,BasketMath.Result result,Instant market) {
+        var output=new TreeMap<String,Participation>();
+        var weights=new HashMap<UUID,BigDecimal>();
+        for (var name:result.companies()) weights.put(name.input().listing(),name.weight());
+        for (String key:List.of("momentum","sma_distance")) {
+            var periods=key.equals("momentum")?settings.momentum():settings.averages();
+            for (int period:periods) {
+                String signal=key+"/"+period;
+                int[] counts=new int[3];
+                BigDecimal[] mass={BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO};
+                boolean known=!weights.containsValue(null);
+                for (var row:rows) {
+                    var minute=row.technical().get("MINUTE");
+                    if (minute==null||!minute.market().equals(market)||!"ELIGIBLE".equals(row.endStatus())) continue;
+                    var number=minute.participation().get(signal);
+                    if (number==null) continue;
+                    int i=1+number.signum();
+                    counts[i]++;
+                    if (known) mass[i]=mass[i].add(weights.get(row.listing()));
+                }
+                output.put(signal,new Participation(counts[0]+counts[1]+counts[2],counts[2],counts[0],counts[1],
+                        known?mass[0].add(mass[1]).add(mass[2]):null,known?mass[2]:null,
+                        known?mass[0]:null,known?mass[1]:null));
+            }
+        }
+        return Map.copyOf(output);
+    }
+
+    boolean retained(BasketState state,Instant now) {
+        if (!now.isBefore(settings.fixtureExpiresAt())||!state.calendarHash().equals(settings.calendarSha256())) return false;
+        var bound=state.policy().maxAgeSeconds();
+        var known=state.cut().knowledge();
+        return sameRevision(state.indexStart(),technical.indexAnchor(state.start(),known,bound))
+                &&sameRevision(state.indexEnd(),technical.indexAnchor(state.cut().market(),known,bound));
+    }
+
+    private static boolean sameRevision(IndexAnchor saved,IndexAnchor current) {
+        return saved==null||current!=null&&saved.revision().equals(current.revision())&&saved.known().equals(current.known());
     }
 
     private Dependence.Matrix panel(ReferenceQuery.Response<List<Member>> universe,Cut cut,BasketMath.Result result,

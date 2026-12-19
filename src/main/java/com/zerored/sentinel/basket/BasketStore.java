@@ -96,6 +96,14 @@ public class BasketStore {
         });
     }
 
+    int purgeExpired() {
+        return jdbc.update("""
+                DELETE FROM %1$sbasket_fixture_revision WHERE id IN (
+                    SELECT id FROM %1$sbasket_fixture_revision WHERE retain_until<=clock_timestamp()
+                    ORDER BY retain_until LIMIT 64 FOR UPDATE SKIP LOCKED)
+                """.formatted(prefix));
+    }
+
     public boolean witness(UUID id) {
         if (TransactionSynchronizationManager.isActualTransactionActive())
             throw new IllegalStateException("Basket publication requires committed inputs");
@@ -116,7 +124,7 @@ public class BasketStore {
                 rs.getObject(2,OffsetDateTime.class).toInstant(),
                 ReferenceFormat.mapper().readValue(rs.getString(3),BasketState.class)),id,sql(before))
                 .stream().findFirst().orElse(null);
-        if (row==null||input(row.state().companyRevision(),before)==null) return null;
+        if (row==null||input(row.state().companyRevision(),before)==null||!assembly.retained(row.state(),clock.now())) return null;
         return row;
     }
 }

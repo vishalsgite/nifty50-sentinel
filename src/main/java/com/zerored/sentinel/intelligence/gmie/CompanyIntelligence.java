@@ -54,6 +54,8 @@ public class CompanyIntelligence {
                     count++;
                     if (Set.of("interval_volume","interval_rvol","rvol").contains(key))
                         signals.put(key,row.path("value").decimalValue());
+                    if (Set.of("sma_distance","momentum").contains(key)&&row.path("window").isNumber())
+                        signals.put(key+"/"+row.path("window").asInt(),row.path("value").decimalValue());
                 } else reasons.merge(row.path("reason").asString("UNAVAILABLE"),1,Integer::sum);
             }
             return new Feature(value.id(),value.marketCut(),value.inputCut(),value.knownAt(),count,

@@ -181,6 +181,17 @@ public final class PackagedIntelligenceFixture {
                             Duration.ofSeconds(90),"all three closed intervals for each listing");
                     await(()->size(sql,"SELECT count(*) FROM "+work+" WHERE kind IN ('LIVE','PRICE','FINANCIAL')")==0,
                             Duration.ofSeconds(75),"automatic obligations drained");
+                    assertThat(size(sql,"SELECT count(*) FROM "+seed.table("market_outbox")
+                            +" WHERE durable_seen_at IS NOT NULL AND live_calculation_checked AND price_calculation_checked")).isEqualTo(150);
+                    var outcomes=seed.table("calculation_work_outcome");
+                    assertThat(size(sql,"SELECT count(*) FROM "+outcomes
+                            +" WHERE disposition NOT IN ('COMPLETED','SUPERSEDED')")).isZero();
+                    assertThat(size(sql,"SELECT count(DISTINCT (subject,variant,market_cut)) FROM "+outcomes
+                            +" WHERE kind='LIVE' AND disposition='COMPLETED'")).isEqualTo(250);
+                    assertThat(size(sql,"SELECT count(DISTINCT subject) FROM "+outcomes
+                            +" WHERE kind='FINANCIAL' AND disposition='COMPLETED'")).isEqualTo(50);
+                    assertThat(size(sql,"SELECT count(DISTINCT (subject,market_cut)) FROM "+outcomes
+                            +" WHERE kind='PRICE' AND disposition='COMPLETED'")).isEqualTo(150);
                     var combined=gmie.verify(seed,http,root,operator,reader,cut);
                     var original=BasketPackage.verify(app,seed,root,http,reader,operator,combined,cut,last);
                     heartbeat.shutdownNow();
