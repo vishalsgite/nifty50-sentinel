@@ -92,6 +92,48 @@ def oracle(i, price, sector):
         'book_to_bill': dec(550 + i) / 370 if sector == 'INFRASTRUCTURE' else None,
         'rd_intensity': dec(300 + i) / sales(11) if sector == 'PHARMA' else None,
     }
+    weighted = 80 + 5*i
+    q_ebit = dec(630 + i*11)
+    q_ebitda = dec(750 + i*15)
+    q_operating = dec(800 + i*11)
+    old_ttm_sales = sum(sales(q) for q in range(4,8))
+    profit_before_tax = net(11)+70
+    profit_growing = net(10)>0 and net(9)>0
+    results.update({
+        'gross_profit_qualified': sales(11)-(1300+10*i) if industrial else None,
+        'ebitda_qualified': q_ebitda if industrial else None,
+        'operating_margin': q_operating/sales(11) if industrial else None,
+        'ebit_margin': q_ebit/sales(11) if industrial else None,
+        'ebitda_margin': q_ebitda/sales(11) if industrial else None,
+        'net_margin': net(11)/sales(11) if industrial else None,
+        'effective_tax_rate': 70/profit_before_tax if profit_before_tax>0 else None,
+        'capital_employed': assets_end-current_liabilities if industrial else None,
+        'roce': 8*q_ebit/(assets_begin+assets_end-2*current_liabilities) if industrial else None,
+        'working_capital_efficiency': ttm_sales/(inventory+receivable-payable) if industrial else None,
+        'capex_intensity': dec(180+23*i)/sales(11) if industrial else None,
+        'revenue_per_share': sales(11)/weighted if industrial else None,
+        'cfo_per_share': quarterly_cash/weighted if industrial else None,
+        'fcf_per_share': quarterly_fcf/weighted if industrial else None,
+        'operating_profit_margin_change_pp': 100*q_operating*(1/sales(11)-1/sales(7)) if industrial else None,
+        'net_profit_margin_change_pp': 100*(net(11)/sales(11)-net(7)/sales(7)) if industrial else None,
+        'operating_revenue_qoq_amount': sales(11)-sales(10),
+        'operating_revenue_acceleration': sales(11)/sales(10)-sales(10)/sales(9),
+        'operating_revenue_ttm_yoy': ttm_sales/old_ttm_sales-1,
+        'net_profit_qoq': net(11)/net(10)-1 if net(10)>0 else None,
+        'net_profit_yoy': net(11)/net(7)-1 if net(7)>0 else None,
+        'net_profit_qoq_amount': net(11)-net(10),
+        'net_profit_acceleration': net(11)/net(10)-net(10)/net(9) if profit_growing else None,
+        'operating_profit_qoq': D(0), 'operating_profit_yoy': D(0),
+        'operating_profit_qoq_amount': D(0), 'operating_profit_acceleration': D(0),
+        'ebitda_qoq': D(0) if industrial else None, 'ebitda_yoy': D(0) if industrial else None,
+        'ebitda_qoq_amount': D(0) if industrial else None, 'ebitda_acceleration': D(0) if industrial else None,
+        'cfo_qoq': D(0) if i%9 else None, 'cfo_yoy': D(0),
+        'cfo_qoq_amount': D(0) if i%9 else None, 'cfo_acceleration': D(0) if i%9 else None,
+        'advances_yoy': D(0) if credit else None,
+        'deposit_yoy': D(0) if sector=='BANK' else None,
+        'fee_income_yoy': D(0) if sector=='ASSET_MANAGER' else None,
+        'reported_sales_volume_yoy': D(12)/(121+4*i) if sector in SALES_SECTORS else None,
+    })
     # Current discrete quarter, with separate reported and derived definitions.
     reported = {
         'operating_revenue': sales(11), 'net_profit': net(11), 'ordinary_parent_earnings': net(11),
@@ -144,10 +186,18 @@ REPORTED_BY_SECTOR = {
 MONETARY = {
     'market_cap', 'free_float_market_cap', 'enterprise_value', 'interest_bearing_debt', 'net_debt',
     'working_capital', 'operating_working_capital', 'free_cash_flow', 'net_interest_income', 'reported_gross_profit',
+    'gross_profit_qualified', 'ebitda_qualified', 'capital_employed',
+    'operating_revenue_qoq_amount', 'net_profit_qoq_amount', 'operating_profit_qoq_amount', 'ebitda_qoq_amount', 'cfo_qoq_amount',
+
 }
 FRACTIONS = {
     'earnings_yield', 'dividend_yield', 'operating_cash_flow_yield', 'free_cash_flow_yield',
     'operating_revenue_yoy', 'operating_revenue_qoq', 'net_profit_ttm_yoy',
+    'operating_revenue_acceleration', 'operating_revenue_ttm_yoy', 'net_profit_qoq', 'net_profit_yoy',
+    'net_profit_acceleration', 'operating_profit_qoq', 'operating_profit_yoy', 'operating_profit_acceleration',
+    'ebitda_qoq', 'ebitda_yoy', 'ebitda_acceleration', 'cfo_qoq', 'cfo_yoy', 'cfo_acceleration',
+    'advances_yoy', 'deposit_yoy', 'fee_income_yoy', 'reported_sales_volume_yoy',
+
 }
 INDUSTRIAL = {
     'enterprise_value', 'ev_sales', 'ev_ebit', 'ev_ebitda', 'gross_margin', 'reported_gross_profit',
@@ -155,16 +205,24 @@ INDUSTRIAL = {
     'current_ratio', 'quick_ratio', 'asset_turnover', 'debt_assets', 'debt_equity', 'net_debt_ebitda',
     'interest_cover', 'inventory_turnover', 'inventory_days', 'receivable_days', 'payable_days',
     'cash_conversion_cycle', 'free_cash_flow', 'cfo_margin', 'fcf_margin', 'cash_conversion', 'accrual_proxy',
+    'gross_profit_qualified', 'ebitda_qualified', 'operating_margin', 'ebit_margin', 'ebitda_margin', 'net_margin',
+    'capital_employed', 'roce', 'working_capital_efficiency', 'capex_intensity', 'revenue_per_share',
+    'cfo_per_share', 'fcf_per_share', 'operating_profit_margin_change_pp', 'net_profit_margin_change_pp',
+    'ebitda_qoq', 'ebitda_yoy', 'ebitda_qoq_amount', 'ebitda_acceleration',
+
 }
 SECTOR = {
     'casa_ratio': {'BANK'}, 'credit_deposit_ratio': {'BANK'}, 'gnpa_ratio': {'BANK', 'LENDER'},
     'net_interest_income': {'BANK', 'LENDER'}, 'new_business_margin': {'INSURANCE'},
     'book_to_bill': {'INFRASTRUCTURE'}, 'rd_intensity': {'PHARMA'},
+    'advances_yoy': {'BANK','LENDER'}, 'deposit_yoy': {'BANK'}, 'fee_income_yoy': {'ASSET_MANAGER'},
+    'reported_sales_volume_yoy': SALES_SECTORS,
+
 }
 
 
 def unit(key):
-    if key.startswith('reported_'):
+    if key.startswith('reported_') and key!='reported_sales_volume_yoy':
         code=key.removeprefix('reported_')
         if code in {'free_float','solvency','constant_currency_revenue_growth','attrition'}:
             return 'fraction'
@@ -179,10 +237,12 @@ def unit(key):
         return 'INR'
     if key in FRACTIONS:
         return 'fraction'
-    if key in {'basic_eps', 'book_value_per_share'}:
+    if key in {'basic_eps', 'book_value_per_share','revenue_per_share','cfo_per_share','fcf_per_share'}:
         return 'INR/share'
     if key in {'inventory_days', 'receivable_days', 'payable_days', 'cash_conversion_cycle'}:
         return 'days'
+    if key in {'operating_profit_margin_change_pp','net_profit_margin_change_pp'}:
+        return 'percentage-points'
     if key == 'seconds_since_qualified_disclosure':
         return 'seconds'
     if key == 'selected_revised_fact_count':
@@ -197,7 +257,11 @@ def withholding(key, i, sector):
     if (key in SECTOR and sector not in SECTOR[key]) or (key.startswith('reported_')
             and code in REPORTED_BY_SECTOR and sector not in REPORTED_BY_SECTOR[code]):
         return 'NOT_APPLICABLE'
-    if key in {'pe', 'net_profit_ttm_yoy', 'dividend_payout', 'peg_ttm_yoy'} and i % 5 == 0:
+    if key=='cfo_qoq' and i%9==0:
+        return 'INCOMPATIBLE_BASIS'
+    if key=='effective_tax_rate' and i%5==0:
+        return 'INVALID_DENOMINATOR'
+    if key in {'pe', 'net_profit_ttm_yoy', 'dividend_payout', 'peg_ttm_yoy', 'net_profit_qoq', 'net_profit_yoy'} and i % 5 == 0:
         if key == 'peg_ttm_yoy':
             return 'MISSING_INPUT'
         return 'INVALID_DENOMINATOR'
