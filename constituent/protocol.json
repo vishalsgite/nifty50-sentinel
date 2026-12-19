@@ -7,6 +7,6 @@
   "references":["zero","median","persistence","ew","ar","linear"],
   "candidates":["local","pooled","sector"],
   "selection":"minimum validation Brier across all with first tie, separate best reference by Brier, median INR MAE and WIS",
-  "calibration":"reserved standardized empirical residuals",
+  "calibrationMethod":"reserved standardized empirical residuals",
   "penalty":0.35,"scalePenalty":1.0,"realPromotion":false
 }
