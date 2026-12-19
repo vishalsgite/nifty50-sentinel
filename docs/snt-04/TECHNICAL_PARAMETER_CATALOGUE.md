@@ -1,6 +1,8 @@
 # Technical parameter catalogue
 
-Registry version SNT04-1. Rolling bars require qualified compatible intervals, a contiguous path, positive OHLC and the required warmup. Snapshot metrics require a current committed cash observation and valid book when used. Paired estimates use only synchronized past eligible returns. Each output supplies either a finite value or a reason. Units labelled period are unannualized. [Implementation](../../src/main/java/com/zerored/sentinel/technical/TechnicalMetric.java) · [Independent references](FINANCIAL_MATHEMATICS.md)
+The remediation uses registry version SNT04-2. The opening range measures continuous-session minutes and persisted variants bind source and warmup. [Current coverage](../snt-04r-05r/COMPLETE_CALCULATION_COVERAGE_LEDGER.md)
+
+The original registry version was SNT04-1. Rolling bars require qualified compatible intervals, a contiguous path, positive OHLC and the required warmup. Snapshot metrics require a current committed cash observation and valid book when used. Paired estimates use only synchronized past eligible returns. Each output supplies either a finite value or a reason. Units labelled period are unannualized. [Implementation](../../src/main/java/com/zerored/sentinel/technical/TechnicalMetric.java) · [Independent references](FINANCIAL_MATHEMATICS.md)
 
 | Key | Formula or source | Unit | Type | Calculation |
 | --- | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Output and explainability
 
-Version `SNT05-1` uses the shared calculation envelope. A result contains its stable definition key, version, formula, unit, classification, value or precise disposition. Definitions are available as the [machine catalogue](evidence/definitions.json). The calculation carries issuer and reporting context, period start/end, market and knowledge cut, market price and source revision when applicable, evidence IDs, normalized and original fact values and retention. Successor payloads link to the predecessor. Input proof is supplied at the whole-cut granularity. Metric-specific proof pruning remains open.
+The original SNT05-1 formula definition IDs use the shared calculation envelope. The SNT05-2 persisted variant distinguishes the revised causal selection and valuation policy. A result contains its stable definition key, version, formula, unit, classification, value or precise disposition. Definitions are available as the [machine catalogue](evidence/definitions.json). The calculation carries issuer and reporting context, period start/end, market and knowledge cut, market price and source revision when applicable, evidence IDs, normalized and original fact values and retention. Successor payloads link to the predecessor. Input proof is supplied at the whole-cut granularity. Metric-specific proof pruning remains open.
 
 | Fixture operation | Contract |
 | --- | --- |

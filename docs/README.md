@@ -17,6 +17,7 @@ The twelve published SNT-00 research documents retain their original contents an
 | Architecture entry points and ownership | [Architecture index](architecture/README.md) |
 | Presentation and forecast interpretability | [Frontend explainability requirements](product/FRONTEND_EXPLAINABILITY.md) |
 | SNT-04 and SNT-05 recovery | [Power-loss checkpoint and verification](project/SNT_04_05_RECOVERY.md) |
+| SNT-04R and SNT-05R combined remediation | [Findings and verification](snt-04r-05r/SNT_04R_05R_INDEPENDENT_FINDINGS.md) |
 | Current gate status | [Known limitations](project/KNOWN_LIMITATIONS.md) |
 | Upstream source and evidence pins | [Pinned upstream revisions](project/UPSTREAM_REVISIONS.md) |
 | Roadmap phase status | [Current roadmap status](project/ROADMAP_STATUS.md) |

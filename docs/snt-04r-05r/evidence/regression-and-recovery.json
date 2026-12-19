@@ -1,0 +1,51 @@
+{
+  "dockerCompoundPause": {
+    "failures": 0,
+    "kafkaIdentitiesMatched": 10,
+    "observations": 10,
+    "pendingJobs": 0,
+    "technicalResults": 30,
+    "tests": 1
+  },
+  "dockerHistory": {
+    "automaticCorrection": true,
+    "deadlockSqlState": "40P01",
+    "disconnectSqlState": "57P01",
+    "failures": 0,
+    "tests": 2
+  },
+  "idleDependencyRestart": {
+    "kafkaDataTopicPartitions": 84,
+    "kafkaMatched": true,
+    "postgresCheckpointRows": 39,
+    "postgresMatched": true
+  },
+  "mavenCleanVerify": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 108
+  },
+  "packaged": {
+    "automaticLiveCorrection": true,
+    "automaticRestatementRepricing": true,
+    "failures": 0,
+    "fixtureAcceptedObservations": 102,
+    "fixtureKafkaIdentitiesMatched": 102,
+    "hardStopPendingJobsAfterRestart": 0,
+    "hardStopWitnessedRevisions": 1,
+    "initialFinancialFilings": 50,
+    "initialTechnicalCuts": 150,
+    "initializedRangeAndUtcIstReplay": true,
+    "missingBarRepair": true,
+    "tests": 3,
+    "valuationSubjects": 50
+  },
+  "retainedStorage": {
+    "calculationSchemasWithNoPendingWitness": 5,
+    "exactKafkaIdentitySample": 300,
+    "historyRevisionsInYearFixture": 31750
+  },
+  "reviewedBaseline": "cc7d43cb97c446a1e6bfc1319b89e712c30f6820",
+  "testedPackageSha256": "a359194277dcd30cbf02d1227457d14726dd473b925be8fcb02a923b953c766b"
+}

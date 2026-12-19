@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "migration": 8,
+  "scope": "SYNTHETIC",
+  "schemaObjects": [
+    "calculation_dispatch_grant",
+    "calculation_work"
+  ],
+  "configuration": {
+    "sentinel.calculations.technical": {
+      "default": false,
+      "requires": [
+        "sentinel.technical.enabled",
+        "pinned calendar",
+        "synthetic fixture rights"
+      ]
+    },
+    "sentinel.calculations.financial": {
+      "default": false,
+      "requires": [
+        "sentinel.financial.enabled",
+        "synthetic fixture source and rights"
+      ]
+    },
+    "sentinel.calculations.workers": {
+      "default": 2,
+      "min": 1,
+      "max": 4
+    },
+    "sentinel.calculations.batch": {
+      "default": 16,
+      "min": 1,
+      "max": 100
+    },
+    "sentinel.calculations.attempts": {
+      "default": 6,
+      "min": 1,
+      "max": 20
+    },
+    "sentinel.calculations.poll": {
+      "default": "250ms",
+      "min": "50ms",
+      "max": "10s"
+    },
+    "sentinel.calculations.retry": {
+      "default": "1s",
+      "min": "100ms",
+      "max": "30s"
+    },
+    "sentinel.calculations.lease": {
+      "default": "45s",
+      "min": "20s",
+      "max": "5m"
+    },
+    "sentinel.calculations.history-days": {
+      "default": 20,
+      "min": 0,
+      "max": 366
+    },
+    "sentinel.calculations.maximum-snapshots": {
+      "default": 20000,
+      "min": 1,
+      "max": 200000
+    },
+    "sentinel.calculations.valuation-cadence": {
+      "default": "5s",
+      "min": "1s",
+      "max": "300s",
+      "wholeSeconds": true
+    }
+  }
+}
