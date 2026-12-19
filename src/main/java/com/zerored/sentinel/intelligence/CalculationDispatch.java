@@ -149,7 +149,9 @@ public final class CalculationDispatch implements AutoCloseable {
                 WHERE w.kind IN (%s) AND w.terminal IS NULL AND w.attempts<? AND w.available_at<=clock_timestamp()
                   AND g.until_at>clock_timestamp() AND w.retain_until>clock_timestamp()
                   AND (w.lease_until IS NULL OR w.lease_until<=clock_timestamp() OR w.lease_grant_id IS DISTINCT FROM g.grant_id)
-                ORDER BY w.available_at,w.market_cut,w.kind,w.subject,w.variant LIMIT 1 FOR UPDATE OF w SKIP LOCKED)
+                ORDER BY w.available_at,w.market_cut,w.kind,
+                    CASE WHEN w.kind='LIVE' AND w.variant='1' THEN 0 ELSE 1 END,w.subject,w.variant
+                LIMIT 1 FOR UPDATE OF w SKIP LOCKED)
             UPDATE @calculation_work w SET attempts=w.attempts+1,fence=?,lease_grant_id=ready.grant_id,
                 lease_until=clock_timestamp()+?*interval '1 millisecond',
                 first_claimed_at=COALESCE(w.first_claimed_at,clock_timestamp())

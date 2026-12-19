@@ -320,9 +320,13 @@ public final class PackagedIntelligenceFixture {
                 var terminal=sql.queryForObject("SELECT count(*) FROM "+seed.table("calculation_work_outcome")
                         +" WHERE kind='LIVE' AND variant='1' AND market_cut=? AND disposition NOT IN ('COMPLETED','SUPERSEDED')",
                         Integer.class,cut.atOffset(java.time.ZoneOffset.UTC));
-                var qualified=sql.queryForObject("SELECT count(DISTINCT subject)"+cohort
+                var withheldOpen=sql.queryForObject("SELECT count(DISTINCT subject)"+cohort
                         +" AND EXISTS (SELECT 1 FROM jsonb_array_elements(payload->'calculations') m"
-                        +" WHERE m#>>'{definition,key}'='open_return' AND (m->>'value')::numeric=0)",
+                        +" WHERE m#>>'{definition,key}'='open_return' AND m->>'value' IS NULL AND m->>'reason'='WARMUP')",
+                        Integer.class,cut.atOffset(java.time.ZoneOffset.UTC));
+                var qualifiedBook=sql.queryForObject("SELECT count(DISTINCT subject)"+cohort
+                        +" AND EXISTS (SELECT 1 FROM jsonb_array_elements(payload#>'{snapshot,measures}') m"
+                        +" WHERE m#>>'{definition,key}'='spread' AND (m->>'value')::numeric=0.20)",
                         Integer.class,cut.atOffset(java.time.ZoneOffset.UTC));
                 var expectedSeen=sql.query("SELECT id FROM "+seed.table("market_observation"),(rs,n)->rs.getObject(1,UUID.class));
                 var stages=sql.queryForList("SELECT r.column1 AS subject,EXTRACT(epoch FROM o.source_available_at-?::timestamptz)*1000 AS sql_ms,"
@@ -350,7 +354,7 @@ public final class PackagedIntelligenceFixture {
                 latencies.put("explanation_http_ms",(System.nanoTime()-beforeHttp)/1e6);
                 var payload=new java.util.LinkedHashMap<String,Object>();
                 payload.put("marketCut",cut);payload.put("readKnowledgeCut",asOf);
-                payload.put("expected",expected.size());payload.put("witnessed",available.size());payload.put("numericOpenReturn",qualified);
+                payload.put("expected",expected.size());payload.put("witnessed",available.size());payload.put("numericBookSpread",qualifiedBook);payload.put("withheldOpenReturnWarmup",withheldOpen);
                 payload.put("terminal",terminal);payload.put("incomplete",expected.size()-available.size());
                 payload.put("laterThan150msFromCut",available.values().stream().filter(t->t.isAfter(cut.plusMillis(150))).count());
                 payload.put("archiveSamples",stages.size());payload.put("http",httpStatus);
@@ -365,7 +369,8 @@ public final class PackagedIntelligenceFixture {
                 System.out.println("SNT04RC1 DECISION "+JSON.writeValueAsString(payload));
                 assertThat(available.keySet()).isEqualTo(expected);
                 assertThat(expectedSeen).hasSize(50).containsExactlyInAnyOrderElementsOf(witnessed.keySet());
-                assertThat(qualified).isEqualTo(50);
+                assertThat(withheldOpen).isEqualTo(50);
+                assertThat(qualifiedBook).isEqualTo(50);
                 assertThat(terminal).isZero();
                 assertThat(stages).hasSize(50);
                 assertThat(httpStatus).isEqualTo(200);
