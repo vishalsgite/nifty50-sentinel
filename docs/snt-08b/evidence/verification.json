@@ -1,0 +1,135 @@
+{
+  "audit": {
+    "momentum": {
+      "dispositions": {
+        "ELIGIBLE": 207972,
+        "FREQUENCY_FALLBACK": 369,
+        "NO_ANCHOR": 171
+      },
+      "maxMetricError": 5.115907697472721e-13,
+      "rejected": [
+        "revoked",
+        "expired",
+        "schema"
+      ],
+      "results": {
+        "labels": 29358,
+        "noAnchor": 18
+      },
+      "variants": {
+        "ar": 459,
+        "conditional": 459,
+        "ew": 459,
+        "median": 459,
+        "persistence": 459,
+        "ridge_logit": 504,
+        "zero": 459
+      }
+    },
+    "null": {
+      "dispositions": {
+        "ELIGIBLE": 207801,
+        "FREQUENCY_FALLBACK": 540,
+        "NO_ANCHOR": 171
+      },
+      "maxMetricError": 4.121147867408581e-13,
+      "rejected": [
+        "revoked",
+        "expired",
+        "schema"
+      ],
+      "results": {
+        "labels": 29358,
+        "noAnchor": 18
+      },
+      "variants": {
+        "ar": 459,
+        "conditional": 459,
+        "ew": 459,
+        "median": 459,
+        "persistence": 459,
+        "ridge_logit": 504,
+        "zero": 459
+      }
+    },
+    "reversion": {
+      "dispositions": {
+        "ELIGIBLE": 207917,
+        "FREQUENCY_FALLBACK": 424,
+        "NO_ANCHOR": 171
+      },
+      "maxMetricError": 4.547473508864641e-13,
+      "rejected": [
+        "revoked",
+        "expired",
+        "schema"
+      ],
+      "results": {
+        "labels": 29358,
+        "noAnchor": 18
+      },
+      "variants": {
+        "ar": 459,
+        "conditional": 459,
+        "ew": 459,
+        "median": 459,
+        "persistence": 459,
+        "ridge_logit": 504,
+        "zero": 459
+      }
+    }
+  },
+  "environment": {
+    "application": "4b33fa3e9596c0e630ca4aa881c35cbb4368a353",
+    "code": "2fd46634cc40b3dd80c9fb6e53bb95e368a6a27bb171f8b7b1f346ec220f2ebc",
+    "numpy": "2.2.6",
+    "parameters": {
+      "alpha": 0.4,
+      "bootstrapSeed": 808,
+      "iterations": 100,
+      "lagCount": 5,
+      "logistic": 0.15,
+      "minimumBucket": 4,
+      "ridge": 0.35,
+      "smoothing": 1,
+      "temperatures": [
+        0.75,
+        1.0,
+        1.5,
+        2.0
+      ]
+    },
+    "profile": "MARKET_ONLY",
+    "python": "3.12.10",
+    "reference": "26f0bd0c9ddd9d6f00ae0f0c0eb9ab24133f51ae2220bb47260138963c8866cf",
+    "rules": "development Brier, calibration temperature and location-residual quantiles, 0.45/0.05",
+    "schema": "ad8b5e5b663bd835b895cda219ed0e56f2649d53c72432c5540c0ddfd58c255d",
+    "syntheticOnly": true,
+    "version": "SNT08B-1"
+  },
+  "forecastManifest": "b6caa9664f42bc86b8214d7518a239ab2e3c4cc0111d38fa3c9905afa2e5db80",
+  "outputs": [
+    {
+      "dataset": "d31af0b2ffb288f511bfe50e8deb991b1156dba7ed744ae0e0a8ebb1b5e7dfd8",
+      "development": "ebe506327733d3b647521941d5fe9cc2b26badff0ac42b0e0ae5d4b00e7e18b2",
+      "forecast": "afbc37add784dd229d653c3ffdf9e6ee0127d4988a3542999a8f14063ea660af",
+      "model": "d54ddf57f4d0b614259889ffc4b968e3634fef49d82905e181ac7b9f2f36706d",
+      "scenario": "null"
+    },
+    {
+      "dataset": "0f6b39619fe26f754936ddd3eb79f96570dfbee42b7ca5edc01fc40ee77050f4",
+      "development": "ff2694a25fbdbe7edc9a437b095c08b03d02a7266264f18128a86b59beb8cd91",
+      "forecast": "630e05c57b45f48b69b76e56545c15a97cc8a2943e4beb509422d91cdce7e53b",
+      "model": "5e2321de5e0f5a183774ca4360f35c62ea21604f1b80f2cb44224ed1e7202e82",
+      "scenario": "momentum"
+    },
+    {
+      "dataset": "e0dd5865299ba3d2492c706a112c1d53cb3865508d1965e7d8317f70d4c3e507",
+      "development": "168ec660d750ef71e3b81bc12161ee9bc6f6935adb45ec426544085c802d7bec",
+      "forecast": "5c7ef1e26d21a62a0420b313ba8cf515ff01f01501df609fca949af4749d45fc",
+      "model": "6d51fa92ea906a0b010bb0b2eb75963793aae895e14dd5e90f7f6fe151433f63",
+      "scenario": "reversion"
+    }
+  ],
+  "registration": "2776ba4c8965fd853d85aabab2c878c57078f79a587e7913043d4b55e122c37a"
+}

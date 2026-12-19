@@ -20,7 +20,7 @@
 | SNT-06R / Core and durable company intelligence | Partially qualified synthetic candidate | Separate core and integrated checkpoints. Performance remains an independent SNT-11 gate. [Acceptance](../snt-06r/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | SNT-07 · Cross-sectional and basket intelligence | Synthetic implementation candidate | Synchronized grid, tiered observed attribution, sector accounting, covariance and durable historical cuts. [Acceptance and remaining gates](../snt-07/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | SNT-08A | Synthetic research candidate | [Point-in-time panels and verified outcomes](../snt-08a/CONSOLIDATED_ACCEPTANCE_MATRIX.md). Fourteen independent synthetic sessions, no real training or predictive evidence. |
-| SNT-08B | Pending independent review | [Entry decision and population shortfalls](../snt-08a/SNT_08B_HANDOFF.md). No fitting started. |
+| SNT-08B | Synthetic modelling candidate | [Frozen benchmarks, paired ablations and final evaluation](../snt-08b/CONSOLIDATED_ACCEPTANCE_MATRIX.md). No empirical market qualification. [SNT-09A review](../snt-08b/SNT_09A_HANDOFF.md) pending. |
 | SNT-09 · Company and basket forecasting | Not started | Enter with baseline evaluation and exact future target rules. Promotion needs G7 out-of-sample evidence. |
 | SNT-10 · Serving and Service 3 integration | Not started | Enter with fixture or qualified artifacts for the corresponding release mode. Verify lane C contracts, frontend explainability, timely delivery and recipient rights. |
 | SNT-11 · Integrated qualification | Not started | Enter with the necessary gates for the selected release profile and approved operational scope. Demonstrate empirical value and measured resilience independently. |

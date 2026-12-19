@@ -1,0 +1,11 @@
+# Offline statistical research
+
+Scope is limited to authorized synthetic software verification. [Acceptance](CONSOLIDATED_ACCEPTANCE_MATRIX.md) and [reproduction](INSTALLER_CONFIGURATION_INVENTORY.md) describe the exact run.
+
+1. [SNT-08A remediation](SNT_08A_TARGETED_REMEDIATION.md) aligns reduced book eligibility with Java and exercises a packaged market-only publication through Python settlement. The deterministic 714-row-per-horizon arithmetic fixture remains outside fitting.
+2. [StatisticalPanelTest](../../src/test/java/com/zerored/sentinel/basket/StatisticalPanelTest.java) produces [independent paths](SYNTHETIC_STATISTICAL_POPULATION.md) using the Java basket, dependence and technical engines. It is an opt-in test fixture. No application dependency is added.
+3. [corpus.py](../../research/baseline/corpus.py) constructs strict Member and Event evidence, uses the original frozen-anchor and settlement functions, and seals each session with independent predictor and outcome sections. [frames.py](../../research/baseline/frames.py) enforces [grouped temporal inputs](TEMPORAL_FEATURE_AND_LAG_CONTRACTS.md).
+4. [train.py](../../research/baseline/train.py) compares registered variants on development only. [models.py](../../research/baseline/models.py) supplies small statistical estimators. [forecast.py](../../research/baseline/forecast.py) produces immutable blind forecasts from the recorded pins.
+5. [evaluate.py](../../research/baseline/evaluate.py) joins exact labels after sealing. [metrics.py](../../research/baseline/metrics.py) retains common decision keys and clustered uncertainty. [Independent readback](../../scripts/snt08b_verify.py) verifies price arithmetic, class, support, units and score reductions without calling the fitted model.
+
+Three paths each contain 36 sessions, 28 development-side sessions including embargoes, and eight separate final sessions. Each path has 459 entity-horizon registrations and 3,258 frozen variants. These variants share outcomes. Per-model scores, fitted objects, source packets and forecasts remain private in ignored local storage. Only aggregate machine evidence is committed. No upstream system, external exchange or downstream feature store is contacted.

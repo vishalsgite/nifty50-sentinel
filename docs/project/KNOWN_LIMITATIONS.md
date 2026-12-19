@@ -1,5 +1,7 @@
 # Known limitations and qualification gates
 
+[SNT-08B](../snt-08b/CONSOLIDATED_ACCEPTANCE_MATRIX.md) adds a positive packaged synthetic labeling case and scored three artificial paths on eight held-out sessions each. The SNT-08A modulo panel remains an arithmetic control. Neither primary index horizon cleared the paired lower bound. Real source rights, eligible training populations, G7/G8 enrichment, operational freshness, production model governance and genuine skill remain open. The scored fixture holdout is now spent.
+
 [SNT-08A](../snt-08a/CONSOLIDATED_ACCEPTANCE_MATRIX.md) verifies synthetic-only research infrastructure. The package produced 51 projected feature rows with no new decision anchors. Separately generated panels provide invented outcomes. An initial database reference cutoff rejection did not recur with a bounded fixture clock wait. Its cause remains unconfirmed. Source rights, real paired histories, GMIE interoperability, freshness, full-session capacity and predictive value remain open.
 
 SNT-01 implements an independently owned reference foundation. Its engineering evidence is limited to isolated databases and invented inputs. The real authority, operational and predictive gates remain open within the stated release scopes. The [acceptance criteria and risk register](../snt-00/ACCEPTANCE_CRITERIA_AND_RISK_REGISTER.md) gives the controlling G1–G9 and R01–R17 dispositions.

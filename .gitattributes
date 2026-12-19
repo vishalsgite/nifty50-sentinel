@@ -4,3 +4,5 @@
 *.yml text eol=lf
 *.java text eol=lf
 *.json text eol=lf
+docs/snt-08b/evidence/*.csv text eol=lf
+docs/snt-08b/evidence/SHA256SUMS text eol=lf

@@ -1,0 +1,9 @@
+# Entry assessment
+
+**Isolated company-model research is suitable for owner review.** The unmodified final holdout has now been scored. No candidate may be selected on these scores. Reserve a new future block for any confirmatory comparison after inspecting this report. Carry forward the benchmark identities, per-entity basis and class conventions, eligibility masks, calibration separation, immutable pairing and session-level uncertainty. No automatic SNT-09A start.
+
+There are zero genuine eligible training or test observations. Real deficits remain 240 training sessions, 60 sequential development sessions, 60 untouched evaluation sessions, 2,000 paired matured decisions for each promoted fixed horizon, and at least 100 per class with additional power and dependence checks. The synthetic expanding split itself contains 16 training, nine validation plus calibration and eight evaluation sessions. The rolling alternative has ten training sessions. A final index horizon has only 63 eligible decisions. The 50 companies do not multiply the number of independent sessions.
+
+Keep proposed probability improvement of 2%, positive multiplicity-controlled lower bound, no worse WIS or calibration, no worse point MAE with upper one-sided relative deterioration at most 2%, coherent intervals with coverage within five percentage points and 95% session intervals containing nominal, ECE at most 0.05 with adequate bin counts, stable strata and 95% eligible on-time coverage. Synthetic comparisons cannot waive any of these gates.
+
+Actual issuer data, qualified index history, effective former-member evidence, source retention, prospective alignment and GMIE operational interoperability remain externally gated. The combined SQL/Kafka 250 ms and analytical 150 ms gates remain failed or unqualified. SNT-11 retains production capacity. No real-market model skill, production permission or release recommendation follows.

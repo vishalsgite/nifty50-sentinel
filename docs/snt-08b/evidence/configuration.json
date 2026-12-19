@@ -1,0 +1,88 @@
+{
+  "application": "4b33fa3e9596c0e630ca4aa881c35cbb4368a353",
+  "bootstrap": {
+    "draws": 10000,
+    "meanBlocks": [
+      1,
+      5,
+      10
+    ],
+    "seed": 808
+  },
+  "coPrimary": [
+    "M5",
+    "M15"
+  ],
+  "controls": {
+    "developmentM1IndexLag": {
+      "momentum": 0.5846137494431815,
+      "null": -0.06696945867249048,
+      "reversion": -0.6480921399025875
+    },
+    "n": 125,
+    "threshold": 0.3
+  },
+  "dataVersion": "SNT08B-PATH-1",
+  "gates": {
+    "brierSkill": 0.02,
+    "calibration": 0.05,
+    "coverage": 0.95,
+    "holmFamilywise": 0.05,
+    "maeUpper": 0.02,
+    "minimumBin": 40
+  },
+  "generator": {
+    "calendar": "SYNTHETIC-36x160-1",
+    "decisions": [
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80,
+      88
+    ],
+    "minutes": 160,
+    "rho": [
+      0,
+      0.72,
+      -0.72
+    ],
+    "sessions": 36
+  },
+  "javaPathSha256": {
+    "08b-momentum.jsonl": "661227097d77f20bf3fec02a904d4f5c436bfe5f603e467a1c56341c31cbdebb",
+    "08b-null.jsonl": "391c0c327f674ad73cf6bfb47c26ee2a8d6526c3789ea2ebe3b9e127e6430c05",
+    "08b-reversion.jsonl": "68ae6109cdfeda73a478fe7a5e3d057e5f2f1092d3a75b09c1e9d9004c9117da"
+  },
+  "liveQualification": false,
+  "optionalGroups": {
+    "G7": "NO_MATCHED_ENRICHMENT_EDITION",
+    "G8": "NO_MATCHED_ENRICHMENT_EDITION"
+  },
+  "realObservations": 0,
+  "registrationRepeated": true,
+  "research": "ebd34f3a21a90c2ab3010e3b9d08a1cd4ba49bf9",
+  "scope": "SYNTHETIC_ONLY",
+  "seeds": {
+    "momentum": 80302,
+    "null": 80301,
+    "reversion": 80303
+  },
+  "sourceBaseline": "addb3c5029f8afdc0ba854c587c890a4563378fe",
+  "tests": {
+    "defaultJava": 137,
+    "javaWithGeneratedPaths": 138,
+    "packaged": 5,
+    "python": 52
+  },
+  "training": {
+    "calibration": 4,
+    "embargo": 1,
+    "evaluation": 8,
+    "expanding": 16,
+    "rolling": 10,
+    "validation": 5
+  }
+}
