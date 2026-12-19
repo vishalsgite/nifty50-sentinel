@@ -1,0 +1,2 @@
+# CPython 3.12.10, standard library only (with sqlite3).
+# No external packages or network installs required.

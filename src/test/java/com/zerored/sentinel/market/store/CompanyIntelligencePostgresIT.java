@@ -25,7 +25,7 @@ class CompanyIntelligencePostgresIT {
             var snapshots=fixture.context.getBean(CompanySnapshots.class);
             var assembler=fixture.context.getBean(CompanyIntelligence.class);
             var references=fixture.context.getBean(ReferenceQueryService.class);
-            var market=progress.now();
+            var market=MarketQaSupport.witnessedCut(progress);
             var authority=references.universe(references.cut(ReferenceData.Scope.SYNTHETIC,market,market));
             var planned=GmieOperationalFixture.plans(authority,market.plusSeconds(180));
             var first=planned.getFirst();
@@ -39,12 +39,12 @@ class CompanyIntelligencePostgresIT {
             var replacement=progress.claim(first,Duration.ofSeconds(30));
             assertThat(replacement.id()).isEqualTo(stale.id());
             assertThat(replacement.fence()).isNotEqualTo(stale.fence());
-            assertThat(progress.complete(first,stale,GmieOperationalFixture.receipt(first,stale,progress.now(),List.of()))).isFalse();
+            assertThat(progress.complete(first,stale,GmieOperationalFixture.receipt(first,stale,MarketQaSupport.witnessedCut(progress),List.of()))).isFalse();
             var transaction=new TransactionTemplate(fixture.context.getBean(PlatformTransactionManager.class));
             var interruptedCut=transaction.execute(ignored->{
-                assertThat(progress.complete(first,replacement,GmieOperationalFixture.receipt(first,replacement,progress.now(),List.of()))).isTrue();
+                assertThat(progress.complete(first,replacement,GmieOperationalFixture.receipt(first,replacement,MarketQaSupport.witnessedCut(progress),List.of()))).isTrue();
                 assertThatIllegalStateException().isThrownBy(progress::witness);
-                return progress.now();
+                return MarketQaSupport.witnessedCut(progress);
             });
             assertThat(progress.latest(first,5,market,interruptedCut,Duration.ofMinutes(2)).frame()).isNull();
 
@@ -55,7 +55,7 @@ class CompanyIntelligencePostgresIT {
                 assertThat(restarted.latest(first,5,market,interruptedCut,Duration.ofMinutes(2)).frame()).isNull();
                 assertThat(restarted.latest(first,5,market,restarted.now(),Duration.ofMinutes(2)).frame()).isNotNull();
             }
-            var partialCut=new CompanyIntelligence.Cut(GMIE_SYNTHETIC,market,progress.now(),ForecastHorizon.M5);
+            var partialCut=new CompanyIntelligence.Cut(GMIE_SYNTHETIC,market,MarketQaSupport.witnessedCut(progress),ForecastHorizon.M5);
             var partial=assembler.assemble(partialCut,planned,Duration.ofMinutes(2));
             assertThat(partial.coverage().directStates()).containsEntry("QUALIFIED",25).containsEntry("MISSING",25);
             var expectedWeight=authority.data().subList(0,25).stream().map(member->member.position().fraction())
@@ -63,14 +63,14 @@ class CompanyIntelligencePostgresIT {
             assertThat(partial.coverage().coveredWeight()).isEqualByComparingTo(expectedWeight);
             assertThat(partial.coverage().uncoveredWeight()).isEqualByComparingTo(java.math.BigDecimal.ONE.subtract(expectedWeight));
             var old=snapshots.persist(partial);
-            assertThat(snapshots.read(old,progress.now(),planned)).isNull();
+            assertThat(snapshots.read(old,MarketQaSupport.witnessedCut(progress),planned)).isNull();
             assertThat(snapshots.witness(old)).isTrue();
             assertThat(snapshots.persist(partial)).isEqualTo(old);
 
             var claim=progress.claim(second,Duration.ofSeconds(30));
-            assertThat(progress.complete(second,claim,GmieOperationalFixture.receipt(second,claim,progress.now(),List.of()))).isTrue();
+            assertThat(progress.complete(second,claim,GmieOperationalFixture.receipt(second,claim,MarketQaSupport.witnessedCut(progress),List.of()))).isTrue();
             assertThat(progress.witness()).isOne();
-            var fullCut=new CompanyIntelligence.Cut(GMIE_SYNTHETIC,market,progress.now(),ForecastHorizon.M5);
+            var fullCut=new CompanyIntelligence.Cut(GMIE_SYNTHETIC,market,MarketQaSupport.witnessedCut(progress),ForecastHorizon.M5);
             var full=assembler.assemble(fullCut,planned,Duration.ofMinutes(2));
             assertThat(full.coverage().directStates()).containsExactlyEntriesOf(java.util.Map.of("QUALIFIED",50));
             assertThat(full.coverage().sectorStates()).containsEntry("QUALIFIED",full.coverage().expectedSectors());
@@ -80,16 +80,16 @@ class CompanyIntelligencePostgresIT {
             assertThat(full.coverage().uncoveredWeight()).isEqualByComparingTo("0");
             var next=snapshots.persist(full);
             assertThat(snapshots.witness(next)).isTrue();
-            assertThat(snapshots.read(next,progress.now(),planned).predecessor()).isEqualTo(old);
-            assertThat(snapshots.read(old,progress.now(),planned).state().coverage().directStates()).containsEntry("MISSING",25);
+            assertThat(snapshots.read(next,MarketQaSupport.witnessedCut(progress),planned).predecessor()).isEqualTo(old);
+            assertThat(snapshots.read(old,MarketQaSupport.witnessedCut(progress),planned).state().coverage().directStates()).containsEntry("MISSING",25);
 
-            var unsupported=assembler.assemble(new CompanyIntelligence.Cut(GMIE_SYNTHETIC,market,progress.now(),ForecastHorizon.M30),
+            var unsupported=assembler.assemble(new CompanyIntelligence.Cut(GMIE_SYNTHETIC,market,MarketQaSupport.witnessedCut(progress),ForecastHorizon.M30),
                     planned,Duration.ofMinutes(2));
             assertThat(unsupported.coverage().directStates()).containsEntry("UNSUPPORTED",50);
             assertThat(progress.revoke(first)).isTrue();
-            assertThat(snapshots.read(next,progress.now(),planned)).isNull();
-            assertThat(progress.latest(first,5,market,progress.now(),Duration.ofMinutes(2)).status()).isEqualTo("DENIED");
-            var independent=assembler.assemble(new CompanyIntelligence.Cut(MARKET_ONLY,market,progress.now(),ForecastHorizon.M60),
+            assertThat(snapshots.read(next,MarketQaSupport.witnessedCut(progress),planned)).isNull();
+            assertThat(progress.latest(first,5,market,MarketQaSupport.witnessedCut(progress),Duration.ofMinutes(2)).status()).isEqualTo("DENIED");
+            var independent=assembler.assemble(new CompanyIntelligence.Cut(MARKET_ONLY,market,MarketQaSupport.witnessedCut(progress),ForecastHorizon.M60),
                     planned,Duration.ofMinutes(2));
             assertThat(independent.coverage().directStates()).containsEntry("MARKET_ONLY",50);
             assertThat(independent.plans()).isEmpty();

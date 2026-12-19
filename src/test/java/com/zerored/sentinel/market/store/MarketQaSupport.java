@@ -151,6 +151,19 @@ final class MarketQaSupport implements AutoCloseable {
 
     List<Result> admit(Receipt... receipts) { return journal.admit(lease,List.of(receipts),Duration.ofSeconds(3)); }
     String table(String name) { return schema + "." + name; }
+    // Preserve the sampled DB cutoff even if the host clock trails the fixture container.
+    static Instant witnessedCut(com.zerored.sentinel.intelligence.gmie.GmieProgress progress) {
+        Instant sampled=progress.now();
+        long lead=java.time.temporal.ChronoUnit.MICROS.between(now(),sampled);
+        if (lead>0) System.out.println("Synthetic DB ahead of host at receipt (us) "+lead);
+        long deadline=System.nanoTime()+1_000_000_000L;
+        while (now().isBefore(sampled)) {
+            if (System.nanoTime()>=deadline) throw new IllegalStateException("Fixture clocks diverged");
+            java.util.concurrent.locks.LockSupport.parkNanos(100_000);
+        }
+        return sampled;
+    }
+
     static Instant now() { return CLOCK.instant().truncatedTo(ChronoUnit.MICROS); }
 
     static String bootstrap() {

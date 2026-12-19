@@ -56,6 +56,16 @@ final class BasketPackage {
         assertThat(store.persist(enriched)).isEqualTo(id);
         System.out.println("SNT07 ALIGNED basketPublished="+revision.available()+" assemblyAndReadMs="+elapsed
                 +" indexChange=27 points=25 residual=2 panel=153 axis=54");
+        if ("1".equals(System.getenv("SENTINEL_RESEARCH_FIXTURE"))) {
+            // Feed the entitled synthetic revision through a pipe without retaining its payload.
+            var process=new ProcessBuilder("python","-m","research.packaged")
+                    .redirectError(ProcessBuilder.Redirect.INHERIT).redirectOutput(ProcessBuilder.Redirect.INHERIT).start();
+            try (var stream=process.getOutputStream()) {
+                stream.write(JSON.writeValueAsBytes(revision));
+            }
+            assertThat(process.waitFor(30,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            assertThat(process.exitValue()).isZero();
+        }
         var correction=PackagedIntelligenceFixture.putBenchmark(http,root,operator,Map.of("interval","MINUTE",
                 "marketAt",end.minusSeconds(4),"revision",2,"predecessor",last,"indexPoints",3155));
         var next=company(app,end,CompanyIntelligence.Profile.GMIE_SYNTHETIC);
@@ -89,7 +99,7 @@ final class BasketPackage {
     private static UUID company(ApplicationContext app,Instant end,CompanyIntelligence.Profile profile) {
         var snapshots=app.getBean(CompanySnapshots.class);
         var runtime=app.getBean(GmieRuntime.class);
-        var cut=new CompanyIntelligence.Cut(profile,end,app.getBean(GmieProgress.class).now(),ForecastHorizon.M5);
+        var cut=new CompanyIntelligence.Cut(profile,end,MarketQaSupport.witnessedCut(app.getBean(GmieProgress.class)),ForecastHorizon.M5);
         var snapshot=app.getBean(CompanyIntelligence.class).assemble(cut,runtime.installations(),runtime.freshness());
         var id=snapshots.persist(snapshot);
         assertThat(snapshots.witness(id)).isTrue();
