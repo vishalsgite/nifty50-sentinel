@@ -18,7 +18,7 @@
 | SNT-04R/05R-C.3 | Partial verification | [Technical and financial checkpoints, publication and remaining gates](../snt-04r-05r-c.3/CONSOLIDATED_ACCEPTANCE_MATRIX.md). |
 | SNT-06 / GMIE integration | Isolated candidate pending combined independent review | The approved fixture scope covers separate v1/v2 consumer verification. Integrated activation remains blocked. [Entry](../snt-06/PREDECESSOR_ENTRY_DECISION.md) ? [Evidence](../snt-06/TEST_EVIDENCE.md) |
 | SNT-06R / Core and durable company intelligence | Partially qualified synthetic candidate | Separate core and integrated checkpoints. Performance remains an independent SNT-11 gate. [Acceptance](../snt-06r/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
-| SNT-07 · Cross-sectional and basket intelligence | Not started | Enter with defined points math, compatible price anchors and effective cohort/weight authority. Validate reconstruction and missing-weight behavior. |
+| SNT-07 · Cross-sectional and basket intelligence | Synthetic implementation candidate | Synchronized grid, tiered observed attribution, sector accounting, covariance and durable historical cuts. [Acceptance and remaining gates](../snt-07/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | SNT-08 · Point-in-time datasets and baseline models | Not started | Enter with qualified or explicitly labeled research input profiles and a frozen split, maturity and holdout policy. |
 | SNT-09 · Company and basket forecasting | Not started | Enter with baseline evaluation and exact future target rules. Promotion needs G7 out-of-sample evidence. |
 | SNT-10 · Serving and Service 3 integration | Not started | Enter with fixture or qualified artifacts for the corresponding release mode. Verify lane C contracts, frontend explainability, timely delivery and recipient rights. |
@@ -26,4 +26,4 @@
 
 The [implementation roadmap](../snt-00/IMPLEMENTATION_ROADMAP.md) supplies phase-specific scope, failure cases, acceptance criteria and exit conditions. For each future execution record the phase, dates, Git commit, input and model revisions, commands run, evidence paths, observed results, unresolved gates and the next authorized scope. A research or fixture pass retains its stated scope. [Open qualification gates](KNOWN_LIMITATIONS.md) · [Frontend requirements](../product/FRONTEND_EXPLAINABILITY.md).
 
-The SNT-07 implementation reference is `4aef92f166fc219a844a809a432344ba0c438aef`. Use the canonical checkout in [the repository guide](../../README.md) and the [SNT-06R entry decision](../snt-06r/SNT_07_HANDOFF.md) for separately authorized work.
+SNT-07 started from the [migration baseline](../../README.md) at `668f1b597282bf49e5c039c2f058c559800220ce`. Four documentation changes separate it from the reviewed SNT-06R implementation at `4aef92f166fc219a844a809a432344ba0c438aef`. [SNT-08 handoff and entry limits](../snt-07/SNT_08_HANDOFF.md).

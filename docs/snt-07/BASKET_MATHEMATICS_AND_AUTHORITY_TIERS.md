@@ -4,8 +4,8 @@ BasketMath.evaluate consumes the entire effective membership with nullable obser
 
 | Basis | Computation | Conditions |
 | --- | --- | --- |
-| A | Q = shares ? IWF ? factor. M = ? QP. Levels M/D, weights QP(t)/M(t), points Q?P/D. | Positive divisor and complete quantities. Installed synthetic cash uses verified adjusted shares and unit factor. Missing start prices withhold floated weights and levels. Other qualified points can still be partial. |
-| B | Iobs(t) ? w(t) ? simple return | Complete authoritative decimal vector summing to one. For a prior reference, project all weights by P(t)/P(reference) then divide by their complete sum. Incomplete projection withholds the vector. The synthetic adapter uses complete shares evidence without a divisor. |
+| A | Q = shares times IWF times factor. M = sum(QP). Levels M/D, weights QP(t)/M(t), points Q times delta P/D. | Positive divisor and complete quantities. Installed synthetic cash uses verified adjusted shares and unit factor. Missing start prices withhold floated weights and levels. Other qualified points can still be partial. |
+| B | Iobs(t) times w(t) times simple return | Complete authoritative decimal vector summing to one. For a prior reference, project all weights by P(t)/P(reference) then divide by their complete sum. Incomplete projection withholds the vector. The synthetic adapter uses complete shares evidence without a divisor. |
 | C | Same point scale using dated lagged fractions | Complete rounded publication with known precision, price basis, dated authority and exact fraction closure. Research proxy with stricter closure than import. No redistribution of a rounding residual. |
 | D | Only unweighted diagnostics | Missing, stale, incomplete or incompatible weight inputs. Original qualified reference coverage is a separate quantity. |
 

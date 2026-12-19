@@ -1,0 +1,179 @@
+{
+  "checkpointA": "08812c22499f39772838564b1fc2f44c5b8e4025",
+  "firstB": "3a72cabba08827d82ed8665519b53b25ee99d6bb",
+  "intermediateFailure": "73ebbfb4cf27e31d38f22d1cc12e4cb31f8c0c9a",
+  "qualifiedCode": "c1f642b7a5c5f4aa95fc5887b617be5d6bc959e8",
+  "jarSha256": "71ee78c06d3746a25b6cfe5b165358c5c0094e18098aa749ec0b3cb5d8992958",
+  "java": "21.0.9",
+  "docker": "29.9.3",
+  "migrationRange": [
+    1,
+    23
+  ],
+  "tests": {
+    "default": 136,
+    "packageSuite": 5,
+    "additionalPostgresSuite": 31,
+    "overlap": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "market": "2026-12-19T12:55:00Z",
+  "knowledge": "2026-12-19T12:55:12.639735Z",
+  "coverage": {
+    "FIVE_MINUTES": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "anchor": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "sector": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "MINUTE": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "crossPlanCoherent": {
+      "count": 0,
+      "originalWeight": 0
+    },
+    "membership": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "marketInputs": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "observed": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "direct": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "financial": {
+      "count": 50,
+      "originalWeight": 1.0
+    },
+    "FIFTEEN_MINUTES": {
+      "count": 50,
+      "originalWeight": 1.0
+    }
+  },
+  "lastTechnicalWitness": "2026-12-19T12:55:12.585222Z",
+  "companyWitness": "2026-12-19T12:55:23.305843Z",
+  "basketWitness": "2026-12-19T12:55:24.669685Z",
+  "assemblyAndReadMs": 1425.847,
+  "maximumEffectiveQueueMs": {
+    "LIVE": 12543.436,
+    "PRICE": 4342.496,
+    "FINANCIAL": 19672.33
+  },
+  "resourceSample": {
+    "at": "2026-12-19T12:54:53Z",
+    "postgresMiB": 238.7,
+    "postgresCpuPercent": 11.81,
+    "kafkaMiB": 300.8,
+    "kafkaCpuPercent": 1.7
+  },
+  "observations": {
+    "expected": 150,
+    "sql": 150,
+    "kafkaMatched": 150,
+    "witnessed": 150,
+    "liveChecked": 150,
+    "priceChecked": 150
+  },
+  "beforeWithdrawal": [
+    {
+      "kind": "FINANCIAL",
+      "disposition": "COMPLETED",
+      "total": 50
+    },
+    {
+      "kind": "LIVE",
+      "disposition": "COMPLETED",
+      "total": 250
+    },
+    {
+      "kind": "LIVE",
+      "disposition": "SUPERSEDED",
+      "total": 200
+    },
+    {
+      "kind": "PRICE",
+      "disposition": "COMPLETED",
+      "total": 150
+    }
+  ],
+  "afterWithdrawal": {
+    "liveCompleted": 253,
+    "priceCompleted": 151,
+    "superseded": 200,
+    "financialCompleted": 50,
+    "remainingWork": 0,
+    "qualifiedNames": 49,
+    "partialPoints": "24.250",
+    "missingFloatedWeight": "0.03004334659462027195534706965144588"
+  },
+  "symmetricDifference": {
+    "initialTargets": 600,
+    "repairTargets": 4,
+    "actual": 604,
+    "unexpected": 0,
+    "missing": 0,
+    "issuerTargets": 50,
+    "missingIssuers": 0,
+    "extraIssuers": 0
+  },
+  "index": {
+    "independentDelta": 27,
+    "points": 25,
+    "originalResidual": 2,
+    "correctionResidual": 3,
+    "withdrawalResidual": null
+  },
+  "panel": {
+    "sources": 153,
+    "samples": 2,
+    "axis": 54
+  },
+  "historyOnly": true,
+  "cohortPlans": 2,
+  "sectorCount": 3,
+  "cleanRestartBeforeWitness": true,
+  "stalePredecessorRejected": true,
+  "revocationIsolated": true,
+  "oracleComparisons": 6431,
+  "technicalOracles": [
+    {
+      "comparisons": 324,
+      "windows": 12,
+      "maxAbsolute": 1.8189894035458565e-12
+    },
+    {
+      "maxAbsolute": 1.028865881380625e-11,
+      "comparisons": 18120,
+      "windows": 105,
+      "maxRelativeOutsideNearZero": 2.2848702172336515e-09,
+      "withheld": 45
+    },
+    {
+      "withholdingChecks": 4,
+      "maxAbsolute": 4.440892098500626e-16,
+      "alignedNumericChecks": 3
+    }
+  ],
+  "financialOracle": {
+    "numericComparisons": 5027,
+    "withholdingComparisons": 2423,
+    "metadataComparisons": 7450,
+    "maximumAbsoluteError": "8.01654846335697399527186762E-33"
+  }
+}

@@ -4,6 +4,7 @@ SNT-01 implements an independently owned reference foundation. Its engineering e
 
 | Gate | Remaining evidence and effect |
 | --- | --- |
+| SNT-07 | Synthetic observed interval qualification only. Packaged synchronized cuts and separate warmed formula populations do not establish an entitled paired-session series, a served pre-decision vector or forecasting skill. Current-use projection, broader corporate actions and live rights remain gated. [Details](../snt-07/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | SNT-06R | Durable synthetic company state and exact receipt visibility are implemented. Fully warmed operational corrections, exhaustive source dispositions, actual packaged GMIE interoperability and production timing remain open. [Current evidence](../snt-06r/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | SNT-06 isolated consumer | Pinned v1/v2 schema and loopback fixtures are available. Authoritative Sentinel cohort mapping, durable intelligence lifecycle, packaged cross-service interoperability and matched capacity remain gated. [Acceptance](../snt-06/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | SNT-04R/05R-C.3 | Synthetic LIVE checkpoints, prepared PRICE reuse and versioned withdrawals have isolated evidence. Broader authority replay, full technical assembly qualification, and stable analytics deadlines remain open. [Acceptance](../snt-04r-05r-c.3/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
