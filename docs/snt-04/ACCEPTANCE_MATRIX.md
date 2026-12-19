@@ -10,7 +10,7 @@
 | 6.4–6.5 Volume and book | PARTIAL | All-50 RVOL, same-slot baseline, midpoint and book cases verified. Additional numeric/quality fault populations remain. |
 | 6.6–6.7 Relative statistics and sampling | PARTIAL | Past-only pair fitting, ranks, independent examples and clock/coverage. Entitled benchmark and peer datasets and mature integrated rank delivery remain open. |
 | 7 Multi-timeframe | PARTIAL | All-50 arithmetic, comparable-slot volume baselines and daily warmup passed on 1-, 5-, and 15-minute and daily inputs. Integrated acquisition and persistence across all intervals remain open. |
-| 8–9 Bounded state, corrections and durability | PARTIAL | Local state, indexed operator repair and witnessed revision replay. Automatic repair orchestration and broader database/process fault coverage remain. |
+| 8–9 Bounded state, corrections and durability | PARTIAL | Local state, indexed operator repair and witnessed revision replay. Both committed technical revisions survived controlled PostgreSQL crash recovery. Automatic repair orchestration and broader application and connection fault coverage remain. |
 | 10–11 Bounded explanations, additive storage and Installer | PASS | Default-disabled fixture routes, calculation registry and V6 storage. |
 | 12 Independent mathematical checks | PARTIAL | 105 Decimal windows, book/paired and correction eligibility examples. The entire catalogue path matrix has additional cases. |
 | 13–14 Performance and all-50 capacity | PARTIAL | 511,750 admitted fixture bars across four independent timeframe workloads and synchronized target cuts. No matched acquisition-tier end-to-end qualification. |

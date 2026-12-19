@@ -1,0 +1,22 @@
+{
+  "database": "Dedicated loopback PostgreSQL 17.0",
+  "migrationVersions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "fixtureTestsPassed": 2,
+  "recoveryLogConfirmed": true,
+  "committedPopulationMatched": {
+    "technical": 2,
+    "filings": 51,
+    "facts": 202,
+    "audit": 53
+  },
+  "committedMarkerSurvived": true,
+  "uncommittedMarkerAbsent": true
+}
