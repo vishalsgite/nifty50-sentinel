@@ -54,38 +54,45 @@ final class BenchmarkStore {
         }
         var coordinate=policy.source()+"/"+policy.authority()+"/"+policy.index()+"/"+policy.calendar()+"/"
                 +input.interval()+"/"+input.marketAt();
-        return tx.execute(ignored -> {
+        var accepted=tx.execute(ignored -> {
             jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?,0))",rs->{},table+"/"+coordinate);
             var now=instant(jdbc.queryForObject("SELECT clock_timestamp()",OffsetDateTime.class));
             if (input.marketAt().isAfter(now)||!now.isBefore(policy.fixtureExpiresAt())) {
                 throw new IllegalArgumentException("Synthetic benchmark evidence outside its clock or rights");
             }
-            var stored=jdbc.query("SELECT * FROM "+table+"""
-                    WHERE source=? AND authority=? AND index_id=? AND calendar_sha256=? AND candle_interval=? AND market_at=?
-                    ORDER BY revision DESC LIMIT 1
-                    """,(rs,i)->point(rs),policy.source(),policy.authority(),policy.index(),policy.calendar(),
-                    input.interval().name(),sql(input.marketAt()));
-            var previous=stored.isEmpty()?null:stored.getFirst();
             var id=UUID.nameUUIDFromBytes((coordinate+"/"+input.revision()).getBytes(StandardCharsets.UTF_8));
-            if (previous!=null&&previous.id().equals(id)) {
-                boolean samePoints=snapped==null?previous.indexPoints()==null:
-                        previous.indexPoints()!=null&&snapped.compareTo(previous.indexPoints())==0;
-                if (!samePoints||!java.util.Objects.equals(previous.predecessor(),input.predecessor())) {
+            var replay=jdbc.query("SELECT * FROM "+table+" WHERE id=?",(rs,i)->point(rs),id);
+            if (!replay.isEmpty()) {
+                var existing=replay.getFirst();
+                boolean samePoints=snapped==null?existing.indexPoints()==null:
+                        existing.indexPoints()!=null&&snapped.compareTo(existing.indexPoints())==0;
+                if (!samePoints||!java.util.Objects.equals(existing.predecessor(),input.predecessor())) {
                     throw new IllegalArgumentException("Conflicting benchmark replay");
                 }
                 return id;
             }
+            var stored=jdbc.query("""
+                    SELECT * FROM %s
+                    WHERE source=? AND authority=? AND index_id=? AND calendar_sha256=? AND candle_interval=? AND market_at=?
+                    ORDER BY revision DESC LIMIT 1
+                    """.formatted(table),(rs,i)->point(rs),policy.source(),policy.authority(),policy.index(),policy.calendar(),
+                    input.interval().name(),sql(input.marketAt()));
+            var previous=stored.isEmpty()?null:stored.getFirst();
             if (previous==null?input.revision()!=1:input.revision()!=previous.revision()+1
                     ||!previous.id().equals(input.predecessor())) {
                 throw new IllegalArgumentException("Unordered benchmark revision");
             }
             jdbc.update("INSERT INTO "+table+"""
                     (id,source,authority,index_id,candle_interval,calendar_sha256,market_at,revision,predecessor,
-                     index_points,witnessed_at,retain_until) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+                     index_points,received_at,retain_until) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
                     """,id,policy.source(),policy.authority(),policy.index(),input.interval().name(),policy.calendar(),
                     sql(input.marketAt()),input.revision(),input.predecessor(),snapped,sql(now),sql(policy.fixtureExpiresAt()));
             return id;
         });
+        // An observation must be committed before it receives its knowledge witness.
+        jdbc.update("UPDATE "+table+" SET witnessed_at=clock_timestamp() WHERE id=? AND witnessed_at IS NULL "
+                +"AND retain_until>clock_timestamp()",accepted);
+        return accepted;
     }
 
     Comparison compare(List<TechnicalInputs.Bar> bars,Interval interval,TechnicalInputs.Cut cut,
@@ -141,7 +148,11 @@ final class BenchmarkStore {
 
     private static Point point(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new Point(rs.getObject("id",UUID.class),rs.getInt("revision"),rs.getObject("predecessor",UUID.class),
-                instant(rs.getObject("market_at",OffsetDateTime.class)),instant(rs.getObject("witnessed_at",OffsetDateTime.class)),
+                instant(rs.getObject("market_at",OffsetDateTime.class)),benchmarkWitness(rs),
                 instant(rs.getObject("retain_until",OffsetDateTime.class)),rs.getBigDecimal("index_points"));
+    }
+    private static Instant benchmarkWitness(java.sql.ResultSet rs) throws java.sql.SQLException {
+        var witnessed=rs.getObject("witnessed_at",OffsetDateTime.class);
+        return witnessed==null?null:witnessed.toInstant();
     }
 }
