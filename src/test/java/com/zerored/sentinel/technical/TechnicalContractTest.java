@@ -82,6 +82,24 @@ class TechnicalContractTest {
         assertThatThrownBy(()->state.result(new Cut(c.to(),c.available()),null)).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test void incrementalCutRejectsDelayedEarlierInputEvenWhenHeadIsAlreadyVisible() {
+        var first = daily(0, 10, 10, 10, 10);
+        var head = daily(1, 11, 11, 11, 11);
+        var delayed = new Bar(first.revision(), first.series(), first.referenceEdition(), first.from(), first.to(),
+                head.available().plusSeconds(1), first.sequence(), first.date(), first.sessionNumber(), first.sessionShape(),
+                first.slot(), first.expectedSlots(), first.open(), first.high(), first.low(), first.close(), first.volume(), true);
+        var engine = new TechnicalEngine(Windows.defaults());
+        var state = engine.start(DAILY);
+        state.accept(delayed);
+        state.accept(head);
+        var exactBoundary = new Cut(head.to(), delayed.available());
+        assertThat(map(engine.batch(DAILY, List.of(delayed, head), exactBoundary, null)).get("simple_return/").value()).isNull();
+        assertThatThrownBy(() -> state.result(exactBoundary, null)).isInstanceOf(IllegalArgumentException.class);
+        var later = new Cut(head.to(), delayed.available().plusNanos(1000));
+        assertThat(state.result(later, null)).isEqualTo(engine.batch(DAILY, List.of(delayed, head), later, null));
+        assertThat(map(state.result(later, null)).get("simple_return/").value()).isEqualByComparingTo("0.1");
+    }
+
     @Test void independentlySolvedFitAndMidrank() {
         var cut=new Cut(START.plusSeconds(1000),START.plusSeconds(1200));
         var benchmark=new ArrayList<RelativeMath.Return>(); var subject=new ArrayList<RelativeMath.Return>();

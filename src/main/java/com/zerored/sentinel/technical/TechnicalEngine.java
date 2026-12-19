@@ -100,6 +100,7 @@ public final class TechnicalEngine {
         private Smooth gain,loss,atr,trDirection,up,down,adx,fast,slow,signal;
         private double lastTr,lastUp,lastDown,lastDx,lastPlus,lastMinus,macd;
         private Bar last;
+        private java.time.Instant latestAvailability;
         private Session session,prior;
         private Reason unavailable = WARMUP;
 
@@ -134,6 +135,9 @@ public final class TechnicalEngine {
                 session=new Session(bar);
             } else if (!consecutive) session.completePath=false;
             last=bar;
+            if (latestAvailability == null || bar.available().isAfter(latestAvailability)) {
+                latestAvailability = bar.available();
+            }
             unavailable=series.basis()==Basis.UNQUALIFIED?INCOMPATIBLE_BASIS:INCOMPLETE_WINDOW;
             if (!bar.complete() || series.basis()==Basis.UNQUALIFIED) {
                 session.completePath=false;
@@ -186,7 +190,9 @@ public final class TechnicalEngine {
         }
 
         public List<Result> result(Cut cut,Double verifiedFloat) {
-            if (last!=null && !cut.admits(last)) throw new IllegalArgumentException("State contains evidence beyond cutoff");
+            if (last != null && (last.to().isAfter(cut.market()) || !latestAvailability.isBefore(cut.knowledge()))) {
+                throw new IllegalArgumentException("State contains evidence beyond cutoff");
+            }
             var out=new Output();
             var rows=points.toArray(Point[]::new);
             Point end=rows.length==0?null:rows[rows.length-1];
