@@ -1,0 +1,12 @@
+{
+  "version":"SNT09A-1", "baseline":"06acbafa61cdf81709b756c933f467af27f92189",
+  "first":"2027-03-01T03:45:00Z", "sessions":52, "minutes":160,
+  "seeds":{"null":912781,"momentum":912823,"reversion":912871},
+  "train":22,"validation":7,"calibration":8,"evaluation":12,"embargo":1,
+  "primary":["M5","M15"], "decisions":[32,40,48,56,64,72,80,88],
+  "references":["zero","median","persistence","ew","ar","linear"],
+  "candidates":["local","pooled","sector"],
+  "selection":"minimum validation Brier across all with first tie, separate best reference by Brier, median INR MAE and WIS",
+  "calibration":"reserved standardized empirical residuals",
+  "penalty":0.35,"scalePenalty":1.0,"realPromotion":false
+}
