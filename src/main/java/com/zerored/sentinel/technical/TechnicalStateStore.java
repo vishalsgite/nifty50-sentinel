@@ -40,7 +40,8 @@ final class TechnicalStateStore {
                 JOIN %1$scalculation_revision r ON r.id=c.result_id AND r.family='technical'
                     AND r.subject=c.listing AND r.market_cut=c.market_cut AND r.input_cut=c.input_cut
                     AND r.dispatch_grant_id=c.dispatch_grant_id
-                    AND r.variant LIKE c.candle_interval||'/LIVE_SNAPSHOT_BAR/%'
+                    AND split_part(r.variant,'/',1)=c.candle_interval
+                    AND split_part(r.variant,'/',2)='LIVE_SNAPSHOT_BAR'
                     AND right(r.variant,length(c.policy)+1)='/'||c.policy
                 JOIN %1$scalculation_dispatch_grant g ON g.kind='LIVE' AND g.grant_id=c.dispatch_grant_id
                 WHERE c.listing=? AND c.candle_interval=? AND c.policy=?
