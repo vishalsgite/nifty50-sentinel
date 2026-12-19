@@ -375,8 +375,10 @@ public final class PackagedIntelligenceFixture {
                         +"EXTRACT(epoch FROM o.generation_seen_at-o.source_available_at)*1000 AS obligation_ms,"
                         +"EXTRACT(epoch FROM o.first_claimed_at-GREATEST(o.market_cut,o.generation_seen_at))*1000 AS queue_ms,"
                         +"EXTRACT(epoch FROM r.input_cut-o.first_claimed_at)*1000 AS pre_freeze_ms,"
-                        +"EXTRACT(epoch FROM r.known_at-r.input_cut)*1000 AS calculation_and_persistence_ms"
-                        +" FROM "+seed.table("calculation_work_outcome")+" o JOIN LATERAL (SELECT subject AS column1,input_cut,known_at"
+                        +"EXTRACT(epoch FROM r.known_at-r.input_cut)*1000 AS calculation_and_persistence_ms,"
+                        +"EXTRACT(epoch FROM r.persisted_at-r.input_cut)*1000 AS freeze_to_result_ms,"
+                        +"EXTRACT(epoch FROM r.known_at-r.persisted_at)*1000 AS result_to_witness_ms"
+                        +" FROM "+seed.table("calculation_work_outcome")+" o JOIN LATERAL (SELECT subject AS column1,input_cut,persisted_at,known_at"
                         +cohort+" AND subject=o.subject ORDER BY known_at LIMIT 1) r ON true"
                         +" WHERE o.kind='LIVE' AND o.variant='1' AND o.market_cut=? AND o.disposition='COMPLETED'",
                         delivered.atOffset(java.time.ZoneOffset.UTC),cut.atOffset(java.time.ZoneOffset.UTC),cut.atOffset(java.time.ZoneOffset.UTC));
@@ -387,7 +389,8 @@ public final class PackagedIntelligenceFixture {
                         .header("Authorization","Bearer "+reader).GET().build();
                 var httpStatus=http.send(request,HttpResponse.BodyHandlers.discarding()).statusCode();
                 var latencies=new java.util.TreeMap<String,Object>();
-                for(String field:java.util.List.of("sql_ms","obligation_ms","queue_ms","pre_freeze_ms","calculation_and_persistence_ms")) {
+                for(String field:java.util.List.of("sql_ms","obligation_ms","queue_ms","pre_freeze_ms","calculation_and_persistence_ms",
+                        "freeze_to_result_ms","result_to_witness_ms")) {
                     latencies.put(field,maximum(stages.stream().map(row->row.get(field))
                             .filter(java.util.Objects::nonNull).map(value->((Number)value).doubleValue()).toList()));
                 }
