@@ -363,7 +363,7 @@ public class FinancialStore {
                     ORDER BY r.market_cut DESC,r.input_cut DESC
                 ) head
                 CROSS JOIN LATERAL jsonb_array_elements(head.payload#>'{result,values}') metric
-                WHERE head.invalidated_at IS NULL AND head.retain_until>clock_timestamp()
+                WHERE (head.invalidated_at IS NULL OR head.invalidated_at>=?) AND head.retain_until>clock_timestamp()
                   AND NOT %1$sanalytical_evidence_withdrawn(head.input_ids,head.input_cut,?)
                   AND head.payload->>'referenceEdition'=? AND head.payload#>'{result,actionEvidence}'=?::jsonb
                   AND metric#>>'{definition,key}'='pe' AND (metric->>'value')::numeric>0
@@ -372,13 +372,13 @@ public class FinancialStore {
                     WHERE w.kind='FINANCIAL' AND w.subject=head.subject AND w.retain_until>clock_timestamp()
                       AND f.context=head.payload#>'{query,context}'
                       AND f.period_end::text<=head.payload#>>'{query,end}'
-                      AND w.generation_seen_at>=head.input_cut)
+                      AND w.generation_seen_at>=head.input_cut AND w.generation_seen_at<?)
                 ORDER BY head.market_cut DESC LIMIT ?
                 """.formatted(prefix),(rs,i)->new ValuationComparisons.Point(issuer,"pe",authority.toString(),
                         rs.getBigDecimal("multiple"),instant(rs.getObject("market_cut",OffsetDateTime.class)),
                         instant(rs.getObject("known_at",OffsetDateTime.class)),instant(rs.getObject("retain_until",OffsetDateTime.class)),
                         rs.getObject("id",UUID.class).toString()),issuer,variant,sql(cut.market()),sql(cut.market()),
-                sql(cut.knowledge()),authority.toString(),json.writeValueAsString(actions),maximum);
+                sql(cut.knowledge()),sql(cut.knowledge()),authority.toString(),json.writeValueAsString(actions),sql(cut.knowledge()),maximum);
     }
 
     public int purgeFixturePayloads() {

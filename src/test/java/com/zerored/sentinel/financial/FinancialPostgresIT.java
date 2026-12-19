@@ -86,6 +86,36 @@ class FinancialPostgresIT {
         }
     }
 
+    @Test void historicalValuationPopulationKeepsEarlierAuthorizedCutsAfterInvalidation() {
+        var url=System.getenv("SENTINEL_INTELLIGENCE_IT_URL");
+        assertThat(url).matches("jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{4,5}/sentinel_intelligence");
+        var schema="sentinel_f_"+UUID.randomUUID().toString().replace("-","");
+        var settings=Map.<String,Object>of("spring.datasource.url",url,"spring.datasource.username",System.getenv("SENTINEL_INTELLIGENCE_IT_USER"),
+                "spring.datasource.password",System.getenv("SENTINEL_INTELLIGENCE_IT_PASSWORD"),
+                "sentinel.storage.database","sentinel_intelligence","sentinel.storage.schema",schema,"spring.main.banner-mode","off");
+        try (var app=start(settings)) {
+            var store=app.getBean(FinancialStore.class);
+            var ledger=app.getBean(CalculationLedger.class);
+            var jdbc=app.getBean(JdbcTemplate.class);
+            var now=store.dbNow();
+            var edition=UUID.randomUUID();
+            var issuer=UUID.randomUUID();
+            var payload=Map.of("referenceEdition",edition.toString(),"result",Map.of("actionEvidence",List.of(),
+                    "values",List.of(Map.of("definition",Map.of("key","pe"),"value",12))));
+            var prior=ledger.append(new CalculationLedger.Draft("fundamental",issuer,"fixture",now.minusSeconds(60),
+                    now.minusSeconds(10),List.of(),payload,null,now.plusSeconds(120)));
+            ledger.witnessRevision("fundamental",prior);
+            var market=store.dbNow();
+            var previous=new Cut(market,market);
+            assertThat(store.priorMultiples(issuer,"fixture",edition,List.of(),previous,4)).extracting(ValuationComparisons.Point::revision)
+                    .containsExactly(prior.toString());
+            jdbc.update("UPDATE "+schema+".calculation_revision SET invalidated_at=clock_timestamp() WHERE id=?",prior);
+            assertThat(store.priorMultiples(issuer,"fixture",edition,List.of(),previous,4)).extracting(ValuationComparisons.Point::multiple)
+                    .containsExactly(java.math.BigDecimal.valueOf(12));
+            assertThat(store.priorMultiples(issuer,"fixture",edition,List.of(),new Cut(market,store.dbNow()),4)).isEmpty();
+        }
+    }
+
     @Test void fiftyConcurrentImportsExactReplaysRestatementAndRestart() throws Exception {
         var url=System.getenv("SENTINEL_INTELLIGENCE_IT_URL");
         if(!ReferenceFormat.matches(url,"jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{4,5}/sentinel_intelligence")) {
@@ -258,9 +288,12 @@ class FinancialPostgresIT {
             assertThat(percentile.value()).isCloseTo(new java.math.BigDecimal("0.6666666666666666666666666666666667"),
                     org.assertj.core.data.Offset.offset(new java.math.BigDecimal("1E-32")));
             app.getBean(JdbcTemplate.class).update("UPDATE "+schema+".calculation_revision SET invalidated_at=clock_timestamp() WHERE id=?",ids.get(1));
-            var permitted=store.priorMultiples(context.issuer(),"fixture.valuation",authority,List.of(),decision,8);
+            var original=store.priorMultiples(context.issuer(),"fixture.valuation",authority,List.of(),decision,8);
+            assertThat(original).extracting(p->UUID.fromString(p.revision())).containsExactlyInAnyOrderElementsOf(ids);
+            var replacementCut=new Cut(decision.market(),store.dbNow());
+            var permitted=store.priorMultiples(context.issuer(),"fixture.valuation",authority,List.of(),replacementCut,8);
             assertThat(permitted).extracting(p->UUID.fromString(p.revision())).containsExactlyInAnyOrder(ids.getFirst(),ids.getLast());
-            assertThat(ValuationComparisons.percentile(point,permitted,decision.knowledge(),2).value()).isEqualByComparingTo("0.5");
+            assertThat(ValuationComparisons.percentile(point,permitted,replacementCut.knowledge(),2).value()).isEqualByComparingTo("0.5");
         }
     }
 

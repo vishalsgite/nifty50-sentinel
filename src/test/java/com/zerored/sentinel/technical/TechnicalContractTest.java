@@ -215,6 +215,44 @@ class TechnicalContractTest {
         }
     }
 
+    @Test void warmedVolumePriorSessionAndRealizedVarianceAgreeWithHandCalculatedPopulation() {
+        var windows=Windows.defaults();
+        int days=windows.volumeSessions();
+        var series=new Series(EDITION,EDITION,EDITION,Interval.FIFTEEN_MINUTES,Source.LIVE_SNAPSHOT_BAR,
+                Basis.CASH_RAW,"fixture-exact-interval-volume","calendar-fixture");
+        var engine=new TechnicalEngine(windows,new Annualization("fixture-calendar-edition",250,60));
+        var bars=new ArrayList<Bar>();
+        for (int day=0;day<=days;day++) {
+            var start=START.plusSeconds(day*86400L);
+            for (int slot=0;slot<4;slot++) {
+                var from=start.plusSeconds(slot*900L);
+                var end=from.plusSeconds(900);
+                double open=100+day+slot*2;
+                long volume=day==days?300+50L*slot:100+10L*day+5L*slot;
+                bars.add(new Bar("warm-"+day+"-"+slot,series,EDITION,from,end,end.plusSeconds(1),day*4L+slot,
+                        LocalDate.ofInstant(from,java.time.ZoneOffset.UTC),day,"comparable",slot,4,open,open+3,open-1,
+                        open+2,volume,true,60));
+            }
+        }
+        var second=bars.get(days*4+1);
+        var partial=map(engine.batch(series,bars,new Cut(second.to(),second.available().plusSeconds(1)),null));
+        assertThat(partial.get("median_slot_interval/"+days).value()).isEqualByComparingTo("200");
+        assertThat(partial.get("median_slot_cumulative/"+days).value()).isEqualByComparingTo("395");
+        assertThat(partial.get("interval_rvol/"+days).value()).isEqualByComparingTo("1.75");
+        assertThat(partial.get("rvol/"+days).value().doubleValue()).isCloseTo(650.0/395,within(1e-12));
+        assertThat(partial.get("previous_high/").value()).isEqualByComparingTo("128");
+        assertThat(partial.get("previous_low/").value()).isEqualByComparingTo("118");
+        assertThat(partial.get("previous_close/").value()).isEqualByComparingTo("127");
+        assertThat(partial.get("open_return/").value().doubleValue()).isCloseTo(4.0/120,within(1e-12));
+        assertThat(partial.get("prior_close_return/").value().doubleValue()).isCloseTo(-3.0/127,within(1e-12));
+        var last=bars.getLast();
+        var complete=map(engine.batch(series,bars,new Cut(last.to(),last.available().plusSeconds(1)),null));
+        double expected=java.util.stream.IntStream.range(0,4).mapToDouble(slot->Math.pow(Math.log((122+slot*2.0)/(120+slot*2.0)),2)).sum();
+        assertThat(complete.get("session_realized_variance/").value().doubleValue()).isCloseTo(expected,within(1e-12));
+        assertThat(complete.get("annual_session_realized_volatility/").value().doubleValue())
+                .isCloseTo(Math.sqrt(expected*250),within(1e-12));
+    }
+
     @Test void cutoffMissingSourceAndDeterministicReplayRemainExplicit() {
         var engine=new TechnicalEngine(Windows.defaults());
         var a=daily(0,10,11,9,10);
