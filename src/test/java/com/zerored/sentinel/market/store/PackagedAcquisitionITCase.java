@@ -24,6 +24,11 @@ class PackagedAcquisitionITCase {
     }
 
     @Test
+    void assemblesCompanyIntelligenceDuringIsolatedAcquisitionAndRepair() throws Exception {
+        verifyPackage(PackagedIntelligenceFixture.class,"SNT06R PACKAGED",360,"gmie");
+    }
+
+    @Test
     void measuresOneCoherentCurrentAllFiftyDecisionCut() throws Exception {
         verifyPackage(PackagedIntelligenceFixture.class,"SNT04RC1 DECISION",160,"coherent");
     }

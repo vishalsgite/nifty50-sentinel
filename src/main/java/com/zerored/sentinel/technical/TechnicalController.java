@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/technical")
 @ConditionalOnProperty(prefix="sentinel.technical",name="enabled",havingValue="true")
 @EnableConfigurationProperties(TechnicalSettings.class)
-class TechnicalController {
+public class TechnicalController {
     private final TechnicalSettings settings;
     private final CalculationLedger ledger;
     private final TechnicalAssembly inputs;
@@ -415,6 +415,23 @@ class TechnicalController {
         } finally {
             limit.release();
         }
+    }
+
+    public java.util.Map<String,CalculationLedger.Revision> companyFeatures(UUID listing,Instant market,Instant knowledge) {
+        var output=new java.util.LinkedHashMap<String,CalculationLedger.Revision>();
+        for (var interval:List.of(Interval.MINUTE,Interval.FIVE_MINUTES,Interval.FIFTEEN_MINUTES)) {
+            var selected=ledger.companyCuts("technical",listing,interval.name()+"/LIVE_SNAPSHOT_BAR/",market,knowledge,1);
+            if (selected.isEmpty()) continue;
+            var candidate=selected.getFirst();
+            if (candidate.market().isBefore(market.minus(interval.duration()))) continue;
+            var revision=ledger.read("technical",listing,candidate.variant(),candidate.market(),knowledge);
+            if (revision==null) continue;
+            var prior=ReferenceFormat.mapper().readValue(revision.payload(),Details.class);
+            var requested=new CutRequest(listing,interval,prior.historyFrom(),new TechnicalInputs.Cut(candidate.market(),knowledge),
+                    null,Source.LIVE_SNAPSHOT_BAR);
+            if (variant(requested).equals(candidate.variant())&&currentProof(requested,revision)) output.put(interval.name(),revision);
+        }
+        return java.util.Map.copyOf(output);
     }
 
     private boolean currentProof(CutRequest requested,CalculationLedger.Revision result) {

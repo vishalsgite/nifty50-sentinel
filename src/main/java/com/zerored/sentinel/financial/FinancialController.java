@@ -36,7 +36,7 @@ import static com.zerored.sentinel.financial.FinancialFacts.*;
 @RequestMapping("/api/v1/financial")
 @ConditionalOnProperty(prefix="sentinel.financial",name="enabled",havingValue="true")
 @EnableConfigurationProperties(FinancialSettings.class)
-class FinancialController {
+public class FinancialController {
     private static final String FAMILY="fundamental";
     private final FinancialSettings settings;
     private final FinancialStore store;
@@ -248,6 +248,27 @@ class FinancialController {
             return response(Map.of("id",revision.id(),"knownAt",revision.knownAt(),"value",output,
                     "predecessor",java.util.Optional.ofNullable(revision.predecessor()).stream().toList()));
         } finally {workers.release();}
+    }
+
+    public List<CalculationLedger.Revision> companyFeatures(UUID issuer,UUID listing,Instant market,Instant knowledge) {
+        var candidates=ledger.companyCuts(FAMILY,issuer,"SNT05-2/",market,knowledge,16);
+        var output=new java.util.ArrayList<CalculationLedger.Revision>();
+        var contexts=new java.util.HashSet<String>();
+        for (var candidate:candidates) {
+            if (!contexts.add(candidate.variant())) continue;
+            var revision=ledger.read(FAMILY,issuer,candidate.variant(),candidate.market(),knowledge);
+            if (revision==null) continue;
+            var prior=json.readValue(revision.payload(),Detail.class).query();
+            if (prior.listing()!=null&&!listing.equals(prior.listing())) continue;
+            var query=new Query(prior.context(),prior.end(),prior.period(),new Cut(prior.cut().market(),knowledge),prior.listing());
+            try {
+                if (json.valueToTree(resolve(query,true).references()).equals(json.readTree(revision.inputIds()))) output.add(revision);
+            } catch (IllegalArgumentException unavailable) {
+                // An incompatible or unavailable reference, source, or price withholds this calculation.
+            }
+            if (output.size()==8) break;
+        }
+        return List.copyOf(output);
     }
 
     record SectorComparisonRequest(Query subject,List<Query> peers) {}

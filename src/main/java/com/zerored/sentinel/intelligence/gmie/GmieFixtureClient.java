@@ -114,7 +114,7 @@ public final class GmieFixtureClient implements AutoCloseable {
         this.deadline=deadline;
         this.clock=Objects.requireNonNull(clock);
         permits=new Semaphore(concurrency,true);
-        client=HttpClient.newBuilder().sslContext(Objects.requireNonNull(trust)).connectTimeout(deadline)
+        client=HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY).sslContext(Objects.requireNonNull(trust)).connectTimeout(deadline)
                 .followRedirects(HttpClient.Redirect.NEVER).build();
     }
 

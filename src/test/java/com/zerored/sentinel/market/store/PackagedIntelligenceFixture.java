@@ -47,6 +47,7 @@ public final class PackagedIntelligenceFixture {
     public static void main(String[] args) throws Exception {
         assertThat(MarketRuntime.class.getResource("MarketRuntime.class").toString()).contains("BOOT-INF/classes");
         var files=Path.of(args[0]);
+        boolean withGmie=args.length==2&&"gmie".equals(args[1]);
         boolean warmed=args.length==2&&"warmed".equals(args[1]);
         boolean coherent=warmed||args.length==2&&"coherent".equals(args[1]);
         var meters=new SimpleMeterRegistry();
@@ -105,7 +106,8 @@ public final class PackagedIntelligenceFixture {
                                     "demo-fixture",now().plusSeconds(1800),Duration.ofHours(1),false),200),
                             context.getBean(MarketJournal.class),broker,FixtureBroker.authority("sentinel",1),wire,
                             () -> seed.roster,marketCalendar,sink(topic,topic),new MarketMeters(meters),() -> {},CLOCK));
-            try (var app=start(seed.schema,files,settings,adapter,WebApplicationType.SERVLET);
+            try (var gmie=withGmie?new PackagedGmieScenario(seed,settings,files,reader,operator):null;
+                 var app=start(seed.schema,files,settings,adapter,WebApplicationType.SERVLET);
                  var heartbeat=java.util.concurrent.Executors.newSingleThreadScheduledExecutor()) {
                 String root="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port");
                 var runtime=app.getBean(MarketRuntime.class);
@@ -256,6 +258,7 @@ public final class PackagedIntelligenceFixture {
                 var financialMeters=app.getBean(io.micrometer.core.instrument.MeterRegistry.class);
                 var pricesAt=now().plusSeconds(3);
                 while (now().isBefore(pricesAt)) Thread.sleep(20);
+                if (gmie!=null) gmie.restoreWhileAcquiring();
                 emit(wire.latest(),pricesAt,13100);
                 await(() -> financialMeters.counter("sentinel.financial.prepared","outcome","hit").count()>=49,
                         Duration.ofSeconds(35),"automatic qualified prepared financial reuse");
@@ -267,6 +270,7 @@ public final class PackagedIntelligenceFixture {
                         "misses",financialMeters.counter("sentinel.financial.prepared","outcome","miss").count(),
                         "invalidations",financialMeters.counter("sentinel.financial.prepared","outcome","invalidate").count(),
                         "reconciledMarketSources",152)));
+                if (gmie!=null) gmie.verify(seed,http,root,operator,reader);
                 System.out.println("SNT04R/SNT05R PACKAGED 102 exact SQL/Kafka observations, 150 initial technical cuts, "
                         +"50 full durable books with 450 independent values, 50 initial filings, 50 valuation subjects, "
                         +"linked candle corrections, missing-bar repair, linked filing repricing, witnessed earnings surprise, withdrawal and HTTP explanation");

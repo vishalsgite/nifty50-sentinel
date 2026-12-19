@@ -225,6 +225,18 @@ public class CalculationLedger {
         });
     }
 
+    public record CompanyCut(String variant,Instant market) {}
+
+    public List<CompanyCut> companyCuts(String family,UUID subject,String variantPrefix,Instant market,Instant knowledge,int limit) {
+        return jdbc.query("""
+                SELECT variant,market_cut FROM %1$scalculation_revision
+                WHERE family=? AND subject=? AND variant LIKE ? AND market_cut<=? AND known_at<?
+                    AND retain_until>clock_timestamp()
+                GROUP BY variant,market_cut ORDER BY market_cut DESC,variant LIMIT ?
+                """.formatted(prefix),(rs,i)->new CompanyCut(rs.getString(1),
+                instant(rs.getObject(2,OffsetDateTime.class))),family,subject,variantPrefix+"%",sql(market),sql(knowledge),limit);
+    }
+
     public Revision read(String family,UUID subject,String variant,Instant marketCut,Instant knownBefore) {
         if (!ReferenceFormat.instant(knownBefore) || knownBefore.isAfter(databaseNow())) {
             throw new IllegalArgumentException("Invalid knowledge cut");
