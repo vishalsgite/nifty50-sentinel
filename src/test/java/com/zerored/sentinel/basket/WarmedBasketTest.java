@@ -81,11 +81,24 @@ class WarmedBasketTest {
                     BigDecimal.valueOf(3000+Duration.between(OPEN,at).toMinutes()));
         });
         var snapshot=new Snapshot(ForecastHorizon.VERSION,CUT,EDITION,slice.taxonomy().id(),slice.taxonomy().version(),
-                END.plusSeconds(300),new Coverage(50,Map.of(),3,Map.of(),50,null,null,false,Map.of(),5),rows,List.of(),List.of());
+                END.plusSeconds(300),new Coverage(50,Map.of(),3,Map.of(),50,null,null,false,
+                Map.of("financial",new Population(32,null),"direct",new Population(8,null),
+                        "sector",new Population(15,null),"crossPlanCoherent",new Population(0,null),
+                        "membership",new Population(50,BigDecimal.ONE)),5),rows,List.of(),List.of());
         var revision=new CompanySnapshots.Revision(EDITION,null,KNOWN.plusSeconds(1),snapshot);
         var assembler=new BasketAssembly(source,new AnchorPolicy(5,15),index,settings,reference,service,5,BigDecimal.ZERO,20,20);
         var request=new BasketState.Request(BasketState.Mode.MARKET_ONLY,EDITION,END.minusSeconds(60),null);
         var result=assembler.assemble(request,revision,KNOWN.plusSeconds(2));
+        try (var checks=new org.assertj.core.api.AutoCloseableSoftAssertions()) {
+            checks.assertThat(result.coverage()).doesNotContainKeys("financial","direct","sector","crossPlanCoherent");
+            for (int minutes:List.of(5,15)) {
+                var earlier=new BasketState.Request(BasketState.Mode.MARKET_ONLY,EDITION,END.minusSeconds(minutes*60L),null);
+                var longer=assembler.assemble(earlier,revision,KNOWN.plusSeconds(2));
+                checks.assertThat(json.valueToTree(longer).path("volumeWindow").asString("UNSPECIFIED"))
+                        .isEqualTo("CLOSING_MINUTE");
+                checks.assertThat(longer.attribution().basket().volume()).isEqualByComparingTo("10000");
+            }
+        }
         assertThat(result.endSkewMillis()).isEqualTo(3000);
         assertThat(result.trends()).hasSize(5);
         assertThat(result.trends().values()).allMatch(p->p.positive()==50&&p.available()==50);

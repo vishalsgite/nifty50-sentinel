@@ -10,7 +10,7 @@ import static java.math.MathContext.DECIMAL128;
 /** Observed price-index attribution within one qualified constant-methodology segment. */
 public final class BasketMath {
     private BasketMath() {}
-    public static final String VERSION="SNT07-1";
+    public static final String VERSION="SNT07-1.1";
     public enum Tier { A, B, C, D }
     public enum Crossing { NONE, ORDINARY_DIVIDEND, SPLIT, BONUS, SPECIAL_DIVIDEND, UNRESOLVED, REBALANCE, HALT, SESSION, DIVISOR }
     public record Policy(int size,int topK,BigDecimal flat) {

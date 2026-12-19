@@ -88,7 +88,14 @@ public class BasketAssembly {
         for (var row:snapshot.companies()) linked.put(row.listing(),row);
         var inputs=new ArrayList<BasketMath.Input>();
         var lineage=new ArrayList<Lineage>();
-        var counts=new TreeMap<>(snapshot.coverage().dimensions());
+        var counts=new TreeMap<String,Population>();
+        var allowed=new HashSet<>(List.of("membership","observed","anchor","MINUTE","FIVE_MINUTES",
+                "FIFTEEN_MINUTES","marketInputs"));
+        if (request.profile()!=Mode.MARKET_ONLY) allowed.add("financial");
+        if (enriched) allowed.addAll(List.of("direct","sector","crossPlanCoherent"));
+        snapshot.coverage().dimensions().forEach((key,value)->{
+            if (allowed.contains(key)) counts.put(key,value);
+        });
         var times=new Times(snapshot.retainUntil(),settings.fixtureExpiresAt());
         var left=technical.indexAnchor(t,k,age);
         var right=technical.indexAnchor(u,k,age);
@@ -160,7 +167,7 @@ public class BasketAssembly {
         return new BasketState(BasketMath.VERSION,request.profile(),source.id(),source.available(),cut,t,snapshot.referenceEdition(),
                 universe.provenance().sha256(),snapshot.taxonomy(),snapshot.taxonomyVersion(),settings.calendarSha256(),
                 weights,config,times.until,left,right,skew(lineage,true,left),skew(lineage,false,right),
-                Map.copyOf(counts),participation(lineage,result,u),List.copyOf(lineage),result,matrix,List.copyOf(panelIds),context,"HISTORICAL_OBSERVATION_ONLY");
+                Map.copyOf(counts),participation(lineage,result,u),List.copyOf(lineage),result,matrix,List.copyOf(panelIds),context,"HISTORICAL_OBSERVATION_ONLY","CLOSING_MINUTE");
     }
 
     private Map<String,Participation> participation(List<Lineage> rows,BasketMath.Result result,Instant market) {

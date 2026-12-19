@@ -14,7 +14,7 @@ public record BasketState(String version,Mode profile,UUID companyRevision,Insta
                           String calendarHash,WeightReference weightAuthority,Settings policy,Instant retainUntil,
                           IndexAnchor indexStart,IndexAnchor indexEnd,Long startSkewMillis,Long endSkewMillis,
                           Map<String,Population> coverage,Map<String,Participation> trends,List<Lineage> inputs,BasketMath.Result attribution,
-                          Dependence.Matrix dependence,List<UUID> panelRevisions,String enrichment,String use) {
+                          Dependence.Matrix dependence,List<UUID> panelRevisions,String enrichment,String use,String volumeWindow) {
     public enum Mode { MARKET_ONLY, FINANCIAL, GMIE_SYNTHETIC }
     public record Request(Mode profile,UUID companyRevision,Instant start,UUID predecessor) {}
     public record Settings(BasketMath.Policy math,int maxAgeSeconds,int window,int minimum,String methodology) {}
