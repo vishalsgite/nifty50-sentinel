@@ -28,6 +28,22 @@ public final class TechnicalEngine {
     }
     public State start(Series series) { return new State(series,windows,annualization); }
 
+    State restore(Checkpoint checkpoint) {
+        if (checkpoint.version()!=1) throw new IllegalArgumentException("Unknown technical checkpoint version");
+        var state=start(checkpoint.series());
+        state.restore(checkpoint);
+        return state;
+    }
+
+    record Smoothing(double sum,double current,int count) {}
+    record SessionState(long id,String shape,int slots,int comparableMinutes,List<Long> interval,List<Long> accumulated,
+                        double open,java.time.Instant start,java.time.Instant openingEnd,boolean openingContiguous,
+                        double high,double low,double close,double weightedPrices,double realizedVariance,
+                        double openingHigh,double openingLow,long volume,int nextSlot,boolean completePath,boolean volumeKnown) {}
+    record Checkpoint(int version,Series series,Windows windows,Annualization annualization,List<Point> points,
+                      List<Baseline> baselines,List<Smoothing> smoothing,Bar last,java.time.Instant latestAvailability,
+                      SessionState session,SessionState prior,Reason unavailable,List<Double> trend) {}
+
     public List<Result> batch(Series series,List<Bar> bars,Cut cut,Double verifiedFloat) {
         var state = start(series);
         for (var bar : bars) if (cut.admits(bar)) state.accept(bar);
@@ -41,6 +57,15 @@ public final class TechnicalEngine {
         private int count;
 
         Smooth(int period,double alpha) { this.period=period; this.alpha=alpha; }
+
+        Smoothing checkpoint() { return new Smoothing(sum,current,count); }
+
+        void restore(Smoothing state) {
+            if (state.count()<0||state.count()>period) throw new IllegalArgumentException("Invalid smoothing checkpoint");
+            sum=state.sum();
+            current=state.current();
+            count=state.count();
+        }
 
         double add(double value) {
             if (count<period) {
@@ -80,6 +105,21 @@ public final class TechnicalEngine {
             openingEnd=start;
             completePath=bar.slot()==0;
             openingContiguous=completePath;
+        }
+
+        Session(SessionState saved) {
+            id=saved.id();shape=saved.shape();slots=saved.slots();comparableMinutes=saved.comparableMinutes();
+            interval.addAll(saved.interval());accumulated.addAll(saved.accumulated());
+            open=saved.open();start=saved.start();openingEnd=saved.openingEnd();openingContiguous=saved.openingContiguous();
+            high=saved.high();low=saved.low();close=saved.close();weightedPrices=saved.weightedPrices();
+            realizedVariance=saved.realizedVariance();openingHigh=saved.openingHigh();openingLow=saved.openingLow();
+            volume=saved.volume();nextSlot=saved.nextSlot();completePath=saved.completePath();volumeKnown=saved.volumeKnown();
+        }
+
+        SessionState checkpoint() {
+            return new SessionState(id,shape,slots,comparableMinutes,new ArrayList<>(interval),new ArrayList<>(accumulated),
+                    open,start,openingEnd,openingContiguous,high,low,close,weightedPrices,realizedVariance,
+                    openingHigh,openingLow,volume,nextSlot,completePath,volumeKnown);
         }
 
         void add(Bar bar,int opening) {
@@ -208,6 +248,39 @@ public final class TechnicalEngine {
             fast=new Smooth(w.fast(),2.0/(w.fast()+1)); slow=new Smooth(w.slow(),2.0/(w.slow()+1));
             signal=new Smooth(w.signal(),2.0/(w.signal()+1));
             lastTr=lastUp=lastDown=lastDx=lastPlus=lastMinus=macd=UNAVAILABLE;
+        }
+
+        Checkpoint checkpoint() {
+            return new Checkpoint(1,series,w,annualization,List.copyOf(points),List.copyOf(baselines),
+                    smoothers().stream().map(Smooth::checkpoint).toList(),last,latestAvailability,
+                    session==null?null:session.checkpoint(),prior==null?null:prior.checkpoint(),unavailable,
+                    List.of(lastTr,lastUp,lastDown,lastDx,lastPlus,lastMinus,macd));
+        }
+
+        private List<Smooth> smoothers() {
+            var result=new ArrayList<>(averages.values());
+            result.addAll(List.of(gain,loss,atr,trDirection,up,down,adx,fast,slow,signal));
+            return result;
+        }
+
+        private void restore(Checkpoint saved) {
+            var smoothers=smoothers();
+            if (!w.equals(saved.windows())||!java.util.Objects.equals(annualization,saved.annualization())
+                    ||saved.points().size()>capacity||saved.baselines().size()>w.volumeSessions()*4
+                    ||saved.smoothing().size()!=smoothers.size()||saved.trend().size()!=7) {
+                throw new IllegalArgumentException("Incompatible technical checkpoint");
+            }
+            for (int i=0;i<smoothers.size();i++) smoothers.get(i).restore(saved.smoothing().get(i));
+            points.addAll(saved.points());
+            baselines.addAll(saved.baselines());
+            last=saved.last();
+            latestAvailability=saved.latestAvailability();
+            session=saved.session()==null?null:new Session(saved.session());
+            prior=saved.prior()==null?null:new Session(saved.prior());
+            unavailable=saved.unavailable();
+            var trend=saved.trend();
+            lastTr=trend.get(0);lastUp=trend.get(1);lastDown=trend.get(2);lastDx=trend.get(3);
+            lastPlus=trend.get(4);lastMinus=trend.get(5);macd=trend.get(6);
         }
 
         public List<Result> result(Cut cut,Double verifiedFloat) {

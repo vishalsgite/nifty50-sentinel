@@ -69,6 +69,18 @@ public final class CalculationDispatch implements AutoCloseable {
         ClaimLost() { super("Calculation work claim is no longer current"); }
     }
 
+    public static final class PublicationPending extends IllegalStateException {
+        PublicationPending() { super("Calculation result is awaiting a durable witness"); }
+    }
+
+    private static final String ALL_RESULTS_WITNESSED = """
+            AND NOT EXISTS (SELECT 1 FROM @calculation_revision r
+                WHERE r.dispatch_kind=w.kind AND r.subject=w.subject AND r.dispatch_variant=w.variant
+                  AND r.dispatch_market_cut=w.market_cut AND r.dispatch_source_id=w.source_id
+                  AND r.dispatch_generation=w.generation AND r.dispatch_grant_id=w.lease_grant_id
+                  AND r.known_at IS NULL AND r.publication_abandoned_at IS NULL)
+            """;
+
     public CalculationDispatch(JdbcTemplate jdbc, SentinelSettings config, MeterRegistry metrics,
                                @Value("${sentinel.calculations.workers:2}") int workers,
                                @Value("${sentinel.calculations.background-workers:2}") int backgroundWorkers,
@@ -222,6 +234,8 @@ public final class CalculationDispatch implements AutoCloseable {
                     var completion=metrics.timer("sentinel.calculation.handler","lane",work.kind(),
                             "repair",Boolean.toString(repairOnly)).record(() -> handler.apply(work));
                     if (completion==Completion.ACKNOWLEDGE) complete(work);
+                } catch (PublicationPending pending) {
+                    deferPublication(work);
                 } catch (ClaimLost superseded) {
                     releaseSuperseded(work);
                 } catch (IllegalArgumentException unqualified) {
@@ -300,8 +314,9 @@ public final class CalculationDispatch implements AutoCloseable {
               AND lease_until>clock_timestamp() AND retain_until>clock_timestamp()
               AND EXISTS (SELECT 1 FROM @calculation_dispatch_grant g WHERE g.kind=w.kind
                           AND g.grant_id=w.lease_grant_id AND g.until_at>clock_timestamp() FOR SHARE)
-            """),work.subject(),work.variant(),sql(work.market()),work.fence(),work.generation(),work.source());
-        if (updated!=1) throw new ClaimLost();
+            %s
+            """.formatted(ALL_RESULTS_WITNESSED)),work.subject(),work.variant(),sql(work.market()),work.fence(),work.generation(),work.source());
+        if (updated!=1) checkPendingPublication(work);
     }
 
     // Release only after the whole page has a durable outcome. A crash inside the page may replay
@@ -315,9 +330,10 @@ public final class CalculationDispatch implements AutoCloseable {
               AND source_id=? AND lease_until>clock_timestamp() AND retain_until>clock_timestamp()
               AND EXISTS (SELECT 1 FROM @calculation_dispatch_grant g WHERE g.kind=w.kind
                           AND g.grant_id=w.lease_grant_id AND g.until_at>clock_timestamp() FOR SHARE)
-            """),sql(cursor.market()),cursor.variant(),repaired,unavailable,work.kind(),work.subject(),
+            %s
+            """.formatted(ALL_RESULTS_WITNESSED)),sql(cursor.market()),cursor.variant(),repaired,unavailable,work.kind(),work.subject(),
                 work.variant(),sql(work.market()),work.fence(),work.generation(),work.source());
-        if (updated!=1) throw new ClaimLost();
+        if (updated!=1) checkPendingPublication(work);
     }
 
     public void finishRepairPage(Work work, int repaired, int unavailable) {
@@ -336,14 +352,35 @@ public final class CalculationDispatch implements AutoCloseable {
                   AND lease_until>clock_timestamp() AND retain_until>clock_timestamp()
                   AND EXISTS (SELECT 1 FROM @calculation_dispatch_grant g WHERE g.kind=w.kind
                               AND g.grant_id=w.lease_grant_id AND g.until_at>clock_timestamp() FOR SHARE)
+                %s
                 RETURNING *)
             INSERT INTO @calculation_work_outcome(kind,subject,variant,market_cut,source_id,generation,
                 disposition,repaired_count,unavailable_count,source_available_at,generation_seen_at,first_claimed_at)
             SELECT kind,subject,variant,market_cut,source_id,generation,'COMPLETED',repaired_count+?,unavailable_count+?,
                 source_available_at,generation_seen_at,first_claimed_at
             FROM done ON CONFLICT DO NOTHING
-            """), work.kind(), work.subject(), work.variant(), sql(work.market()), work.fence(), work.generation(),repaired,unavailable);
-        if (deleted == 0) releaseSuperseded(work);
+            """.formatted(ALL_RESULTS_WITNESSED)), work.kind(), work.subject(), work.variant(), sql(work.market()), work.fence(), work.generation(),repaired,unavailable);
+        if (deleted==0) checkPendingPublication(work);
+    }
+
+    private void checkPendingPublication(Work work) {
+        var witnessed=jdbc.query(query("""
+                SELECT true FROM @calculation_work w
+                WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND fence=? AND generation=?
+                %s
+                """.formatted(ALL_RESULTS_WITNESSED)),(rs,i)->rs.getBoolean(1),
+                work.kind(),work.subject(),work.variant(),sql(work.market()),work.fence(),work.generation());
+        if (witnessed.isEmpty()&&deferPublication(work)==1) throw new PublicationPending();
+        throw new ClaimLost();
+    }
+
+    private int deferPublication(Work work) {
+        return jdbc.update(query("""
+                UPDATE @calculation_work SET fence=NULL,lease_until=NULL,attempts=greatest(0,attempts-1),
+                    available_at=clock_timestamp()+?*interval '1 millisecond'
+                WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND fence=? AND generation=?
+                """),retry.toMillis(),work.kind(),work.subject(),work.variant(),sql(work.market()),
+                work.fence(),work.generation());
     }
 
     private void failed(Work work, String terminal) {

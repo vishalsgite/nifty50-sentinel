@@ -310,7 +310,7 @@ class FinancialController {
         var draft=new CalculationLedger.Draft(FAMILY,q.context().issuer(),variant(q),q.cut().market(),
                 q.cut().knowledge(),resolved.references(),resolved.detail(),command.predecessor(),resolved.retention());
         var id=claim==null?ledger.append(draft):ledger.appendOperational(draft,claim);
-        ledger.witness(FAMILY);
+        ledger.witnessRevision(FAMILY,id);
         return id;
     }
 

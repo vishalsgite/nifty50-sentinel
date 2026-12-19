@@ -413,6 +413,16 @@ public final class PackagedIntelligenceFixture {
                             "meanMs",timer.mean(java.util.concurrent.TimeUnit.MILLISECONDS),
                             "maxMs",timer.max(java.util.concurrent.TimeUnit.MILLISECONDS)));
                 }
+                long checkpointHits=(long)meters.find("sentinel.technical.checkpoint").tag("outcome","hit")
+                        .counters().stream().mapToDouble(io.micrometer.core.instrument.Counter::count).sum();
+                long suffixBars=(long)meters.find("sentinel.technical.checkpoint.bars").tag("mode","suffix")
+                        .counters().stream().mapToDouble(io.micrometer.core.instrument.Counter::count).sum();
+                long fullBars=(long)meters.find("sentinel.technical.checkpoint.bars").tag("mode","full")
+                        .counters().stream().mapToDouble(io.micrometer.core.instrument.Counter::count).sum();
+                int checkpointSubjects=sql.queryForObject("SELECT count(*) FROM "+seed.table("technical_live_checkpoint")
+                        +" WHERE candle_interval='MINUTE' AND market_cut=?",Integer.class,cut.atOffset(java.time.ZoneOffset.UTC));
+                payload.put("technicalCheckpoints",Map.of("hits",checkpointHits,"suffixBars",suffixBars,
+                        "fullReplayBars",fullBars,"currentMinuteCheckpoints",checkpointSubjects));
                 payload.put("technicalComponents",componentProfile);
                 System.out.println("SNT04RC1 DECISION "+JSON.writeValueAsString(payload));
                 assertThat(available.keySet()).isEqualTo(expected);
@@ -423,6 +433,9 @@ public final class PackagedIntelligenceFixture {
                     assertThat(qualifiedOpening).isEqualTo(50);
                     assertThat(qualifiedPriorClose).isEqualTo(50);
                     assertThat(qualifiedGap).isEqualTo(50);
+                    assertThat(checkpointSubjects).isEqualTo(50);
+                    assertThat(checkpointHits).isGreaterThanOrEqualTo(50);
+                    assertThat(suffixBars).isGreaterThanOrEqualTo(50);
                 }
                 assertThat(qualifiedBook).isEqualTo(50);
                 assertThat(terminal).isZero();

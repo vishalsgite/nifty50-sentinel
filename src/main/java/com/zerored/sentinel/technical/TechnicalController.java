@@ -59,11 +59,16 @@ class TechnicalController {
     private final Timer mathematicsTime;
     private final Timer publicationTime;
     private final Timer candleTime;
+    private final MeterRegistry meters;
+    private final TechnicalStateStore states;
+    private final org.springframework.transaction.support.TransactionTemplate stateReads;
+    private final boolean incremental;
     private final java.util.concurrent.Semaphore limit=new java.util.concurrent.Semaphore(2);
 
     TechnicalController(TechnicalSettings settings,SentinelSettings configuration,CalculationLedger ledger,
                         JdbcTemplate jdbc,ReferenceQueryService reference,Clock clock,CalculationDispatch dispatch,
-                        CandleRevisions candles,MeterRegistry meters,@Value("${sentinel.calculations.technical:false}") boolean automatic,
+                        CandleRevisions candles,MeterRegistry meters,org.springframework.transaction.PlatformTransactionManager transactions,
+                        @Value("${sentinel.calculations.incremental-live:true}") boolean incremental,@Value("${sentinel.calculations.technical:false}") boolean automatic,
                         @Value("${sentinel.calculations.history-days:20}") int historyDays,
                         @Value("${sentinel.calculations.daily-history-days:120}") int dailyHistoryDays,
                         @Value("${sentinel.calculations.live-history-days:30}") int liveHistoryDays,
@@ -92,12 +97,20 @@ class TechnicalController {
         mathematicsTime=meters.timer("sentinel.technical.calculation","stage","mathematics");
         publicationTime=meters.timer("sentinel.technical.calculation","stage","result-publication");
         candleTime=meters.timer("sentinel.technical.calculation","stage","candle-rebuild");
+        this.meters=meters;
+        this.incremental=incremental;
+        states=new TechnicalStateStore(jdbc,transactions,ledger,configuration.storage().schema());
+        stateReads=new org.springframework.transaction.support.TransactionTemplate(transactions);
+        stateReads.setReadOnly(true);
+        stateReads.setTimeout(15);
+        stateReads.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_REPEATABLE_READ);
     }
 
     @PostConstruct
     void startDispatch() {
         if (automatic) dispatch.register(List.of("LIVE","HISTORY"),settings.fixtureExpiresAt(),Duration.ofSeconds(1),
-                inputs::reconcileHistoryObligations,() -> ledger.witness("technical"),this::automate);
+                () -> { inputs.reconcileHistoryObligations(); if (incremental) states.expire(); },
+                () -> ledger.witness("technical"),this::automate);
     }
 
     record CutRequest(UUID listing,Interval interval,LocalDate from,TechnicalInputs.Cut cut,UUID predecessor,Source source) {}
@@ -135,9 +148,37 @@ class TechnicalController {
         return new CutRequest(command.listing(),command.interval(),from,command.cut(),command.predecessor(),source);
     }
 
+    private record PreparedBars(TechnicalAssembly.Assembled assembled,TechnicalStateStore.Loaded previous) {}
+
     private UUID persist(CutRequest command,CalculationDispatch.Work claim) {
-        var assembled=assemblyTime.record(()->inputs.bars(command.listing(),command.interval(),command.from(),command.cut(),command.source()));
-        var values=mathematicsTime.record(()->engine.batch(assembled.series(),assembled.bars(),command.cut(),assembled.floatShares()));
+        return persist(command,claim,false);
+    }
+
+    private UUID persist(CutRequest command,CalculationDispatch.Work claim,boolean liveRoot) {
+        var prepared=assemblyTime.record(() -> stateReads.execute(ignored -> {
+            var previous=liveRoot?meters.timer("sentinel.technical.checkpoint.restore").record(
+                    () -> states.load(command.listing(),command.interval(),policy,command.cut())):null;
+            var assembled=inputs.bars(command.listing(),command.interval(),command.from(),command.cut(),command.source(),
+                    previous==null?null:previous.saved().prefix());
+            return new PreparedBars(assembled,previous);
+        }));
+        var assembled=prepared.assembled();
+        TechnicalStateStore.Saved state=null;
+        List<Result> values;
+        if (liveRoot) {
+            boolean hit=assembled.reused()!=null;
+            meters.counter("sentinel.technical.checkpoint", "outcome",hit?"hit":prepared.previous()==null?"initialize":"rebuild").increment();
+            meters.counter("sentinel.technical.checkpoint.bars", "mode",hit?"suffix":"full").increment(assembled.bars().size());
+            var accumulator=hit?engine.restore(prepared.previous().saved().state()):engine.start(assembled.series());
+            if (hit) meters.timer("sentinel.technical.checkpoint.age").record(prepared.previous().age());
+            values=mathematicsTime.record(() -> {
+                for (var bar:assembled.bars()) if (command.cut().admits(bar)) accumulator.accept(bar);
+                return accumulator.result(command.cut(),assembled.floatShares());
+            });
+            state=new TechnicalStateStore.Saved(assembled.prefix(command.from(),command.cut()),accumulator.checkpoint());
+        } else {
+            values=mathematicsTime.record(()->engine.batch(assembled.series(),assembled.bars(),command.cut(),assembled.floatShares()));
+        }
         if (!assembled.latestComplete()) values=values.stream().map(value ->
                 new Result(value.definition(),value.window(),null,com.zerored.sentinel.intelligence.Measures.Reason.INCOMPLETE_WINDOW)).toList();
         var snapshotRows=snapshotInputs(command,assembled);
@@ -151,9 +192,11 @@ class TechnicalController {
                 command.cut().market(),command.cut().knowledge(),proof(assembled,snapshotRows),
                 new Details("RETROSPECTIVE_SYNTHETIC",assembled.series(),command.cut(),command.from(),
                         assembled.expected(),assembled.withheld(),values,snapshot),command.predecessor(),expiry);
+        var checkpoint=state;
         return publicationTime.record(()->{
-            var id=claim==null?ledger.append(draft):ledger.appendOperational(draft,claim);
-            ledger.witness("technical");
+            var id=checkpoint!=null?states.append(draft,claim,policy,checkpoint):
+                    claim==null?ledger.append(draft):ledger.appendOperational(draft,claim);
+            ledger.witnessRevision("technical",id);
             return id;
         });
     }
@@ -175,7 +218,7 @@ class TechnicalController {
         refs.addAll(assembled.actions());
         refs.add("coverage/"+assembled.expected()+"/"+assembled.withheld()+"/"+assembled.latestComplete());
         // One head plus coverage metadata must fit the calculation ledger bound.
-        assembled.bars().forEach(bar->refs.add(bar.revision()));
+        refs.addAll(assembled.revisions());
         snapshotRows.forEach(row -> refs.add("observation/"+row.observation().id()));
         return List.copyOf(refs);
     }
@@ -209,7 +252,7 @@ class TechnicalController {
         var root=bounded(new CutRequest(work.subject(),interval,null,new TechnicalInputs.Cut(work.market(),known),null,source));
         var day=LocalDate.ofInstant(work.market().minusNanos(1000),History.EXCHANGE_ZONE);
         var rootSpan=sweep.cursor()==null&&!interval.daily()?inputs.completedSpan(day,known):null;
-        if (sweep.cursor()==null&&!work.background()) persist(root,work);
+        if (sweep.cursor()==null&&!work.background()) persist(root,work,incremental&&source==Source.LIVE_SNAPSHOT_BAR);
         if (rootSpan!=null&&(source==Source.HISTORICAL_PROXY||work.background())) {
             persistRatios(work,source,day,rootSpan,known);
         }
@@ -268,9 +311,9 @@ class TechnicalController {
                 span.from(),span.to(),cut);
         var expiry=java.util.stream.Stream.concat(grids.stream().map(TechnicalAssembly.Assembled::retention),
                 java.util.stream.Stream.of(work.retainUntil())).min(Instant::compareTo).orElseThrow();
-        ledger.appendOperational(new CalculationLedger.Draft("technical",work.subject(),ratioVariant(source,day),span.to(),
+        var id=ledger.appendOperational(new CalculationLedger.Draft("technical",work.subject(),ratioVariant(source,day),span.to(),
                 known,ratioProof(grids),new Ratios(source,cut,result),null,expiry),work);
-        ledger.witness("technical");
+        ledger.witnessRevision("technical",id);
     }
 
     private List<TechnicalAssembly.Assembled> ratioInputs(UUID listing,Source source,LocalDate day,TechnicalInputs.Cut cut) {

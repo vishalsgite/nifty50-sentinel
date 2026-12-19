@@ -110,10 +110,13 @@ public class CalculationLedger {
             if (claim!=null) lockClaim(claim);
             jdbc.update("INSERT INTO " + prefix + """
                     calculation_revision(id,series_key,family,subject,variant,market_cut,input_cut,predecessor,
-                        input_ids,input_sha256,payload,payload_sha256,retain_until,dispatch_kind,dispatch_grant_id)
-                    VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?::jsonb,?,?,?,?)
+                        input_ids,input_sha256,payload,payload_sha256,retain_until,dispatch_kind,dispatch_grant_id,
+                        dispatch_variant,dispatch_market_cut,dispatch_source_id,dispatch_generation)
+                    VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?::jsonb,?,?,?,?,?,?,?,?)
                     """,id,series,draft.family(),draft.subject(),draft.variant(),sql(draft.marketCut()),sql(draft.inputCut()),
-                    predecessor,inputs,provenance,payload,content,sql(draft.retainUntil()),claim==null?null:claim.kind(),grant);
+                    predecessor,inputs,provenance,payload,content,sql(draft.retainUntil()),claim==null?null:claim.kind(),grant,
+                    claim==null?null:claim.variant(),claim==null?null:sql(claim.market()),
+                    claim==null?null:claim.source(),claim==null?null:claim.generation());
             return id;
         });
     }
@@ -166,11 +169,24 @@ public class CalculationLedger {
     }
 
     public int witness(String family) {
+        return witness(family,null);
+    }
+
+    public void witnessRevision(String family,UUID revision) {
+        witness(family,revision);
+        if (!Boolean.TRUE.equals(jdbc.queryForObject("SELECT known_at IS NOT NULL FROM "+prefix+
+                "calculation_revision WHERE family=? AND id=?",Boolean.class,family,revision))) {
+            throw new CalculationDispatch.PublicationPending();
+        }
+    }
+
+    private int witness(String family,UUID exact) {
         return tx.execute(ignored -> {
             lockWitness(family);
             return jdbc.update("""
                     WITH ready AS (SELECT candidate.id FROM %1$scalculation_revision candidate WHERE candidate.family=? AND candidate.known_at IS NULL
                     AND candidate.retain_until>clock_timestamp() AND candidate.publication_abandoned_at IS NULL
+                    AND candidate.invalidated_at IS NULL %2$s
                     AND (candidate.dispatch_kind IS NULL OR EXISTS (SELECT 1 FROM %1$scalculation_dispatch_grant g
                         WHERE g.kind=candidate.dispatch_kind AND g.grant_id=candidate.dispatch_grant_id
                             AND g.until_at>clock_timestamp() FOR SHARE))
@@ -178,7 +194,8 @@ public class CalculationLedger {
                     %1$scalculation_revision prior WHERE prior.id=candidate.predecessor AND prior.known_at IS NOT NULL))
                     ORDER BY candidate.input_cut,candidate.id LIMIT 256 FOR UPDATE OF candidate SKIP LOCKED)
                     UPDATE %1$scalculation_revision r SET known_at=clock_timestamp() FROM ready WHERE r.id=ready.id
-                    """.formatted(prefix),family);
+                    """.formatted(prefix,exact==null?"":"AND candidate.id=?"),
+                    exact==null?new Object[]{family}:new Object[]{family,exact});
         });
     }
 
@@ -187,7 +204,9 @@ public class CalculationLedger {
         tx.executeWithoutResult(ignored -> {
             lockClaim(claim);
             jdbc.update("UPDATE "+prefix+"""
-                    calculation_revision r SET invalidated_at=LEAST(clock_timestamp(),r.invalidated_at)
+                    calculation_revision r SET invalidated_at=LEAST(clock_timestamp(),r.invalidated_at),
+                        publication_abandoned_at=CASE WHEN r.known_at IS NULL AND r.dispatch_kind IS NOT NULL
+                            THEN LEAST(clock_timestamp(),r.publication_abandoned_at) ELSE r.publication_abandoned_at END
                     WHERE r.id=(SELECT id FROM %1$scalculation_revision
                         WHERE family=? AND subject=? AND variant=? AND market_cut=? AND input_cut<?
                         ORDER BY input_cut DESC LIMIT 1)

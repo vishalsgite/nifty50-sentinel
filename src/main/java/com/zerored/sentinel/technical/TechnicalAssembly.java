@@ -37,10 +37,22 @@ final class TechnicalAssembly {
         this.jdbc=jdbc; prefix=schema+"."; this.reference=reference; this.calendar=calendar; this.settings=settings; this.clock=clock;
     }
 
-    record Assembled(Series series,List<Bar> bars,Instant retention,Double floatShares,int expected,int withheld,boolean latestComplete, UUID edition,List<String> actions) {}
+    record Prefix(Series series,UUID edition,LocalDate from,Cut cut,Instant retention,int expected,
+                  List<String> revisions,List<String> actions,Instant lastFrom,long generation) {}
+    record Assembled(Series series,List<Bar> bars,Instant retention,Double floatShares,int expected,int withheld,
+                     boolean latestComplete,UUID edition,List<String> actions,Prefix reused,List<String> revisions,
+                     Instant lastFrom,long generation) {
+        Prefix prefix(LocalDate from,Cut cut) {
+            return new Prefix(series,edition,from,cut,retention,expected,revisions,actions,lastFrom,generation);
+        }
+    }
     private record Axis(LocalDate date,long session,int slot,int count,String shape,Instant end,long sequence,int comparableSessionMinutes) {}
 
     Assembled bars(UUID listing,Interval interval,LocalDate from,TechnicalInputs.Cut cut,Source source) {
+        return bars(listing,interval,from,cut,source,null);
+    }
+
+    Assembled bars(UUID listing,Interval interval,LocalDate from,Cut cut,Source source,Prefix previous) {
         var day=LocalDate.ofInstant(cut.market(),History.EXCHANGE_ZONE);
         if (from==null||from.isAfter(day)||from.isBefore(day.minusDays(366))) throw new IllegalArgumentException("Invalid technical date range");
         var identity=reference.listing(reference.cut(Scope.SYNTHETIC,cut.market().minusNanos(1000),cut.knowledge()),listing);
@@ -66,8 +78,25 @@ final class TechnicalAssembly {
             }
         }
         var axis=axis(from,day,interval,identity.membership().calendar(),cut,breaks);
+        var actionProof=heads.values().stream().filter(action -> {
+            var date=action.effectiveAt()==null?action.exDate():LocalDate.ofInstant(action.effectiveAt(),History.EXCHANGE_ZONE);
+            return date==null||!date.isBefore(from)&&!date.isAfter(day);
+        }).map(action -> "action/"+action.id()+"/"+action.revision()+"/"+action.status()).sorted().toList();
+        var edition=identity.provenance().editionId();
+        long generation=source==Source.LIVE_SNAPSHOT_BAR&&!interval.daily()?jdbc.queryForObject("""
+                SELECT COALESCE((SELECT generation FROM %1$stechnical_candle_progress
+                    WHERE security_id=? AND minutes=?),0)
+                """.formatted(prefix),Long.class,series.security(),(int)interval.duration().toMinutes()):0L;
+        var retained=source==Source.LIVE_SNAPSHOT_BAR&&previous!=null
+                && previous.series().equals(series)&&previous.edition().equals(edition)
+                && previous.from().equals(from)&&previous.actions().equals(actionProof)
+                && previous.cut().market().isBefore(cut.market())&&previous.cut().knowledge().isBefore(cut.knowledge())
+                && previous.retention().isAfter(clock.instant())
+                && axis.values().stream().filter(a -> !a.end().isAfter(previous.cut().market())).count()==previous.expected()
+                && !prefixChanged(series,from,previous,cut) ? previous : null;
+        var first=retained==null?from.atStartOfDay(History.EXCHANGE_ZONE).toInstant():retained.cut().market();
         var rows=source==Source.LIVE_SNAPSHOT_BAR
-                ? liveRows(listing,member.securityId(),interval,from,cut)
+                ? liveRows(listing,member.securityId(),interval,first,cut)
                 : historicalRows(listing,member.securityId(),interval,from,day,cut);
         if (rows.size()>settings.maximumBars()) throw new IllegalArgumentException("Technical input exceeds configured bound");
         var output=new ArrayList<Bar>();
@@ -101,19 +130,23 @@ final class TechnicalAssembly {
             output.add(bar);
             if(row.expires().isBefore(expires))expires=row.expires();
         }
+        var revisions=new ArrayList<String>();
+        if (retained!=null) {
+            revisions.addAll(retained.revisions());
+            if (retained.retention().isBefore(expires)) expires=retained.retention();
+        }
+        for (var bar:output) revisions.add(bar.revision());
+        if (revisions.size()>settings.maximumBars()) throw new IllegalArgumentException("Technical input exceeds configured bound");
         Double quantity=null;
         if(member.position()!=null&&member.position().sharesOutstanding()!=null&&member.position().investibleWeightFactor()!=null) {
             quantity=member.position().sharesOutstanding().multiply(member.position().investibleWeightFactor()).doubleValue();
         }
         var expectedLatest = axis.entrySet().stream().filter(e -> e.getValue().date().equals(day))
                 .map(java.util.Map.Entry::getKey).max(Instant::compareTo).orElse(null);
-        boolean latestComplete = !output.isEmpty() && output.getLast().from().equals(expectedLatest);
-        var actionProof=heads.values().stream().filter(action -> {
-            var date=action.effectiveAt()==null?action.exDate():LocalDate.ofInstant(action.effectiveAt(),History.EXCHANGE_ZONE);
-            return date==null||!date.isBefore(from)&&!date.isAfter(day);
-        }).map(action -> "action/"+action.id()+"/"+action.revision()+"/"+action.status()).sorted().toList();
-        return new Assembled(series,List.copyOf(output),expires,quantity,axis.size(),axis.size()-output.size(),
-                latestComplete,identity.provenance().editionId(),actionProof);
+        var lastFrom=output.isEmpty()?retained==null?null:retained.lastFrom():output.getLast().from();
+        boolean latestComplete = lastFrom!=null&&lastFrom.equals(expectedLatest);
+        return new Assembled(series,List.copyOf(output),expires,quantity,axis.size(),axis.size()-revisions.size(),
+                latestComplete,edition,actionProof,retained,List.copyOf(revisions),lastFrom,generation);
     }
 
     private record InputRow(String id,UUID edition,Instant from,Instant to,Instant available,Instant expires,
@@ -205,7 +238,18 @@ final class TechnicalAssembly {
                 listing,security,interval.name(),from,day,sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()),settings.maximumBars()+1);
     }
 
-    private List<InputRow> liveRows(UUID listing,UUID security,Interval interval,LocalDate from,Cut cut) {
+    private boolean prefixChanged(Series series,LocalDate from,Prefix prior,Cut cut) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM %1$smarket_candle_revision
+                  WHERE scope='SYNTHETIC' AND security_id=? AND minutes=?
+                    AND bucket_from>=? AND bucket_from<? AND recorded_at<? AND source_cut<?
+                    AND (recorded_at>=? OR source_cut>=? OR checkpoint_generation>?))
+                """.formatted(prefix),Boolean.class,series.security(),(int)series.interval().duration().toMinutes(),
+                sql(from.atStartOfDay(History.EXCHANGE_ZONE).toInstant()),sql(prior.cut().market()),
+                sql(cut.knowledge()),sql(cut.knowledge()),sql(prior.cut().knowledge()),sql(prior.cut().knowledge()),prior.generation()));
+    }
+
+    private List<InputRow> liveRows(UUID listing,UUID security,Interval interval,Instant from,Cut cut) {
         if (interval.daily()) return List.of();
         return jdbc.query("""
                 WITH latest AS (
@@ -231,7 +275,7 @@ final class TechnicalAssembly {
                     rs.getObject("edition",UUID.class),start,start.plus(interval.duration()),
                     instant(rs.getObject("recorded_at",java.time.OffsetDateTime.class)),
                     instant(rs.getObject("expires",java.time.OffsetDateTime.class)),"COMPLETE",null,rs.getString("body"));
-        },security,(int)interval.duration().toMinutes(),sql(from.atStartOfDay(History.EXCHANGE_ZONE).toInstant()),
+        },security,(int)interval.duration().toMinutes(),sql(from),
                 sql(cut.market()),sql(cut.knowledge()),sql(cut.knowledge()),listing.toString(),settings.maximumBars()+1);
     }
 

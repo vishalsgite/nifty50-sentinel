@@ -85,8 +85,12 @@ class CalculationClosureIT {
                         ledger.appendOperational(draft(family,subject,item,sweep.before(),work),work);
                     }
                 }
+                assertThat(ledger.witness(family)).isEqualTo(page.size());
                 pages++;
-                if (page.size()<PAGE) break;
+                if (page.size()<PAGE) {
+                    dispatch.finishRepairPage(work,page.size(),0);
+                    break;
+                }
                 dispatch.continueAfter(work,page.getLast(),page.size(),0);
                 work=renew(fixture,work);
             }
@@ -176,6 +180,49 @@ class CalculationClosureIT {
                     Boolean.class,id)).isTrue();
             assertThatThrownBy(()->ledger.appendOperational(draft("technical",subject,target,ledger.databaseNow(),work),work))
                     .isInstanceOf(IllegalStateException.class);
+        }
+    }
+
+    @Test void boundedWitnessCannotAcknowledgeAnotherUnpublishedRevision() throws Exception {
+        try (var fixture=new MarketQaSupport(files)) {
+            var ledger=fixture.context.getBean(CalculationLedger.class);
+            var dispatch=fixture.context.getBean(CalculationDispatch.class);
+            var subject=UUID.randomUUID();
+            var cut=ledger.databaseNow().minusSeconds(60);
+            var work=insertClaim(fixture,ledger,"LIVE",subject,"1",cut);
+            var target=new CalculationDispatch.Cursor(cut,TECHNICAL);
+            var older=ledger.databaseNow();
+            for (int i=0;i<256;i++) {
+                ledger.append(new CalculationLedger.Draft("technical",subject,"independent/"+i,cut,
+                        older,List.of("earlier"),Map.of("value",i),null,work.retainUntil()));
+            }
+            var input=ledger.beginRepair(work,"technical").before();
+            var stranded=ledger.appendOperational(draft("technical",subject,target,input,work),work);
+            assertThat(ledger.witness("technical")).isEqualTo(256);
+            assertThat(ledger.read("technical",subject,TECHNICAL,cut,ledger.databaseNow())).isNull();
+
+            // Completion can reject a pending result while preserving the resumable work.
+            try {
+                dispatch.finishRepairPage(work,0,0);
+            } catch (IllegalStateException awaitingWitness) {
+                assertThat(awaitingWitness.getClass().getSimpleName()).isEqualTo("PublicationPending");
+            }
+            fixture.jdbc.update("DELETE FROM "+fixture.table("calculation_dispatch_grant")+" WHERE kind='LIVE'");
+            fixture.jdbc.update("INSERT INTO "+fixture.table("calculation_dispatch_grant")
+                    +" (kind,until_at,cadence_seconds) VALUES ('LIVE',clock_timestamp()+interval '5 minutes',5)");
+            assertThat(ledger.witness("technical")).isZero();
+            assertThat(fixture.jdbc.queryForObject("SELECT count(*) FROM "+fixture.table("calculation_work")
+                    +" WHERE subject=?",Long.class,subject)).as("replacement grant must have a durable obligation without a new source").isOne();
+            expire(fixture,work);
+            var replacement=renew(fixture,work);
+            var fresh=ledger.beginRepair(replacement,"technical").before();
+            var current=ledger.appendOperational(draft("technical",subject,target,fresh,replacement),replacement);
+            assertThat(current).isNotEqualTo(stranded);
+            assertThat(ledger.witness("technical")).isOne();
+            dispatch.finishRepairPage(replacement,0,0);
+            assertThat(ledger.read("technical",subject,TECHNICAL,cut,ledger.databaseNow()).id()).isEqualTo(current);
+            assertThat(fixture.jdbc.queryForObject("SELECT publication_abandoned_at IS NOT NULL FROM "
+                    +fixture.table("calculation_revision")+" WHERE id=?",Boolean.class,stranded)).isTrue();
         }
     }
 
@@ -461,7 +508,7 @@ class CalculationClosureIT {
 
     private static void expire(MarketQaSupport fixture,CalculationDispatch.Work work) {
         fixture.jdbc.update("UPDATE "+fixture.table("calculation_work")
-                +" SET lease_until=clock_timestamp() WHERE kind=? AND subject=?",work.kind(),work.subject());
+                +" SET lease_until=clock_timestamp() WHERE kind=? AND subject=? AND fence IS NOT NULL",work.kind(),work.subject());
     }
 
     private static CalculationDispatch.Work renew(MarketQaSupport fixture,CalculationDispatch.Work work) {

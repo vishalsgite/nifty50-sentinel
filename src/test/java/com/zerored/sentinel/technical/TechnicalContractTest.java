@@ -176,6 +176,45 @@ class TechnicalContractTest {
         return rows;
     }
 
+    @Test void durableCheckpointRoundTripMatchesIndependentBatchAcrossSessions() {
+        var json=com.zerored.sentinel.reference.ReferenceFormat.mapper();
+        for (var interval:List.of(Interval.MINUTE,Interval.FIVE_MINUTES,Interval.FIFTEEN_MINUTES)) {
+            var series=new Series(EDITION,EDITION,EDITION,interval,Source.LIVE_SNAPSHOT_BAR,Basis.CASH_RAW,"raw","calendar-a");
+            var engine=new TechnicalEngine(Windows.defaults());
+            var bars=new java.util.ArrayList<Bar>();
+            int slots=375/(int)interval.duration().toMinutes();
+            for (int day=0;day<8;day++) {
+                var marketDay=START.plusSeconds(day*86400L);
+                for (int slot=0;slot<slots;slot++) {
+                    if (day==4&&slot==1) continue;
+                    long sequence=(long)day*slots+slot;
+                    var openAt=marketDay.plus(interval.duration().multipliedBy(slot));
+                    var closeAt=openAt.plus(interval.duration());
+                    double open=100+(sequence%31)*.125;
+                    double close=open+(sequence%7-3)*.07;
+                    bars.add(new Bar("seed/"+sequence,series,EDITION,openAt,closeAt,closeAt.plusNanos(1000),sequence,
+                            java.time.LocalDate.ofInstant(openAt,java.time.ZoneOffset.UTC),day,"regular",slot,slots,
+                            open,Math.max(open,close)+1,Math.min(open,close)-1,close,
+                            day==3&&slot==2?null:100+sequence,true,375));
+                }
+            }
+            var state=engine.start(series);
+            int halfway=bars.size()/2;
+            bars.subList(0,halfway).forEach(state::accept);
+            var saved=json.readValue(json.writeValueAsBytes(state.checkpoint()),TechnicalEngine.Checkpoint.class);
+            var restarted=engine.restore(saved);
+            restarted.accept(bars.get(halfway-1));
+            for (int index=halfway;index<bars.size();index++) {
+                var bar=bars.get(index);
+                restarted.accept(bar);
+                if (index%slots!=0&&index!=bars.size()-1) continue;
+                var cut=new Cut(bar.to(),bar.available().plusNanos(1000));
+                assertThat(restarted.result(cut,100000.0)).containsExactlyElementsOf(
+                        engine.batch(series,bars,cut,100000.0));
+            }
+        }
+    }
+
     @Test void cutoffMissingSourceAndDeterministicReplayRemainExplicit() {
         var engine=new TechnicalEngine(Windows.defaults());
         var a=daily(0,10,11,9,10);
