@@ -1,0 +1,9 @@
+# Frozen targets and label construction
+
+[SNAPSHOT_08A_1](../../research/labels.py) uses the [original protocol](../snt-00/FORECAST_TARGETS_AND_MATHEMATICS.md) and consecutive target identifiers from SNT06R-1. M1, optional M3, M5, M10, M15, M25, M30 and M60 end at the decision plus the exact stated minutes. REMAINING_SESSION uses the admitted end of the segment, common continuous end for the index. At least one complete minute must have elapsed and one must remain. No rollover, official close or next-session substitution.
+
+The latest admissible LTP or independently supplied price-index observation freezes P(t). At u, use the same observation family strictly before u and witnessed strictly before u plus 120 seconds. Tied clocks need distinct source sequence. Maturity is that settlement boundary and use requires a strictly later clock. A successor admitted after settlement is a separate sensitivity revision linked by digest. An earlier anchor is preserved.
+
+On the comparable endpoint price P(u), movement equals P(u) minus P(t), simple return equals movement divided by P(t), and percentage equals 100 times simple return. Index movements are points. The inclusive neutral band in price units is the larger of 0.0001 times P(t) and the admitted tick for cash or one point for the index. Above is UP and below is DOWN. Decimal equality stays NEUTRAL.
+
+Ordinary dividends retain raw price movement. A qualified pre-known share split or bonus multiplies raw endpoint price by new shares per old share. Preserve raw endpoint and factor. Later knowledge, special dividends, unresolved crossings, halts and rebalances withhold under this policy. Adjusted series need another contract. STRUCTURAL, NO_ANCHOR, NO_ENDPOINT and PENDING never acquire a class. No reconstruction supplies index truth.

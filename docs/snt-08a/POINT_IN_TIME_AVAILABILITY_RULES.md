@@ -1,0 +1,9 @@
+# Availability and alignment
+
+Timestamps use integer UTC microseconds. Require conservative upper bounds and reject unsupported precision. Source event precedes or equals exchange packet, receipt, durable evidence and publication in order. Every usable upper bound must precede the decision. Identity covers issuer, company, ISIN, security, listing, token, sector, reference, calendar, basis and half-open effective interval. Replacements must be linear. An eligible withdrawal suppresses its predecessor. Current entitlement is checked separately.
+
+The [SNT-07 cut](../snt-07/evidence/results.json) ended at 12:55:00 UTC on 19 December. Last technical witness was 12:55:12.585222, input freeze 12:55:12.639735, company witness 12:55:23.305843 and basket witness 12:55:24.669685. The 12:55 decision cannot use this chain. A later decision can consider a trailing market-only feature up to one minute old under the fixture contract. Its forecast still needs an independent new anchor aged at most 5 seconds at M1/M3/M5 or 15 seconds otherwise.
+
+Each dated scenario has a 04:45 UTC trailing boundary, 04:45:01 calculation input, 04:45:01.500 publication, 04:45:02 company input freeze, 04:45:03 company publication, 04:45:05 basket publication and 04:46 decision. Independent source packets arrive two seconds before the decision with explicit simulated receipt and durability. Endpoints can arrive after u within settlement. The original package exposes durable observation, calculation input and witness clocks. Individual transport receipts in the Python tape are simulated.
+
+Financial period end cannot substitute for witnessed filing release. Expectations must precede original release. GMIE uses exact scope, identity, horizon, decision and pre-decision witness. Unknown historical first availability, foreign authority, late features and stale evidence do not advance eligibility.

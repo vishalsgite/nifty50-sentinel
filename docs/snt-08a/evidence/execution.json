@@ -1,0 +1,208 @@
+{
+  "baseline": "3e00c5dc571b4bc7d7633593f6ed740189b86833",
+  "basket": {
+    "company": {
+      "comparisons": 150,
+      "maximumAbsolute": "4.536082474226804123711340206186E-34"
+    },
+    "correlation": {
+      "comparisons": 3136,
+      "maximumAbsolute": "2E-16"
+    },
+    "covariance": {
+      "comparisons": 3136,
+      "maximumAbsolute": "2.322033898305084745762711864406779661016949152542E-21"
+    },
+    "index": {
+      "comparisons": 3,
+      "maximumAbsolute": "3.195876288659793814432989690722E-29"
+    },
+    "sector": {
+      "comparisons": 5,
+      "maximumAbsolute": "9.453608247422680412371134020619E-34"
+    },
+    "variance": {
+      "comparisons": 1,
+      "maximumAbsolute": "6.383610355033316460439067535410560750525551626544E-13"
+    }
+  },
+  "basketFix": "d3b08e0597a8da2f17232228043b2a039a9d62d6",
+  "beforeFix": "WarmedBasketTest failed on copied coverage and unspecified closing minute",
+  "companyRepeatPassed": 1,
+  "defaultPassed": 137,
+  "environment": {
+    "docker": "29.9.3",
+    "java": "21.0.9",
+    "maven": "3.9.12",
+    "python": "3.12.10"
+  },
+  "failedFixture": "Benchmark withdrawal test initially used cash tape offset, rejected CLOCK_ORDER, corrected index offset",
+  "finalIsolated": {
+    "failed": 0,
+    "package": {
+      "cashAndThreeTechnicalGrids": 50,
+      "coverageAfterWithdrawal": 49,
+      "outcomes": [
+        {
+          "disposition": "COMPLETED",
+          "kind": "FINANCIAL",
+          "total": 50
+        },
+        {
+          "disposition": "COMPLETED",
+          "kind": "LIVE",
+          "total": 250
+        },
+        {
+          "disposition": "SUPERSEDED",
+          "kind": "LIVE",
+          "total": 200
+        },
+        {
+          "disposition": "COMPLETED",
+          "kind": "PRICE",
+          "total": 150
+        }
+      ],
+      "packagePassed": true,
+      "pricesMatchedSQLAndKafka": 150,
+      "research": {
+        "basketPublished": "2026-12-19T16:10:19.400309Z",
+        "calculationWitness": "2026-12-19T16:10:08.873132Z",
+        "companyPublished": "2026-12-19T16:10:18.348175Z",
+        "decisionSimulationUs": 1797696660000000,
+        "featureHash": "9a2b7031400820bfd90e06ab1dc5d544cb252545ecd5e40ea762aa56bb747fe8",
+        "inputHash": "03df01984904dc472532d05643764be2d1faa1c1444c7f21a88f3ae9bc1062bf",
+        "knowledge": "2026-12-19T16:10:08.984286Z",
+        "labelEligible": 0,
+        "lagUs": 19400309,
+        "lastDurable": "2026-12-19T16:09:56.056255Z",
+        "market": "2026-12-19T16:10:00Z",
+        "reason": "NO_NEW_ANCHOR",
+        "rows": 51
+      }
+    },
+    "passed": 5
+  },
+  "financial": {
+    "absoluteTolerance": "1E-12",
+    "decimalPrecision": 60,
+    "maximumAbsoluteError": "8.01654846335697399527186762E-33",
+    "maximumRelativeErrorOutsideNearZero": "3.31471604938271604938271605426469135802469135802469135786287E-29",
+    "metadataComparisons": 7450,
+    "nearZeroUsesAbsoluteTolerance": true,
+    "numericComparisons": 5027,
+    "withholdingComparisons": 2423
+  },
+  "firstIsolated": {
+    "failed": 1,
+    "package": {
+      "cashAndThreeTechnicalGrids": 50,
+      "coverageAfterWithdrawal": 49,
+      "outcomes": [
+        {
+          "disposition": "COMPLETED",
+          "kind": "FINANCIAL",
+          "total": 50
+        },
+        {
+          "disposition": "COMPLETED",
+          "kind": "LIVE",
+          "total": 250
+        },
+        {
+          "disposition": "SUPERSEDED",
+          "kind": "LIVE",
+          "total": 200
+        },
+        {
+          "disposition": "COMPLETED",
+          "kind": "PRICE",
+          "total": 150
+        }
+      ],
+      "packagePassed": true,
+      "pricesMatchedSQLAndKafka": 150,
+      "research": {
+        "basketPublished": "2026-12-19T16:01:20.036978Z",
+        "calculationWitness": "2026-12-19T16:01:09.975014Z",
+        "companyPublished": "2026-12-19T16:01:18.891821Z",
+        "decisionSimulationUs": 1797696120000000,
+        "featureHash": "779c213503843b7b56e88139214f43e9a8c4b5c4183de2d6d428a3456fb2aa38",
+        "inputHash": "9eb101c3a0d023d77a4960e53f63ce5d57a8a80896c87f6c340433c575a3a2bf",
+        "knowledge": "2026-12-19T16:01:10.083579Z",
+        "labelEligible": 0,
+        "lagUs": 20036978,
+        "lastDurable": "2026-12-19T16:00:56.062009Z",
+        "market": "2026-12-19T16:01:00Z",
+        "reason": "NO_NEW_ANCHOR",
+        "rows": 51
+      }
+    },
+    "passed": 4,
+    "reason": "CompanyIntelligencePostgresIT invalid reference cut on DB timestamp. Clock lead not established."
+  },
+  "jar": "61d57c4e198c189bcfa4d7d0912c18193ad69b330463d590310e562d2b3ea041",
+  "javaRegeneratedMarketId": "6a05304c180d71854f08c94305767f0021468fdcc9e70f482c24fd44424d0d78",
+  "modelFit": false,
+  "pythonPassed": [
+    "test_01_cutoff",
+    "test_02_publication",
+    "test_03_calculation",
+    "test_04_volume",
+    "test_05_horizon",
+    "test_06_future_column",
+    "test_07_restatement",
+    "test_08_reference",
+    "test_09_action_known_later",
+    "test_10_late_receipt",
+    "test_11_isolation",
+    "test_12_precision",
+    "test_13_heavyweight",
+    "test_14_benchmark",
+    "test_15_actions",
+    "test_16_missing_and_expired",
+    "test_17_endpoint",
+    "test_18_segment",
+    "test_19_overlap",
+    "test_20_freeze",
+    "test_21_group",
+    "test_22_holdout",
+    "test_23_holdout_label",
+    "test_24_revision",
+    "test_25_replay",
+    "test_26_interruption",
+    "test_27_revocation",
+    "test_eligibility_for_surprise_and_price_sensitive_fields",
+    "test_exposure_units",
+    "test_freshness_and_historical_member",
+    "test_immutable_label_revisions",
+    "test_metric_edition",
+    "test_return_oracle",
+    "test_visible_basket_and_withdrawal"
+  ],
+  "qualifiedCode": "629f6e47a942b5af7cc438650cbb6d1c496b038d",
+  "realRows": 0,
+  "research": "fa069c944749f009c5f44102fbf2fdaf5882affd",
+  "sourceDigest": "27b21f5c53398206cbace586b8313795db6d6ef9fcc7b854362d2fc15ed5c901",
+  "targetedAfterFix": 6,
+  "technical": {
+    "snt04-intraday-oracle-summary.json": {
+      "comparisons": 324,
+      "maxAbsolute": "1.8189894035458565E-12",
+      "windows": 12
+    },
+    "snt04-oracle-summary.json": {
+      "comparisons": 18120,
+      "maxAbsolute": "1.028865881380625E-11",
+      "maxRelativeOutsideNearZero": "2.2848702172336515E-9",
+      "windows": 105,
+      "withheld": 45
+    },
+    "snt04-ratio-oracle-summary.json": {
+      "alignedNumericChecks": 3,
+      "maxAbsolute": "4.440892098500626E-16",
+      "withholdingChecks": 4
+    }
+  }
+}

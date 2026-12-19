@@ -4,6 +4,8 @@ The twelve published SNT-00 research documents retain their original contents an
 
 ## Repository guides
 
+- [SNT-08A offline architecture](snt-08a/SNT_08A_RESEARCH_ARCHITECTURE.md), [research operations](snt-08a/REPRODUCIBLE_RESEARCH_OPERATIONS.md) and [acceptance](snt-08a/CONSOLIDATED_ACCEPTANCE_MATRIX.md)
+
 | Topic | Document |
 | --- | --- |
 | Project purpose and current boundary | [Repository README](../README.md) · [Agent instructions](../AGENTS.md) |

@@ -1,5 +1,7 @@
 # Known limitations and qualification gates
 
+[SNT-08A](../snt-08a/CONSOLIDATED_ACCEPTANCE_MATRIX.md) verifies synthetic-only research infrastructure. The package produced 51 projected feature rows with no new decision anchors. Separately generated panels provide invented outcomes. An initial database reference cutoff rejection did not recur with a bounded fixture clock wait. Its cause remains unconfirmed. Source rights, real paired histories, GMIE interoperability, freshness, full-session capacity and predictive value remain open.
+
 SNT-01 implements an independently owned reference foundation. Its engineering evidence is limited to isolated databases and invented inputs. The real authority, operational and predictive gates remain open within the stated release scopes. The [acceptance criteria and risk register](../snt-00/ACCEPTANCE_CRITERIA_AND_RISK_REGISTER.md) gives the controlling G1–G9 and R01–R17 dispositions.
 
 | Gate | Remaining evidence and effect |
