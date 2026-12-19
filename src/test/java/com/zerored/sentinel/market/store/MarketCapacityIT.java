@@ -393,7 +393,7 @@ class MarketCapacityIT {
             }
         }
 
-        void presented(Frame frame) {
+        void presented(MarketNormalizer.Frame frame) {
             var plan=emitting.get();
             if(plan==null)return;
             source.put(new FrameCoordinate(frame.admission().stream().epoch(),frame.sequence()),plan);
