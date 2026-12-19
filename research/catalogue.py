@@ -47,7 +47,8 @@ def catalogue(template, definitions):
         add(k, k.split(".")[0], formula, unit, "1m")
     for k in ("basketVariance", "meanCorrelation", "indexCovariance", "indexCorrelation"):
         add("panel."+k, "company" if k.startswith("index") else "basket", "Dependence.Matrix."+k,
-            "fraction" if k.endswith("Correlation") else "fraction^2", "common panel per policy")
+            "fraction" if k.endswith("Correlation") else "points^2" if k == "basketVariance" else "fraction^2",
+            "common panel per policy")
     for k, desc, unit in [("anchor", "decision price", "INR/share or points"), ("age", "trade age", "us"),
                           ("spread", "best ask less bid", "INR/share"),
                           ("imbalance", "(bid size - ask size)/(bid size + ask size)", "fraction")]:

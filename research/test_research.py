@@ -304,6 +304,11 @@ class Traps(unittest.TestCase):
         self.assertEqual(freeze(former, self.t+2*M, "M1", tape, NOW).status, "STRUCTURAL")
 
 
+    def test_exposure_units(self):
+        self.assertEqual(self.schema["panel.basketVariance"]["unit"], "points^2")
+        self.assertEqual(self.schema["panel.indexCovariance"]["unit"], "fraction^2")
+        self.assertEqual(self.schema["panel.meanCorrelation"]["unit"], "fraction")
+
     def test_metric_edition(self):
         with self.assertRaisesRegex(ValueError, "CALCULATION_EDITION"):
             project(self.r, self.t, NOW, self.data["calculations"], {})
