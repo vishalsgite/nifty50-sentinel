@@ -93,10 +93,13 @@ public final class PackagedIntelligenceFixture {
                                     "demo-fixture",now().plusSeconds(1800),Duration.ofHours(1),false),200),
                             context.getBean(MarketJournal.class),broker,FixtureBroker.authority("sentinel",1),wire,
                             () -> seed.roster,marketCalendar,sink(topic,topic),new MarketMeters(meters),() -> {},CLOCK));
-            try (var app=start(seed.schema,files,settings,adapter,WebApplicationType.SERVLET)) {
+            try (var app=start(seed.schema,files,settings,adapter,WebApplicationType.SERVLET);
+                 var heartbeat=java.util.concurrent.Executors.newSingleThreadScheduledExecutor()) {
                 String root="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port");
                 var runtime=app.getBean(MarketRuntime.class);
                 await(() -> runtime.status().gateway().dispatched()==50,Duration.ofSeconds(25),"fixture subscriptions");
+                // Model the broker's transport-only heartbeat independently of calculation and assertion latency.
+                heartbeat.scheduleAtFixedRate(() -> wire.latest().emit(new byte[]{0}),0,1,java.util.concurrent.TimeUnit.SECONDS);
                 var sql=seed.jdbc;
                 String ledger=seed.table("calculation_revision");
                 String work=seed.table("calculation_work");
