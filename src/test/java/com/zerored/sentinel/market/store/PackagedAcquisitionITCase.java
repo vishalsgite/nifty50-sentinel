@@ -29,6 +29,11 @@ class PackagedAcquisitionITCase {
     }
 
     @Test
+    void measuresACurrentAllFiftyCutWithACompletePriorSyntheticSession() throws Exception {
+        verifyPackage(PackagedIntelligenceFixture.class,"SNT04RC1 DECISION",200,"warmed");
+    }
+
+    @Test
     void packagedWorkerRecoversACommittedResultAfterHardStopBeforeAcknowledgement() throws Exception {
         try (var seed=new MarketQaSupport(files)) {
             var ledger=seed.context.getBean(com.zerored.sentinel.intelligence.CalculationLedger.class);

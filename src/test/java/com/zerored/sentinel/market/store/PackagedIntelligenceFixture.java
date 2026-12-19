@@ -47,21 +47,27 @@ public final class PackagedIntelligenceFixture {
     public static void main(String[] args) throws Exception {
         assertThat(MarketRuntime.class.getResource("MarketRuntime.class").toString()).contains("BOOT-INF/classes");
         var files=Path.of(args[0]);
-        boolean coherent=args.length==2&&"coherent".equals(args[1]);
+        boolean warmed=args.length==2&&"warmed".equals(args[1]);
+        boolean coherent=warmed||args.length==2&&"coherent".equals(args[1]);
         var meters=new SimpleMeterRegistry();
         try (var seed=new MarketQaSupport(files); var http=HttpClient.newHttpClient()) {
             seed.journal.disarm(seed.stream);
             assertThat(seed.journal.release(seed.lease)).isTrue();
             Instant now=now();
-            Instant cut=coherent?Instant.ofEpochSecond(now.getEpochSecond()+45)
+            Instant cut=coherent?Instant.ofEpochSecond(now.getEpochSecond()+(warmed?110:45))
                     :Instant.ofEpochSecond(now.getEpochSecond()/900*900);
-            Instant sessionFrom=cut.minusSeconds(900);
+            Instant sessionFrom=cut.minusSeconds(warmed?180:900);
+            var sessionWindows=new ArrayList<MarketCalendar.Window>();
+            if (warmed) {
+                sessionWindows.add(new MarketCalendar.Window(MarketData.Phase.CONTINUOUS,
+                        sessionFrom.minusSeconds(86400),cut.minusSeconds(86400)));
+            }
+            sessionWindows.add(new MarketCalendar.Window(MarketData.Phase.SPECIAL_CONTINUOUS,sessionFrom,cut.plusSeconds(5400)));
             var day=LocalDate.ofInstant(cut,History.EXCHANGE_ZONE);
             var proof=seed.roster.calendar();
             var edition=new MarketCalendar.Edition(1,Scope.SYNTHETIC,proof.id(),proof.version(),proof.zone(),proof.evidence(),
                     day.minusDays(1).atStartOfDay(History.EXCHANGE_ZONE).toInstant(),
-                    day.plusDays(2).atStartOfDay(History.EXCHANGE_ZONE).toInstant(),sessionFrom.minusSeconds(10),now.plusSeconds(3600),
-                    java.util.List.of(new MarketCalendar.Window(MarketData.Phase.SPECIAL_CONTINUOUS,sessionFrom,cut.plusSeconds(5400))));
+                    day.plusDays(2).atStartOfDay(History.EXCHANGE_ZONE).toInstant(),sessionFrom.minusSeconds(warmed?86410:10),now.plusSeconds(3600),sessionWindows);
             var artifact=files.resolve("intelligence-calendar.json");
             byte[] calendar=JSON.writeValueAsBytes(edition);
             Files.write(artifact,calendar);
@@ -145,7 +151,7 @@ public final class PackagedIntelligenceFixture {
                     }
                 }
                 if (coherent) {
-                    measureDecision(seed,wire,http,root,reader,topic,cut,bindings,app.getBean(io.micrometer.core.instrument.MeterRegistry.class));
+                    measureDecision(seed,wire,http,root,reader,topic,cut,bindings,warmed,app.getBean(io.micrometer.core.instrument.MeterRegistry.class));
                     return;
                 }
                 final UUID expectation=expectationId;
@@ -279,15 +285,17 @@ public final class PackagedIntelligenceFixture {
 
     private static void measureDecision(MarketQaSupport seed,FixtureBroker.Socket wire,HttpClient http,String root,
                                         String reader,String topic,Instant cut,
-                                        java.util.List<MarketData.Binding> bindings,io.micrometer.core.instrument.MeterRegistry meters) throws Exception {
+                                        java.util.List<MarketData.Binding> bindings,boolean warmed,
+                                        io.micrometer.core.instrument.MeterRegistry meters) throws Exception {
         var sql=seed.jdbc;
         var expected=bindings.stream().map(MarketData.Binding::listingId)
                 .collect(java.util.stream.Collectors.toUnmodifiableSet());
         var witnessed=new java.util.concurrent.ConcurrentHashMap<UUID,Instant>();
+        int warmSources=warmed?250:0;
         try (var observer=java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
             var read=observer.submit(()->{
                 try(var consumer=reader(topic)) {
-                    while(!Thread.currentThread().isInterrupted()&&witnessed.size()<50) {
+                    while(!Thread.currentThread().isInterrupted()&&witnessed.size()<warmSources+50) {
                         for(var event:consumer.poll(Duration.ofMillis(20))) {
                             var id=event.headers().lastHeader("sentinel-observation-id");
                             witnessed.putIfAbsent(UUID.fromString(new String(id.value(),java.nio.charset.StandardCharsets.US_ASCII)),now());
@@ -296,6 +304,17 @@ public final class PackagedIntelligenceFixture {
                 }
             });
             try {
+                if (warmed) {
+                    emit(wire.latest(),cut.minusSeconds(86400+173),11000);
+                    emit(wire.latest(),cut.minusSeconds(86400+113),11100);
+                    emit(wire.latest(),cut.minusSeconds(86400+53),11200);
+                    emit(wire.latest(),cut.minusSeconds(173),12000);
+                    var secondMinute=cut.minusSeconds(113);
+                    while (now().isBefore(secondMinute)) Thread.sleep(10);
+                    emit(wire.latest(),secondMinute,12200);
+                    await(() -> size(sql,"SELECT count(DISTINCT (security_id,bucket_from)) FROM "+seed.table("market_candle_revision")
+                                    +" WHERE minutes=1")>=warmSources,Duration.ofSeconds(65),"pre-cut qualified candle population");
+                }
                 var target=cut.minusSeconds(3);
                 assertThat(now()).as("coherent packet generation precedes the boundary").isBefore(target);
                 while(now().isBefore(target))Thread.sleep(10);
@@ -309,7 +328,7 @@ public final class PackagedIntelligenceFixture {
                     sql.query("SELECT subject,min(known_at)"+cohort+" GROUP BY subject",rs->{
                         available.put(rs.getObject(1,UUID.class),rs.getObject(2,java.time.OffsetDateTime.class).toInstant());
                     },cut.atOffset(java.time.ZoneOffset.UTC));
-                    if(available.keySet().equals(expected)&&witnessed.size()==50)break;
+                    if(available.keySet().equals(expected)&&witnessed.size()==warmSources+50)break;
                     Thread.sleep(25);
                 } while(now().isBefore(deadline));
                 await(() -> size(sql,"SELECT count(DISTINCT subject) FROM "+seed.table("calculation_work_outcome")
@@ -329,6 +348,29 @@ public final class PackagedIntelligenceFixture {
                         +" WHERE m#>>'{definition,key}'='spread' AND abs((m->>'value')::numeric-0.20)<=1e-10)",
                         Integer.class,cut.atOffset(java.time.ZoneOffset.UTC));
                 var expectedSeen=sql.query("SELECT id FROM "+seed.table("market_observation"),(rs,n)->rs.getObject(1,UUID.class));
+                var decisionSources=sql.query("SELECT id FROM "+seed.table("market_observation")+" WHERE exchange_at=?",
+                        (rs,n)->rs.getObject(1,UUID.class),target.atOffset(java.time.ZoneOffset.UTC));
+                int qualifiedOpening=0;
+                int qualifiedPriorClose=0;
+                int qualifiedGap=0;
+                if (warmed) {
+                    var ordinals=new java.util.HashMap<Long,Integer>();
+                    for (int ordinal=0;ordinal<50;ordinal++) ordinals.put(token(ordinal),ordinal);
+                    var prices=new java.util.HashMap<UUID,Integer>();
+                    for (var binding:bindings) prices.put(binding.listingId(),ordinals.get(binding.token()));
+                    var metrics=sql.query("SELECT subject,payload"+cohort,(rs,n)->Map.entry(rs.getObject(1,UUID.class),
+                            JSON.readTree(rs.getString(2))),cut.atOffset(java.time.ZoneOffset.UTC));
+                    for (var row:metrics) {
+                        long offset=prices.get(row.getKey());
+                        var results=row.getValue().path("calculations");
+                        compareReturn(results,"open_return",12500+offset,12000+offset);
+                        qualifiedOpening++;
+                        compareReturn(results,"prior_close_return",12500+offset,11200+offset);
+                        qualifiedPriorClose++;
+                        compareReturn(results,"opening_gap",12000+offset,11200+offset);
+                        qualifiedGap++;
+                    }
+                }
                 var stages=sql.queryForList("SELECT r.column1 AS subject,EXTRACT(epoch FROM o.source_available_at-?::timestamptz)*1000 AS sql_ms,"
                         +"EXTRACT(epoch FROM o.generation_seen_at-o.source_available_at)*1000 AS obligation_ms,"
                         +"EXTRACT(epoch FROM o.first_claimed_at-GREATEST(o.market_cut,o.generation_seen_at))*1000 AS queue_ms,"
@@ -349,13 +391,16 @@ public final class PackagedIntelligenceFixture {
                     latencies.put(field,maximum(stages.stream().map(row->row.get(field))
                             .filter(java.util.Objects::nonNull).map(value->((Number)value).doubleValue()).toList()));
                 }
-                latencies.put("source_to_kafka_ms",maximum(witnessed.values().stream().map(t->Duration.between(delivered,t).toNanos()/1e6).toList()));
+                latencies.put("source_to_kafka_ms",maximum(decisionSources.stream().map(witnessed::get).filter(java.util.Objects::nonNull)
+                        .map(t->Duration.between(delivered,t).toNanos()/1e6).toList()));
                 latencies.put("market_to_complete_witness_ms",maximum(available.values().stream().map(t->Duration.between(cut,t).toNanos()/1e6).toList()));
                 latencies.put("explanation_http_ms",(System.nanoTime()-beforeHttp)/1e6);
                 var payload=new java.util.LinkedHashMap<String,Object>();
                 payload.put("marketCut",cut);payload.put("readKnowledgeCut",asOf);
                 payload.put("expected",expected.size());payload.put("witnessed",available.size());payload.put("numericBookSpread",qualifiedBook);payload.put("withheldOpenReturnWarmup",withheldOpen);
                 payload.put("terminal",terminal);payload.put("incomplete",expected.size()-available.size());
+                payload.put("warmSources",warmSources);payload.put("numericOpenReturn",qualifiedOpening);
+                payload.put("numericPriorCloseReturn",qualifiedPriorClose);payload.put("numericOpeningGap",qualifiedGap);
                 payload.put("laterThan150msFromCut",available.values().stream().filter(t->t.isAfter(cut.plusMillis(150))).count());
                 payload.put("archiveSamples",stages.size());payload.put("http",httpStatus);
                 payload.put("sqlSources",expectedSeen.size());payload.put("kafkaSources",witnessed.size());payload.put("maxima",latencies);
@@ -368,14 +413,31 @@ public final class PackagedIntelligenceFixture {
                 payload.put("technicalComponents",componentProfile);
                 System.out.println("SNT04RC1 DECISION "+JSON.writeValueAsString(payload));
                 assertThat(available.keySet()).isEqualTo(expected);
-                assertThat(expectedSeen).hasSize(50).containsExactlyInAnyOrderElementsOf(witnessed.keySet());
-                assertThat(withheldOpen).isEqualTo(50);
+                assertThat(expectedSeen).hasSize(warmSources+50).containsExactlyInAnyOrderElementsOf(witnessed.keySet());
+                assertThat(decisionSources).hasSize(50);
+                assertThat(withheldOpen).isEqualTo(warmed?0:50);
+                if (warmed) {
+                    assertThat(qualifiedOpening).isEqualTo(50);
+                    assertThat(qualifiedPriorClose).isEqualTo(50);
+                    assertThat(qualifiedGap).isEqualTo(50);
+                }
                 assertThat(qualifiedBook).isEqualTo(50);
                 assertThat(terminal).isZero();
                 assertThat(stages).hasSize(50);
                 assertThat(httpStatus).isEqualTo(200);
             } finally { read.cancel(true); }
         }
+    }
+
+    private static void compareReturn(tools.jackson.databind.JsonNode results,String key,long numerator,long denominator) {
+        var measure=java.util.stream.StreamSupport.stream(results.spliterator(),false)
+                .filter(node -> node.path("definition").path("key").asString().equals(key)).findFirst().orElseThrow();
+        var expected=BigDecimal.valueOf(numerator).divide(BigDecimal.valueOf(denominator),java.math.MathContext.DECIMAL128)
+                .subtract(BigDecimal.ONE);
+        assertThat(measure.path("definition").path("unit").asString()).isEqualTo("fraction");
+        assertThat(measure.path("reason").isNull()).isTrue();
+        assertThat(measure.path("value").decimalValue()).isCloseTo(expected,
+                org.assertj.core.data.Offset.offset(new BigDecimal("1e-10")));
     }
 
     private static Double maximum(java.util.List<Double> values) {
