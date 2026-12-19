@@ -31,10 +31,12 @@ class MarketDependencyIT {
         String run = System.getenv("SENTINEL_SNT02_DOCKER_RUN");
         assertThat(run).matches("[a-f0-9]{12}");
         boolean calculations=Boolean.getBoolean("sentinel.fixture.calculation-outage");
+        boolean closure=Boolean.getBoolean("sentinel.fixture.closure-calculation-outage");
+        if(closure) assertThat(calculations).isTrue();
         String database = ownedResource(run,System.getenv("SENTINEL_SNT02_DB_CONTAINER"),
-                calculations?"/sentinel-r-"+run+"-pg":"/sentinel_it_"+run,calculations);
+                closure?"/sentinel-closure-"+run+"-pg":calculations?"/sentinel-r-"+run+"-pg":"/sentinel_it_"+run,calculations,closure);
         String kafka = ownedResource(run,System.getenv("SENTINEL_SNT02_KAFKA_CONTAINER"),
-                calculations?"/sentinel-r-"+run+"-broker":"/sentinel_kafka_"+run,calculations);
+                closure?"/sentinel-closure-"+run+"-kafka":calculations?"/sentinel-r-"+run+"-broker":"/sentinel_kafka_"+run,calculations,closure);
 
         try (var rig = new MarketQaSupport(files);
              var analytics=CapacityAnalytics.open(rig,files,calculations?"technical":"acquisition")) {
@@ -102,11 +104,12 @@ class MarketDependencyIT {
         }
     }
 
-    private static String ownedResource(String run,String id,String name,boolean calculations) throws Exception {
+    private static String ownedResource(String run,String id,String name,boolean calculations,boolean closure) throws Exception {
         assertThat(id).matches("[a-f0-9]{64}");
         assertThat(docker("inspect","--format","{{.Name}}",id)).isEqualTo(name);
         var labels = ReferenceFormat.mapper().readTree(docker("inspect","--format","{{json .Config.Labels}}",id));
-        if (calculations) assertThat(labels.path("sentinel.phase").asString()).isEqualTo("snt0405r");
+        if (closure) assertThat(labels.path("sentinel.phase").asString()).isEqualTo("snt0405rc-"+run);
+        else if (calculations) assertThat(labels.path("sentinel.phase").asString()).isEqualTo("snt0405r");
         else assertThat(labels.path("com.zerored.sentinel.snt02").asString()).isEqualTo(run);
         return id;
     }
