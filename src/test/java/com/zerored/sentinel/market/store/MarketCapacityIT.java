@@ -71,6 +71,16 @@ class MarketCapacityIT {
                     System.out.println("SNT04R TRIAL FAILED "+mode+" "+entry[0]+" "+failed.getMessage());
                 }
             }
+            long startDrain=System.nanoTime();
+            var unfinished=workDispositions(rig);
+            while (unfinished.get("ready")+unfinished.get("leased")>0
+                    && System.nanoTime()-startDrain<TimeUnit.SECONDS.toNanos(12)) {
+                Thread.sleep(250);
+                unfinished=workDispositions(rig);
+            }
+            System.out.println("SNT04RC DRAIN "+ReferenceFormat.mapper().writeValueAsString(Map.of(
+                    "mode",mode,"elapsedMs",TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-startDrain),
+                    "dispositions",unfinished)));
         }
         assertThat(failedRates).as("matched workload rates with incomplete reconciliation").isEmpty();
     }
@@ -110,7 +120,11 @@ class MarketCapacityIT {
                  @Override public void unreconciled(List<Receipt> rows) { probe.lost.addAndGet(rows.size()); }
              })) {
             var gateway = new MarketGateway(lease,rig.journal,bss,FixtureBroker.authority("sentinel",1),socket,() -> rig.roster,
-                    intake::offer,opts,new MarketGateway.Grant("fixture-performance","demo-fixture",start.plusSeconds(900),Duration.ofHours(1),true),CLOCK);
+                    frame -> {
+                        var source=probe.source.get(frame.sequence());
+                        if (source!=null&&!source.warm()) probe.admittedToIntake.addAndGet(source.count());
+                        return intake.offer(frame);
+                    },opts,new MarketGateway.Grant("fixture-performance","demo-fixture",start.plusSeconds(900),Duration.ofHours(1),true),CLOCK);
             gatewayRef.set(gateway);
             var outbox = new MarketOutbox(rig.journal,lease,sink,128,CLOCK,() -> true,probe);
             var worker = threads.submit(() -> {
@@ -237,6 +251,13 @@ class MarketCapacityIT {
                 results.put("scheduledDuplicates",scheduledDuplicates);
                 results.put("actualOfferedPerSec",Math.round(offered*1e9/(offeredUntil-begin)));
                 results.put("received",data.size());
+                results.put("packetsPresentedToIntake",probe.admittedToIntake.get());
+                results.put("decodedWithScheduledCoordinate",probe.timings.values().stream().filter(t->!t.warm).count());
+                results.put("gatewayWithheldFrames",gateway.health().withheldFrames());
+                results.put("gatewayUnqueuedFrames",gateway.health().unqueuedFrames());
+                results.put("workDispositions",workDispositions(rig));
+                results.put("rejectionReasons",rig.jdbc.queryForList("SELECT reason,count(*) AS count FROM "+rig.table("market_receipt")
+                        +" WHERE owner_id=? AND disposition='REJECTED' GROUP BY reason ORDER BY reason",lease.owner()));
                 results.put("accepted",accepted.size());
                 results.put("duplicates",duplicates);
                 results.put("rejected",rejected);
@@ -322,6 +343,19 @@ class MarketCapacityIT {
                 collectors.stream().mapToLong(g->Math.max(0,g.getCollectionTime())).sum());
     }
 
+    private static Map<String,Long> workDispositions(MarketQaSupport rig) {
+        return rig.jdbc.queryForObject("""
+                SELECT count(*) FILTER(WHERE terminal IS NULL AND available_at<=clock_timestamp()
+                            AND (lease_until IS NULL OR lease_until<=clock_timestamp())) AS ready,
+                       count(*) FILTER(WHERE terminal IS NULL AND available_at>clock_timestamp()
+                            AND (lease_until IS NULL OR lease_until<=clock_timestamp())) AS future,
+                       count(*) FILTER(WHERE terminal IS NULL AND lease_until>clock_timestamp()) AS leased,
+                       count(*) FILTER(WHERE terminal IS NOT NULL) AS terminal
+                FROM %s
+                """.formatted(rig.table("calculation_work")),(rs,i)->Map.of("ready",rs.getLong("ready"),
+                "future",rs.getLong("future"),"leased",rs.getLong("leased"),"terminal",rs.getLong("terminal")));
+    }
+
     private record SourcePlan(long first,long step,int count,boolean warm) {}
     private static final class Timing {
         final UUID id;
@@ -344,6 +378,7 @@ class MarketCapacityIT {
         final Map<UUID,Timing> timings = new ConcurrentHashMap<>();
         final Map<UUID,Long> kafkaReader = new ConcurrentHashMap<>();
         final AtomicInteger kafkaCount = new AtomicInteger(), retries = new AtomicInteger(), lost = new AtomicInteger();
+        final AtomicLong admittedToIntake=new AtomicLong();
         final AtomicLong durable = new AtomicLong(), cross = new AtomicLong(), peakBacklog = new AtomicLong(), heapPeak = new AtomicLong();
 
         void decoded(Receipt row) {

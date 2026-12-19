@@ -248,6 +248,13 @@ class TechnicalContractTest {
         assertThat(values.get("residual/30").value().doubleValue()).isCloseTo(.02,within(1e-12));
         assertThat(values.get("pearson/30").value().doubleValue()).isCloseTo(1,within(1e-12));
         assertThat(values.get("relative_peers/").reason()).isEqualTo(Reason.NO_PEERS);
+        assertThat(values.get("paired_count/").value()).isEqualByComparingTo("30");
+        assertThat(values.get("sample_covariance/30").value().doubleValue()).isCloseTo(.0155,within(1e-12));
+        assertThat(values.get("relative_benchmark/").value().doubleValue()).isCloseTo(.28,within(1e-12));
+        assertThat(values.get("market_adjusted_return/").value().doubleValue()).isCloseTo(.28,within(1e-12));
+        var withPeer=RelativeMath.measured(paired("s",from,end,.53),paired("m",from,end,.25),paired("p",from,end,.20),
+                subject,benchmark,START.plusSeconds(500),cut,20,1e-14);
+        assertThat(map(withPeer.values()).get("relative_peers/").value().doubleValue()).isCloseTo(.33,within(1e-12));
         var ranks=RelativeMath.rank(List.of(new RelativeMath.Candidate(UUID.randomUUID(),end,cut.knowledge(),BigDecimal.TEN),
                 new RelativeMath.Candidate(UUID.randomUUID(),end,cut.knowledge(),BigDecimal.TEN),
                 new RelativeMath.Candidate(UUID.randomUUID(),end,cut.knowledge(),BigDecimal.ONE)),cut);
@@ -270,6 +277,86 @@ class TechnicalContractTest {
                 .get("midpoint/").reason()).isEqualTo(Reason.INVALID_INPUT);
         assertThat(map(Microstructure.inspect(valid,null,cut,Duration.ofSeconds(1)).measures()).get("midpoint/").reason())
                 .isEqualTo(Reason.STALE);
+    }
+
+    @Test void bookSnapshotAndContiguousReportedVolumeMatchHandDerivedExpectedValues() {
+        var cutAt=START.plusSeconds(20);
+        var previous=visible(9800,10200,cutAt.minusSeconds(2));
+        var observation=visible(9800,10200,cutAt).observation();
+        var q=observation.quote();
+        var source=new Quote(q.token(),q.lastPricePaise(),q.lastTradeQuantity(),q.averagePricePaise(),355,
+                q.aggregateBuyQuantity(),q.aggregateSellQuantity(),q.reportedOpenPaise(),q.reportedHighPaise(),
+                q.reportedLowPaise(),q.reportedClosePaise(),q.lastTradeAt(),q.exchangeAt(),q.bids(),q.asks());
+        var current=new Observation(observation.schemaVersion(),UUID.randomUUID(),observation.indexId(),
+                observation.scope(),observation.provider(),new Coordinate(observation.delivery().stream(),2,0),
+                observation.instrument(),observation.referenceEdition(),observation.referenceSha256(),observation.rightsId(),
+                observation.receivedAt(),observation.retainUntil(),source,observation.session(),observation.fingerprint());
+        var currentRow=new Microstructure.Visible(current,cutAt.minusSeconds(1));
+        var cut=new Cut(cutAt,cutAt);
+        var checked=map(Microstructure.inspect(currentRow,previous,cut,Duration.ofSeconds(5)).measures());
+        var exact=java.util.Map.ofEntries(
+                java.util.Map.entry("bid/","98"),java.util.Map.entry("ask/","102"),
+                java.util.Map.entry("bid_levels/","1"),java.util.Map.entry("ask_levels/","1"),
+                java.util.Map.entry("time_from_open/","20"),java.util.Map.entry("time_to_end/","280"),
+                java.util.Map.entry("observation_age/","2"),java.util.Map.entry("processing_delay/","1"),
+                java.util.Map.entry("provider_average/","101"),java.util.Map.entry("midpoint_displacement/","0.01"),
+                java.util.Map.entry("cumulative_volume_delta/","255"));
+        exact.forEach((id,number)->{
+            assertThat(checked.get(id).reason()).as(id).isNull();
+            assertThat(checked.get(id).value()).as(id).isEqualByComparingTo(number);
+        });
+        assertThat(checked.get("imbalance_total/").value().doubleValue()).isCloseTo(1.0/3,within(1e-12));
+        assertThat(checked.get("provider_average_distance/").value().doubleValue()).isCloseTo(-1.0/101,within(1e-12));
+        assertThat(checked.get("imbalance_five/").reason()).isEqualTo(Reason.MISSING_INPUT);
+        var self=map(Microstructure.inspect(currentRow,currentRow,cut,Duration.ofSeconds(5)).measures());
+        assertThat(self.get("cumulative_volume_delta/").reason()).isEqualTo(Reason.INCOMPLETE_WINDOW);
+    }
+
+    @Test void volumeBaselinesAndCoverageUsePriorMatchedSessionSlots() {
+        var series=new Series(EDITION,EDITION,EDITION,Interval.MINUTE,Source.SYNTHETIC_FIXTURE,Basis.CASH_RAW,"fixture-basis","fixture-calendar");
+        var bars=new ArrayList<Bar>();
+        for(int day=1;day<=21;day++) {
+            for(int slot=0;slot<2;slot++) {
+                var from=START.plusSeconds(day*86_400L+60L*slot);
+                bars.add(new Bar("volume-"+day+"-"+slot,series,EDITION,from,from.plusSeconds(60),from.plusSeconds(61),
+                        day*2L+slot,LocalDate.of(2026,1,1).plusDays(day),day,"two-slots",
+                        slot,2,100,101,99,100,day==21?(slot==0?30L:50L):day*(slot+1L),true));
+            }
+        }
+        var tail=bars.getLast();
+        var cut=new Cut(tail.to(),tail.available().plusSeconds(1));
+        var engine=new TechnicalEngine(Windows.defaults());
+        var scored=map(engine.batch(series,bars,cut,null));
+        assertThat(scored.get("expected/").value()).isEqualByComparingTo("2");
+        assertThat(scored.get("available/").value()).isEqualByComparingTo("2");
+        assertThat(scored.get("missing/").value()).isEqualByComparingTo("0");
+        assertThat(scored.get("median_slot_interval/20").value()).isEqualByComparingTo("21");
+        assertThat(scored.get("median_slot_cumulative/20").value()).isEqualByComparingTo("31.5");
+        assertThat(scored.get("interval_rvol/20").value().doubleValue()).isCloseTo(50.0/21,within(1e-12));
+        assertThat(scored.get("rvol/20").value().doubleValue()).isCloseTo(80.0/31.5,within(1e-12));
+        bars.remove(bars.size()-2);
+        var gap=map(engine.batch(series,bars,cut,null));
+        assertThat(gap.get("available/").value()).isEqualByComparingTo("1");
+        assertThat(gap.get("missing/").value()).isEqualByComparingTo("1");
+        assertThat(gap.get("rvol/20").reason()).isEqualTo(Reason.MISSING_INPUT);
+    }
+
+    @Test void priceVolumeIlliquidityMatchesTelescopingReturnOverTurnover() {
+        var series=new Series(EDITION,EDITION,EDITION,Interval.MINUTE,Source.SYNTHETIC_FIXTURE,Basis.CASH_RAW,"fixture-basis","fixture-calendar");
+        var bars=new ArrayList<Bar>();
+        for(int slot=0;slot<=20;slot++) {
+            var from=START.plusSeconds(60L*slot);
+            double price=100+slot;
+            bars.add(new Bar("liquidity-"+slot,series,EDITION,from,from.plusSeconds(60),from.plusSeconds(61),slot,
+                    LocalDate.of(2026,1,1),1,"one",slot,21,price,price,price,price,10L,true));
+        }
+        var last=bars.getLast();
+        var cut=new Cut(last.to(),last.available().plusSeconds(1));
+        var actual=map(new TechnicalEngine(Windows.defaults()).batch(series,bars,cut,null));
+        var result=actual.get("illiquidity_proxy/20");
+        assertThat(result.definition().unit()).isEqualTo("return/INR");
+        assertThat(result.reason()).isNull();
+        assertThat(result.value().doubleValue()).isCloseTo((1.0/100-1.0/120)/200,within(1e-14));
     }
 
     @Test void lockedContinuousBookWithholdsPricesAndProxies() {

@@ -136,6 +136,65 @@ class CalculationClosureIT {
         }
     }
 
+    @Test void ledgerCommitRecoversFromActualDeadlockAndConnectionTermination() throws Exception {
+        try (var fixture=new MarketQaSupport(files); var workers=java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            var ledger=fixture.context.getBean(CalculationLedger.class);
+            var pool=fixture.context.getBean(javax.sql.DataSource.class);
+            for (boolean terminate:List.of(false,true)) {
+                var subject=UUID.randomUUID();
+                var cut=ledger.databaseNow().minusSeconds(60);
+                var current=insertClaim(fixture,ledger,"LIVE",subject,"1",cut);
+                var pending=draft("technical",subject,new CalculationDispatch.Cursor(cut,TECHNICAL),ledger.databaseNow(),current);
+                var series=fixture.schema+".technical/"+subject+"/"+TECHNICAL+"/"+cut;
+                try (var blocker=pool.getConnection()) {
+                    blocker.setAutoCommit(false);
+                    try (var lock=blocker.prepareStatement("SELECT pg_advisory_xact_lock(hashtextextended(?,0))")) {
+                        lock.setString(1,series);
+                        lock.execute();
+                    }
+                    var writer=workers.submit(() -> ledger.appendOperational(pending,current));
+                    Integer waiting=null;
+                    long until=System.nanoTime()+java.time.Duration.ofSeconds(5).toNanos();
+                    while(waiting==null&&System.nanoTime()<until) {
+                        waiting=fixture.jdbc.query("SELECT pid FROM pg_locks WHERE locktype='advisory' AND NOT granted",
+                                (rs,i)->rs.getInt(1)).stream().findFirst().orElse(null);
+                        if(waiting==null)Thread.sleep(10);
+                    }
+                    assertThat(waiting).as("blocked calculation transaction").isNotNull();
+                    String blockerState=null;
+                    if(terminate) {
+                        assertThat(fixture.jdbc.queryForObject("SELECT pg_terminate_backend(?)",Boolean.class,waiting)).isTrue();
+                    } else {
+                        try (var conflict=blocker.prepareStatement("SELECT 1 FROM "+fixture.table("calculation_work")+" WHERE subject=? FOR UPDATE")) {
+                            conflict.setQueryTimeout(5);
+                            conflict.setObject(1,subject);
+                            conflict.execute();
+                        } catch(java.sql.SQLException failure) {
+                            blockerState=failure.getSQLState();
+                        }
+                    }
+                    blocker.rollback();
+                    String writerState=null;
+                    try {
+                        writer.get(10,java.util.concurrent.TimeUnit.SECONDS);
+                    } catch(java.util.concurrent.ExecutionException failure) {
+                        Throwable cause=failure;
+                        while(cause.getCause()!=null&&!(cause instanceof java.sql.SQLException))cause=cause.getCause();
+                        if(cause instanceof java.sql.SQLException sqlFailure) writerState=sqlFailure.getSQLState();
+                    }
+                    if(terminate) assertThat(writerState).isIn("57P01","08006");
+                    else assertThat(java.util.Arrays.asList(blockerState,writerState)).contains("40P01");
+                }
+                var recovered=ledger.appendOperational(pending,current);
+                assertThat(ledger.witness("technical")).isOne();
+                assertThat(ledger.read("technical",subject,TECHNICAL,cut,ledger.databaseNow()).id()).isEqualTo(recovered);
+                assertThat(fixture.jdbc.queryForObject("SELECT count(*) FROM "+fixture.table("calculation_revision")+" WHERE subject=?",
+                        Integer.class,subject)).isOne();
+            }
+            System.out.println("CLOSURE actual calculation transaction deadlock and disconnect reconciled one result each");
+        }
+    }
+
     private static CalculationLedger.Draft draft(String family,UUID subject,CalculationDispatch.Cursor target,
                                                   Instant known,CalculationDispatch.Work work) {
         return new CalculationLedger.Draft(family,subject,target.variant(),target.market(),known,
