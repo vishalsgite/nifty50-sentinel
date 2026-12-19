@@ -1,0 +1,124 @@
+{
+    "jar":  "36f735a40a311ab09e74a62db3d260582c7ef71893aacea88f243f49cf0b08d6",
+    "defaultTests":  134,
+    "additionalOracleTest":  1,
+    "isolatedTests":  2,
+    "market":  "2026-12-19T12:38:00Z",
+    "knowledge":  "2026-12-19T12:38:09.951548Z",
+    "lastTechnicalWitness":  "2026-12-19T12:38:09.861999Z",
+    "companyPublished":  "2026-12-19T12:38:19.769488Z",
+    "basketPublished":  "2026-12-19T12:38:21.397989Z",
+    "coverage":  {
+                     "MINUTE":  {
+                                    "count":  50,
+                                    "originalWeight":  1.0
+                                },
+                     "crossPlanCoherent":  {
+                                               "count":  0,
+                                               "originalWeight":  0
+                                           },
+                     "membership":  {
+                                        "count":  50,
+                                        "originalWeight":  1.0
+                                    },
+                     "marketInputs":  {
+                                          "count":  50,
+                                          "originalWeight":  1.0
+                                      },
+                     "observed":  {
+                                      "count":  50,
+                                      "originalWeight":  1.0
+                                  },
+                     "direct":  {
+                                    "count":  50,
+                                    "originalWeight":  1.0
+                                },
+                     "financial":  {
+                                       "count":  50,
+                                       "originalWeight":  1.0
+                                   },
+                     "FIFTEEN_MINUTES":  {
+                                             "count":  50,
+                                             "originalWeight":  1.0
+                                         },
+                     "FIVE_MINUTES":  {
+                                          "count":  50,
+                                          "originalWeight":  1.0
+                                      },
+                     "anchor":  {
+                                    "count":  50,
+                                    "originalWeight":  1.0
+                                },
+                     "sector":  {
+                                    "count":  50,
+                                    "originalWeight":  1.0
+                                }
+                 },
+    "outcomes":  {
+                     "value":  [
+                                   {
+                                       "kind":  "FINANCIAL",
+                                       "disposition":  "COMPLETED",
+                                       "total":  50
+                                   },
+                                   {
+                                       "kind":  "LIVE",
+                                       "disposition":  "COMPLETED",
+                                       "total":  250
+                                   },
+                                   {
+                                       "kind":  "LIVE",
+                                       "disposition":  "SUPERSEDED",
+                                       "total":  200
+                                   },
+                                   {
+                                       "kind":  "PRICE",
+                                       "disposition":  "COMPLETED",
+                                       "total":  150
+                                   }
+                               ],
+                     "Count":  4
+                 },
+    "observations":  {
+                         "liveConsidered":  150,
+                         "sql":  150,
+                         "kafka":  150,
+                         "priceConsidered":  150,
+                         "witnessed":  150
+                     },
+    "workAtFreeze":  0,
+    "maximumEffectiveQueueMs":  {
+                                    "PRICE":  3256.086,
+                                    "LIVE":  9812.347,
+                                    "FINANCIAL":  19324.454
+                                },
+    "basketAssemblyAndFirstReadMs":  1635.5649,
+    "benchmarkReceiptsAfterObservationMs":  [
+                                                31.655,
+                                                15.819,
+                                                15.595
+                                            ],
+    "residuals":  [
+                      2,
+                      3,
+                      null
+                  ],
+    "points":  25,
+    "independentChange":  27,
+    "panelIdentities":  153,
+    "samples":  2,
+    "axis":  54,
+    "profiles":  3,
+    "basketRevisions":  5,
+    "companyRevisions":  4,
+    "contextRestart":  true,
+    "stalePredecessorRejected":  true,
+    "planRevocationIsolated":  true,
+    "resourceObservation":  {
+                                "kafkaCpuPercent":  1.48,
+                                "postgresMiB":  257.7,
+                                "kafkaMiB":  325.7,
+                                "postgresCpuPercent":  9.02,
+                                "at":  "2026-12-19T12:37:45Z"
+                            }
+}

@@ -7,6 +7,10 @@ Push-Location $repo
 try {
     mvn @mavenSettings clean verify
     if($LASTEXITCODE -ne 0){throw 'Default regression failed'}
+    python scripts/snt07_oracle.py
+    if($LASTEXITCODE -ne 0){throw 'Basket Decimal oracle failed'}
+    python scripts/snt05_oracle.py | Out-Null
+    if($LASTEXITCODE -ne 0){throw 'Financial Decimal oracle failed'}
     $prior=(Resolve-Path -LiteralPath 'docs/snt-04r-05r-c.3/RUN_BOUNDED_CAPACITY.ps1').Path
     $bootstrap=[System.IO.File]::ReadAllText($prior)
     $boundary=$bootstrap.IndexOf("$"+'ErrorActionPreference=''Continue''')

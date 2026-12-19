@@ -95,6 +95,22 @@ final class BenchmarkStore {
         return accepted;
     }
 
+    TechnicalController.IndexAnchor anchor(Instant market,Instant knowledge,int seconds) {
+        if (policy.source()==null || seconds<1 || seconds>15) return null;
+        // Select the revision head before inspecting value, so a withdrawal cannot revive an older level.
+        return jdbc.query("""
+                SELECT * FROM %s WHERE source=? AND authority=? AND index_id=? AND calendar_sha256=?
+                    AND candle_interval='MINUTE' AND market_at>=? AND market_at<? AND witnessed_at<?
+                ORDER BY market_at DESC,revision DESC LIMIT 1
+                """.formatted(table),(rs,n)->new TechnicalController.IndexAnchor(policy.source(),policy.authority(),
+                        policy.index(),policy.calendar(),rs.getObject("id",UUID.class),
+                        instant(rs.getObject("market_at",OffsetDateTime.class)),
+                        instant(rs.getObject("witnessed_at",OffsetDateTime.class)),
+                        instant(rs.getObject("retain_until",OffsetDateTime.class)),rs.getBigDecimal("index_points")),
+                policy.source(),policy.authority(),policy.index(),policy.calendar(),sql(market.minusSeconds(seconds)),
+                sql(market),sql(knowledge)).stream().findFirst().orElse(null);
+    }
+
     Comparison compare(List<TechnicalInputs.Bar> bars,Interval interval,TechnicalInputs.Cut cut,
                        TechnicalInputs.Windows windows) {
         var currentFrom=cut.market().minus(interval.duration());

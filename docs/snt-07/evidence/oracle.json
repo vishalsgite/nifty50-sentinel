@@ -1,0 +1,26 @@
+{
+  "index": {
+    "comparisons": 3,
+    "maximumAbsolute": "3.195876288659793814432989690722E-29"
+  },
+  "company": {
+    "comparisons": 150,
+    "maximumAbsolute": "4.536082474226804123711340206186E-34"
+  },
+  "sector": {
+    "comparisons": 5,
+    "maximumAbsolute": "9.453608247422680412371134020619E-34"
+  },
+  "covariance": {
+    "comparisons": 3136,
+    "maximumAbsolute": "2.322033898305084745762711864406779661016949152542E-21"
+  },
+  "correlation": {
+    "comparisons": 3136,
+    "maximumAbsolute": "2E-16"
+  },
+  "variance": {
+    "comparisons": 1,
+    "maximumAbsolute": "6.383610355033316460439067535410560750525551626544E-13"
+  }
+}

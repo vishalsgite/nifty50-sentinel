@@ -80,7 +80,7 @@ class PackagedAcquisitionITCase {
 
     @Test
     void synchronizedCompanyBasket() throws Exception {
-        verifyPackage(PackagedIntelligenceFixture.class,"SNT07 ALIGNED",540,"basket");
+        verifyPackage(PackagedIntelligenceFixture.class,"SNT07 BASKET",600,"basket");
     }
 
     private void verifyPackage(Class<?> main, String success, int timeout,String... extra) throws Exception {
@@ -92,7 +92,7 @@ class PackagedAcquisitionITCase {
             assertThat(fixture.exitValue()).describedAs(traceText).isZero();
             assertThat(traceText).contains(success);
             System.out.println(traceText.lines().filter(line -> line.startsWith(success)).findFirst().orElseThrow());
-            traceText.lines().filter(line -> line.startsWith("SNT04RC1 CHANGE ")||line.startsWith("C3 PREPARED ")||line.startsWith("C3 BENCHMARK "))
+            traceText.lines().filter(line -> line.startsWith("SNT07 ALIGNED")||line.startsWith("SNT04RC1 CHANGE ")||line.startsWith("C3 PREPARED ")||line.startsWith("C3 BENCHMARK "))
                     .forEach(System.out::println);
         } finally {
             if (fixture.isAlive()) fixture.destroyForcibly();

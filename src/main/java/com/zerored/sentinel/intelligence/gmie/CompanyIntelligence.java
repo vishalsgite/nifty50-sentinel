@@ -285,7 +285,7 @@ public class CompanyIntelligence {
         };
     }
 
-    private Price price(ReferenceData.Member member,ReferenceQuery.Response<?> authority,Cut cut) {
+    public Price price(ReferenceData.Member member,ReferenceQuery.Response<?> authority,Cut cut) {
         return jdbc.query("""
                 SELECT o.body,x.durable_seen_at FROM %1$smarket_observation o JOIN %1$smarket_outbox x
                     ON x.id=o.id AND x.received_at=o.received_at

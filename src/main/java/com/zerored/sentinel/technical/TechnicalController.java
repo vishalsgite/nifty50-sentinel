@@ -463,6 +463,13 @@ public class TechnicalController {
         } finally { limit.release(); }
     }
 
+    public record IndexAnchor(String source,UUID authority,String index,String calendar,UUID revision,
+                              Instant observed,Instant known,Instant expires,java.math.BigDecimal points) {}
+
+    public IndexAnchor indexAnchor(Instant market,Instant knowledge,int maxAgeSeconds) {
+        return benchmark.anchor(market,knowledge,maxAgeSeconds);
+    }
+
     @PostMapping("/benchmark-observations")
     ResponseEntity<?> admitBenchmark(HttpServletRequest request) throws IOException {
         authorise(request,true);

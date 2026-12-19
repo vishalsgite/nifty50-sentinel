@@ -94,6 +94,11 @@ public final class PackagedIntelligenceFixture {
                 settings.put("sentinel.technical.benchmark-source","synthetic-independent-index");
                 settings.put("sentinel.technical.benchmark-authority",UUID.randomUUID().toString());
             }
+            if (synchronizedCut) {
+                settings.put("sentinel.basket.enabled",true);
+                settings.put("sentinel.basket.window",2);
+                settings.put("sentinel.basket.minimum",2);
+            }
             taxonomy.path("sectors").forEach(sector ->
                     settings.put("sentinel.financial.sectors."+sector.path("id").asText(),"INDUSTRIAL"));
             var broker=new FixtureBroker.Bss(CLOCK,"sentinel",1,new FixtureBroker.AllocationGroup(1));
@@ -159,23 +164,30 @@ public final class PackagedIntelligenceFixture {
                 }
                 if (synchronizedCut) {
                     gmie.restoreWhileAcquiring();
-                    for (int step=0;step<2;step++) {
-                        var stamp=cut.minusSeconds(step==0?64:4);
+                    UUID last=null;
+                    for (int step=0;step<3;step++) {
+                        var stamp=cut.minusSeconds(124-60L*step);
                         assertThat(now()).isBefore(stamp);
                         while (now().isBefore(stamp)) Thread.sleep(5);
                         emit(wire.latest(),stamp,12500+step*100);
-                        putBenchmark(http,root,operator,Map.of("interval","MINUTE","marketAt",stamp,"revision",1,
+                        last=putBenchmark(http,root,operator,Map.of("interval","MINUTE","marketAt",stamp,"revision",1,
                                 "indexPoints",3100+step*27));
                     }
-                    await(()->seed.journal.backlog(Scope.SYNTHETIC).acknowledged()==100,Duration.ofSeconds(40),"all sources");
-                    assertThat(observed(topic,100)).containsExactlyInAnyOrderElementsOf(sql.query(
+                    await(()->seed.journal.backlog(Scope.SYNTHETIC).acknowledged()==150,Duration.ofSeconds(40),"all sources");
+                    assertThat(observed(topic,150)).containsExactlyInAnyOrderElementsOf(sql.query(
                             "SELECT id FROM "+seed.table("market_observation"),(rs,n)->rs.getObject(1,UUID.class)));
                     await(()->size(sql,"SELECT count(DISTINCT (subject,variant)) FROM "+ledger
                             +" WHERE family='technical' AND market_cut='"+cut+"' AND known_at IS NOT NULL")>=150,
                             Duration.ofSeconds(90),"all three closed intervals for each listing");
                     await(()->size(sql,"SELECT count(*) FROM "+work+" WHERE kind IN ('LIVE','PRICE','FINANCIAL')")==0,
                             Duration.ofSeconds(75),"automatic obligations drained");
-                    gmie.verify(seed,http,root,operator,reader,cut);
+                    var combined=gmie.verify(seed,http,root,operator,reader,cut);
+                    var original=BasketPackage.verify(app,seed,root,http,reader,operator,combined,cut,last);
+                    heartbeat.shutdownNow();
+                    app.close();
+                    try (var reopened=start(seed.schema,files,settings,context->{},WebApplicationType.SERVLET)) {
+                        BasketPackage.resume(reopened,original);
+                    }
                     return;
                 }
                 if (coherent) {
@@ -514,7 +526,7 @@ public final class PackagedIntelligenceFixture {
                 "beforeReceiptWithheld",1,"afterWithdrawalWithheld",1,"earlierViewPreserved",1)));
     }
 
-    private static UUID putBenchmark(HttpClient http,String root,String operator,Map<String,Object> input) throws Exception {
+    static UUID putBenchmark(HttpClient http,String root,String operator,Map<String,Object> input) throws Exception {
         var request=HttpRequest.newBuilder(URI.create(root+"/api/v1/technical/benchmark-observations"))
                 .header("Authorization","Bearer "+operator).header("Content-Type","application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(JSON.writeValueAsBytes(input))).build();

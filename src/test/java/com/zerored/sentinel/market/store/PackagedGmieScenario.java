@@ -86,7 +86,7 @@ final class PackagedGmieScenario implements AutoCloseable {
         online.set(true);
     }
 
-    void verify(MarketQaSupport seed,HttpClient http,String root,String operator,String reader,Instant aligned) throws Exception {
+    UUID verify(MarketQaSupport seed,HttpClient http,String root,String operator,String reader,Instant aligned) throws Exception {
         var progress=seed.context.getBean(GmieProgress.class);
         long limit=System.nanoTime()+Duration.ofSeconds(35).toNanos();
         while (System.nanoTime()<limit&&installations.stream().anyMatch(plan->
@@ -140,6 +140,7 @@ final class PackagedGmieScenario implements AutoCloseable {
         System.out.println("SNT06R PACKAGED "+JSON.writeValueAsString(Map.of(
                 "qualifiedCompanies",50,"qualifiedSectors",data.path("coverage").path("expectedSectors").asInt(),
                 "prices",prices,"technical",technical,"financial",financial,"upstream503",unavailable.get(),"pendingWitness",pending)));
+        return UUID.fromString(revision);
     }
 
     @Override public void close() { server.stop(0); }

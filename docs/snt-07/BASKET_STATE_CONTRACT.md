@@ -1,0 +1,11 @@
+# Synthetic BasketState SNT07-1
+
+The company-state operator posts an existing witnessed companyRevision UUID, profile, start UTC instant and nullable predecessor UUID to POST /api/v1/company-intelligence/baskets. A separate reader uses GET /api/v1/company-intelligence/baskets/{revision}?knownBefore=... with an exclusive UTC knowledge ceiling. Both endpoints use the existing bearer boundary and no-store responses. An unavailable or incompatible source cannot be supplied via an inline payload.
+
+Start and market end are observed minute boundaries. The requested horizon controls context and price freshness. The observed interval is a trailing feature and carries no claim about future endpoint maturity. Company input knowledge, company publication and basket publication are separate. The consumer must require the basket publication strictly before its own decision.
+
+The revision envelope carries id, predecessor, available and state. State carries effective edition and hash, calendar and taxonomy, policy and weight reference, independent index observations with rights clocks, time skew, original reference coverage, input company identities and both price clocks, technical/financial references, attributed names and sectors, dependence with panel revision IDs and expiry. The source company revision preserves GMIE plan, receipt, event-root and predecessor evidence. Revoking a plan can suppress the whole enriched historical view.
+
+MARKET_ONLY excludes financial and external references. FINANCIAL attaches the qualified company calculations. Both consume a MARKET_ONLY company cut. GMIE_SYNTHETIC uses its own company cut, exact supported target and sector references, and explicit cross-plan uncertainty. Company-level reported weight is the reference fraction. Mathematical breadth uses the interval weight. A numerical feature count never qualifies every metric. Use the exact calculation revision for units, windows and reasons.
+
+These are immutable historical views only. There is no implicit current pointer or forecast authorization. A fresh evaluation requires new company knowledge, policy and reference checks, with the previous basket ID supplied when replacing the same interval. Publication time is essential even when an earlier underlying observation was timely.
