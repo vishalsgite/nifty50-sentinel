@@ -4,6 +4,7 @@ SNT-01 implements an independently owned reference foundation. Its engineering e
 
 | Gate | Remaining evidence and effect |
 | --- | --- |
+| SNT-06 isolated consumer | Pinned v1/v2 schema and loopback fixtures are available. Authoritative Sentinel cohort mapping, durable intelligence lifecycle, packaged cross-service interoperability and matched capacity remain gated. [Acceptance](../snt-06/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | SNT-04R/05R-C.3 | Synthetic LIVE checkpoints, prepared PRICE reuse and versioned withdrawals have isolated evidence. Broader authority replay, full technical assembly qualification, and stable analytics deadlines remain open. [Acceptance](../snt-04r-05r-c.3/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | SNT-04R/05R-C.2 | Source discovery and current work run separately from background repair in isolated fixtures. Incremental technical state, prepared-state financial reuse, general authority invalidation, warmed decision-cut assembly and matched operational qualification retain open items. [Current acceptance and limits](../snt-04r-05r-c.2/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | SNT-04R/05R-C | Large repair traversal and worker fencing verified in isolated fixtures. Market-source obligation replay, broad authority repair, required analytics and the concurrent latency gate remain open. [Current entry decision](../snt-04r-05r-c/SNT_06_ENTRY_DECISION.md) |

@@ -1,0 +1,16 @@
+# GMIE upstream compatibility
+
+The authorized local checkout and GitHub main matched the previously reviewed pin `06a498ffc26ff93a6edbe96d84d56aad005d46cc`. Paths below refer to that revision. [GMIE pinned tree](https://github.com/vishal-gite/global-market-intelligence-engine/tree/06a498ffc26ff93a6edbe96d84d56aad005d46cc)
+
+| Repository path | Class or section | Applicable wire boundaries |
+| --- | --- | --- |
+| `docs/contracts/operational-intelligence.md`, `docs/contracts/schemas/{gmie-intelligence-v1,constituent-intelligence-v1,gmie-intelligence-v2}.json` | Constituent GET and schema | Exact request coordinates, common frame, bounded rows. v1 applies the constituent audience schema. v2 distinguishes operational and synthetic modes. |
+| `src/main/java/com/zerored/gmie/operational/OperationalIntelligenceController.java` | `respond` | TLS and bearer checks, scoped audience and UUID, exact parameters, expiry recheck, four assessment permits. 400 invalid, 401 missing or mismatched access, 403 denied plan or disclosure, 429 busy, 503 unavailable. |
+| `src/main/java/com/zerored/gmie/operational/OperationalIntelligencePlans.java` | `find`, `Query` | v1 installed plan lookup. The actual controller serves v1 only in the isolated verification environment. |
+| `src/main/java/com/zerored/gmie/consumer/ConsumerContract.java`, `consumer/ConsumerExchange.java` | `Request`, `authorize`, `item`, `assignments` | Logical `constituent-exchange-v1` domain contract includes authority, at most 32 selections, coverage, corrections and grants. The HTTP projection discloses an authorized subset. |
+| `src/main/java/com/zerored/gmie/integration/ConstituentProjection.java`, `integration/IntelligenceExchange.java` | `project`, `item`, `news`, `Projection.missing` | v1 main identity, coverage, economic events and findings, with separate authorized context references. Unsupported, withheld and failed coverage stay explicit. Source grants and upstream authority are enforced before projection. |
+| `src/main/java/com/zerored/gmie/integration/IntelligenceWire.java`, `evidence/ObservationIdentity.java` | `decisionKey`, `assessmentKey`, `versionedSourceKey` | Versioned decision and disclosed-view assessment identities. Attempt is independent. Opaque evidence revisions, predecessors and nanosecond clocks survive decoding. |
+| `src/main/java/com/zerored/gmie/operational/ApprovedIntelligencePlans.java`, `storage/OperationalRepository.java` | `evaluate`, `project`, `intelligenceQuotes` | v2 sealed quote edition, exact role, calendar and definition, independent metadata/numeric rights, second authorized SQL read, stale and closed-session withholding. Company, sector and relationship evidence is explicitly unavailable in this v2 plan. |
+| `docs/status/phase-4.4a-r.3.md`, `src/test/java/com/zerored/gmie/integration/IntelligenceWireTest.java` | R.3 boundary and wire regression | Prior GMIE evidence covers its v1 invented all-50 traversal and v2 approved quote plans. Sentinel separately validated both schemas and exercised its own loopback fixtures. |
+
+The wire frame contains a plan scope or edition and omits the requested plan UUID. The local plan binds the exact request UUID to the expected scope and recipient. Native reference or grant details absent from the frame require preinstalled authority and cannot be inferred from HTTP status.

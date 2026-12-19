@@ -1,0 +1,188 @@
+{
+  "reviewedC2": "5e3f46346e4520d2baf61ab6260a41097a408ad0",
+  "finalC3": "f0f3a3dd9690c8fe33bd2409aaaa4781f80298df",
+  "c3RetainedEvidenceSha256": "8f21d3e59d852d5c4b8561390461cee47321c3b5e1f2a32115c408692abdb586",
+  "sentinelImplementation": "08f8c034429138d12300a7f18cfb2631059e9f37",
+  "schemaHarnessSha256": "0f9fde1f7d7272467128b33f5a8d952db6fdd526e2cfb267821fe24e8146922b",
+  "sentinelJarSha256": "de118966a3fc5203be2849f389dee4344688d8119a8de628d0973f3490ed9d6a",
+  "runtimeJava": "21.0.9",
+  "schemaValidation": {
+    "validator": "jsonschema==4.26.0",
+    "gmieRevision": "06a498ffc26ff93a6edbe96d84d56aad005d46cc",
+    "schemaSha256": {
+      "gmie-intelligence-v1.json": "48d2e550e8370b01417e5781b319d818dfe50b908cc6f6caae63251a071ab576",
+      "constituent-intelligence-v1.json": "a8aba62fa71f8cc3499793f6762f5c8b3f8bca9e23850644b9ac8f905ca798f6",
+      "gmie-intelligence-v2.json": "2f1e6c0c1222f4888d4df5eec813fccbc1ca0168515f78eea64d6f84352c6122"
+    },
+    "fixtureSha256": {
+      "constituent-intelligence-v1.json": "b58937c78978976d22a96e299ea77ed10b3ad08e91f228b87974d6266613e7d7",
+      "constituent-intelligence-v2-metadata.json": "1ae334b2ff954850eeb2d9d5ae13c7e44d7115074f96d697216f156949bfb989"
+    },
+    "validatedFixtures": 2
+  },
+  "defaultRegression": {
+    "tests": 125,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gmieTests": 4
+  },
+  "numericalRegression": {
+    "financial": {
+      "numeric": 5027,
+      "withheld": 2423,
+      "metadata": 7450,
+      "maximumAbsoluteError": "8.01654846335697399527186762E-33"
+    },
+    "technical": {
+      "dailyValues": 18120,
+      "intradayValues": 324,
+      "alignedRatios": 3,
+      "ratioWithheld": 4
+    }
+  },
+  "cohort": {
+    "expectedCompanies": 50,
+    "requestedCompanies": 50,
+    "returnedCompanies": 50,
+    "qualifiedForLaterInspection": 50,
+    "expectedSectors": 2,
+    "qualifiedSectors": 2,
+    "qualifiedAtRequestedDecision": 0,
+    "qualifiedWithOneMissingPlan": 25,
+    "crossPlanSnapshotProven": false
+  },
+  "originalContracts": {
+    "preservedSnt00Documents": 12,
+    "preservedMigrationsV1ToV14": 14,
+    "migrationsAddedBySnt06": 0
+  },
+  "qualification": {
+    "integratedActivation": "BLOCKED",
+    "isolatedFixture": "PASS",
+    "packagedGmieInteroperability": "OPEN",
+    "matchedCapacity": "BLOCKED",
+    "liveSourceAuthorization": "EXTERNAL GATED",
+    "productionQualification": "OPEN",
+    "predictiveEffectiveness": "ROADMAP DEFERRED",
+    "snt07Entry": "BLOCKED"
+  },
+  "existingPackagedRegression": {
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "sealedMarketChildren": 3,
+    "hardStopRecovery": "one witnessed revision and one acknowledged work identity",
+    "gmieClientActivated": false,
+    "marketOnlyDiagnostic": {
+      "expected": 50,
+      "witnessed": 50,
+      "numericBookSpread": 50,
+      "withheldOpenReturnWarmup": 0,
+      "terminal": 0,
+      "incomplete": 0,
+      "warmSources": 250,
+      "numericOpenReturn": 50,
+      "numericPriorCloseReturn": 50,
+      "numericOpeningGap": 50,
+      "laterThan150msFromCut": 50,
+      "archiveSamples": 50,
+      "http": 200,
+      "sqlSources": 300,
+      "kafkaSources": 300,
+      "maxima": {
+        "calculation_and_persistence_ms": 259.284,
+        "explanation_http_ms": 121.2196,
+        "freeze_to_result_ms": 212.761,
+        "market_to_complete_witness_ms": 10280.574,
+        "obligation_ms": 351.337,
+        "pre_freeze_ms": 113.223,
+        "queue_ms": 10167.513,
+        "result_to_witness_ms": 46.523,
+        "source_to_kafka_ms": 167.434,
+        "sql_ms": 87.697
+      },
+      "technicalCheckpoints": {
+        "suffixBars": 200,
+        "hits": 200,
+        "currentMinuteCheckpoints": 50,
+        "fullReplayBars": 250
+      },
+      "technicalComponents": {
+        "assembly": {
+          "samples": 300,
+          "meanMs": 54.99270033333333,
+          "maxMs": 223.4952
+        },
+        "candle-rebuild": {
+          "samples": 300,
+          "meanMs": 34.645290333333335,
+          "maxMs": 196.9038
+        },
+        "mathematics": {
+          "samples": 300,
+          "meanMs": 0.4684063333333333,
+          "maxMs": 23.4252
+        },
+        "result-publication": {
+          "samples": 300,
+          "meanMs": 57.56464499999999,
+          "maxMs": 307.5757
+        }
+      }
+    },
+    "preparedFinancialState": {
+      "invalidations": 1.0,
+      "misses": 51.0,
+      "hits": 49.0,
+      "reconciledMarketSources": 152
+    },
+    "syntheticBenchmark": {
+      "afterWithdrawalWithheld": 1,
+      "numericComparisons": 1,
+      "beforeReceiptWithheld": 1,
+      "earlierViewPreserved": 1
+    },
+    "marketCorrectionAndExpectationWithdrawal": {
+      "withdrawalReadWitnessMs": 44.542,
+      "correctionMs": 996.2486,
+      "expectedLiveSuccessors": 3,
+      "explanationUnderContention": 429
+    }
+  },
+  "gmieAccess": "only an isolated invented loopback HTTPS fixture",
+  "changedFilesFromC3": [
+    "docs/README.md",
+    "docs/architecture/README.md",
+    "docs/project/KNOWN_LIMITATIONS.md",
+    "docs/project/PHASE_EXECUTION_TRACKER.md",
+    "docs/project/ROADMAP_STATUS.md",
+    "docs/snt-04r-05r/ORIGINAL_QUANTITATIVE_SPECIFICATION_TRACEABILITY.md",
+    "docs/snt-06/ARCHITECTURE_AND_DATA_FLOW.md",
+    "docs/snt-06/AUTHORITY_RIGHTS_AND_INVALIDATION.md",
+    "docs/snt-06/COMPANY_INTELLIGENCE_ASSEMBLY.md",
+    "docs/snt-06/CONSOLIDATED_ACCEPTANCE_MATRIX.md",
+    "docs/snt-06/GMIE_UPSTREAM_COMPATIBILITY.md",
+    "docs/snt-06/IDENTITY_LINEAGE_AND_CORRECTIONS.md",
+    "docs/snt-06/INSTALLER_CONFIGURATION_INVENTORY.md",
+    "docs/snt-06/INTELLIGENCE_PARAMETER_CATALOGUE.md",
+    "docs/snt-06/PERFORMANCE_AND_CAPACITY.md",
+    "docs/snt-06/POINT_IN_TIME_AND_HORIZON_SEMANTICS.md",
+    "docs/snt-06/PREDECESSOR_ENTRY_DECISION.md",
+    "docs/snt-06/README.md",
+    "docs/snt-06/RECOVERY_AND_FAILURE_HANDLING.md",
+    "docs/snt-06/SNT_07_HANDOFF.md",
+    "docs/snt-06/TEST_EVIDENCE.md",
+    "docs/snt-06/WIRE_CONTRACT_AND_COHORT_ASSEMBLY.md",
+    "docs/snt-06/evidence/SHA256SUMS",
+    "docs/snt-06/evidence/results.json",
+    "scripts/verify-snt06-wire.py",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/GmieFixtureClient.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/GmieFixtureCohort.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/GmieWire.java",
+    "src/test/java/com/zerored/sentinel/intelligence/gmie/GmieFixtureTest.java",
+    "src/test/resources/gmie/constituent-intelligence-v1.json",
+    "src/test/resources/gmie/constituent-intelligence-v2-metadata.json"
+  ]
+}
