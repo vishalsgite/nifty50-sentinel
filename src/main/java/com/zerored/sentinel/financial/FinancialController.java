@@ -75,10 +75,11 @@ class FinancialController {
     @PostConstruct
     void startDispatch() {
         if (automatic) dispatch.register(List.of("FINANCIAL","PRICE"),settings.fixtureExpiresAt(),cadence,
-                () -> { store.witness(); store.witnessExpectations(); store.reconcileCalculationObligations(settings.fixtureSource()); ledger.witness(FAMILY); },this::automate);
+                () -> { store.witness(); store.witnessExpectations(); store.reconcileCalculationObligations(settings.fixtureSource()); },
+                () -> ledger.witness(FAMILY),this::automate);
     }
 
-    private void automate(CalculationDispatch.Work work) {
+    private CalculationDispatch.Completion automate(CalculationDispatch.Work work) {
         if ("FINANCIAL".equals(work.kind())) {
             var period=store.filingPeriod(work.source(),settings.fixtureSource());
             if (period==null) throw new IllegalStateException("Filing must be witnessed before calculation");
@@ -112,6 +113,7 @@ class FinancialController {
             } else {
                 dispatch.finishRepairPage(work,repaired,unavailable);
             }
+            return CalculationDispatch.Completion.CHECKPOINTED;
         } else {
             var host=ReferenceFormat.now(clock);
             var durable=ledger.databaseNow();
@@ -125,6 +127,7 @@ class FinancialController {
                         UUID.fromString(work.variant()));
                 persist(new Command(command,null),work);
             }
+            return CalculationDispatch.Completion.ACKNOWLEDGE;
         }
     }
 

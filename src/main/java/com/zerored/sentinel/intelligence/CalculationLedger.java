@@ -64,23 +64,39 @@ public class CalculationLedger {
         String content = MarketNormalizer.digest(payload.getBytes(StandardCharsets.UTF_8));
         UUID id = UUID.nameUUIDFromBytes((series + "/" + draft.inputCut() + "/" + provenance).getBytes(StandardCharsets.UTF_8));
         return tx.execute(ignored -> {
-            if (claim!=null) lockClaim(claim);
+            var grant=claim==null?null:lockClaim(claim).grant();
             jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", rs -> {}, prefix + series);
             Instant now = databaseNow();
             if (draft.inputCut().isAfter(now) || !now.isBefore(draft.retainUntil())) {
                 throw new IllegalArgumentException("Calculation cut or retention unavailable");
             }
-            var previous = jdbc.query("SELECT payload_sha256 FROM " + prefix + """
-                    calculation_revision WHERE id=?
-                    """,(rs,i) -> rs.getString(1),id);
+            jdbc.update("""
+                    UPDATE %1$scalculation_revision candidate SET publication_abandoned_at=clock_timestamp()
+                    WHERE series_key=? AND known_at IS NULL AND publication_abandoned_at IS NULL
+                        AND dispatch_kind IS NOT NULL AND NOT EXISTS (
+                            SELECT 1 FROM %1$scalculation_dispatch_grant g WHERE g.kind=candidate.dispatch_kind
+                                AND g.grant_id=candidate.dispatch_grant_id AND g.until_at>clock_timestamp() FOR SHARE)
+                    """.formatted(prefix),series);
+            var previous = jdbc.query("""
+                    SELECT payload_sha256,publication_abandoned_at IS NULL
+                    FROM %1$scalculation_revision WHERE id=?
+                    """.formatted(prefix),(rs,i) -> new Existing(rs.getString(1),rs.getBoolean(2)),id);
             if (!previous.isEmpty()) {
-                if (!content.equals(previous.getFirst())) throw new IllegalArgumentException("Calculation identity conflict");
+                if (!previous.getFirst().usable() || !content.equals(previous.getFirst().content())) {
+                    throw new IllegalArgumentException("Calculation identity conflict");
+                }
                 return id;
             }
-            var head = jdbc.query("SELECT id,input_cut,input_sha256,retain_until,invalidated_at FROM " + prefix + """
-                    calculation_revision WHERE series_key=? ORDER BY input_cut DESC LIMIT 1
-                    """,(rs,i) -> new Head(rs.getObject(1,UUID.class),instant(rs.getObject(2,OffsetDateTime.class)),
-                    rs.getString(3),instant(rs.getObject(4,OffsetDateTime.class)),rs.getObject(5)!=null),series).stream().findFirst().orElse(null);
+            var head = jdbc.query("""
+                    SELECT id,input_cut,input_sha256,retain_until,invalidated_at,known_at,dispatch_grant_id
+                    FROM %1$scalculation_revision WHERE series_key=? AND publication_abandoned_at IS NULL
+                    ORDER BY input_cut DESC LIMIT 1
+                    """.formatted(prefix),(rs,i) -> new Head(rs.getObject(1,UUID.class),instant(rs.getObject(2,OffsetDateTime.class)),
+                    rs.getString(3),instant(rs.getObject(4,OffsetDateTime.class)),rs.getObject(5)!=null,
+                    rs.getObject(6)!=null,rs.getObject(7,UUID.class)),series).stream().findFirst().orElse(null);
+            if (head!=null&&!head.witnessed()&&!java.util.Objects.equals(grant,head.grant())) {
+                throw new IllegalStateException("Previous calculation needs durable publication before another grant can advance it");
+            }
             if (claim!=null && head!=null) {
                 if (draft.inputCut().isBefore(head.cut())) return head.id();
                 if (!head.invalidated() && provenance.equals(head.inputSha()) && now.isBefore(head.retainUntil())
@@ -94,13 +110,15 @@ public class CalculationLedger {
             if (claim!=null) lockClaim(claim);
             jdbc.update("INSERT INTO " + prefix + """
                     calculation_revision(id,series_key,family,subject,variant,market_cut,input_cut,predecessor,
-                        input_ids,input_sha256,payload,payload_sha256,retain_until,dispatch_kind)
-                    VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?::jsonb,?,?,?)
+                        input_ids,input_sha256,payload,payload_sha256,retain_until,dispatch_kind,dispatch_grant_id)
+                    VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?::jsonb,?,?,?,?)
                     """,id,series,draft.family(),draft.subject(),draft.variant(),sql(draft.marketCut()),sql(draft.inputCut()),
-                    predecessor,inputs,provenance,payload,content,sql(draft.retainUntil()),claim==null?null:claim.kind());
+                    predecessor,inputs,provenance,payload,content,sql(draft.retainUntil()),claim==null?null:claim.kind(),grant);
             return id;
         });
     }
+
+    private record Existing(String content,boolean usable) {}
 
     private boolean sameResult(UUID id,String payload) {
         return Boolean.TRUE.equals(jdbc.queryForObject("SELECT "
@@ -109,32 +127,36 @@ public class CalculationLedger {
                 +prefix+"calculation_revision WHERE id=?",Boolean.class,payload,id));
     }
 
-    private void lockClaim(CalculationDispatch.Work work) {
+    private record HeldClaim(UUID grant,CalculationDispatch.Repair repair) {}
+
+    private HeldClaim lockClaim(CalculationDispatch.Work work) {
         var eligible=jdbc.query("""
-                SELECT 1 FROM
+                SELECT w.generation,w.repair_generation,w.repair_grant_id,w.lease_grant_id,
+                    w.repair_before,w.repair_market,w.repair_variant FROM
                 %1$scalculation_work w WHERE kind=? AND subject=? AND variant=? AND market_cut=? AND source_id=?
                     AND fence=? AND generation=? AND terminal IS NULL
                     AND lease_until>clock_timestamp() AND retain_until>clock_timestamp()
                     AND EXISTS (SELECT 1 FROM %1$scalculation_dispatch_grant g WHERE g.kind=w.kind
                         AND g.grant_id=w.lease_grant_id AND g.until_at>clock_timestamp() FOR SHARE)
                 FOR UPDATE OF w
-                """.formatted(prefix),(rs,i)->rs.getInt(1),work.kind(),work.subject(),work.variant(),sql(work.market()),work.source(),
+                """.formatted(prefix),(rs,i)->new HeldClaim(rs.getObject("lease_grant_id",UUID.class),CalculationDispatch.currentRepair(rs)),work.kind(),work.subject(),work.variant(),sql(work.market()),work.source(),
                 work.fence(),work.generation());
         if (eligible.isEmpty()) throw new CalculationDispatch.ClaimLost();
+        return eligible.getFirst();
     }
 
     public CalculationDispatch.Repair beginRepair(CalculationDispatch.Work claim,String family) {
         return tx.execute(ignored -> {
-            lockClaim(claim);
-            if (claim.repair()!=null) return claim.repair();
+            var held=lockClaim(claim);
+            if (held.repair()!=null) return held.repair();
             // A witness transaction with an earlier timestamp must commit before the population is frozen.
             lockWitness(family);
             var before=databaseNow();
             jdbc.update("UPDATE "+prefix+"""
-                    calculation_work SET repair_generation=generation,repair_before=?,repair_market=NULL,
+                    calculation_work SET repair_generation=generation,repair_grant_id=?,repair_before=?,repair_market=NULL,
                         repair_variant=NULL,repaired_count=0,unavailable_count=0
                     WHERE kind=? AND subject=? AND variant=? AND market_cut=?
-                    """,sql(before),claim.kind(),claim.subject(),claim.variant(),sql(claim.market()));
+                    """,held.grant(),sql(before),claim.kind(),claim.subject(),claim.variant(),sql(claim.market()));
             return new CalculationDispatch.Repair(before,null);
         });
     }
@@ -148,9 +170,10 @@ public class CalculationLedger {
             lockWitness(family);
             return jdbc.update("""
                     WITH ready AS (SELECT candidate.id FROM %1$scalculation_revision candidate WHERE candidate.family=? AND candidate.known_at IS NULL
-                    AND candidate.retain_until>clock_timestamp()
+                    AND candidate.retain_until>clock_timestamp() AND candidate.publication_abandoned_at IS NULL
                     AND (candidate.dispatch_kind IS NULL OR EXISTS (SELECT 1 FROM %1$scalculation_dispatch_grant g
-                        WHERE g.kind=candidate.dispatch_kind AND g.until_at>clock_timestamp() FOR SHARE))
+                        WHERE g.kind=candidate.dispatch_kind AND g.grant_id=candidate.dispatch_grant_id
+                            AND g.until_at>clock_timestamp() FOR SHARE))
                     AND (candidate.predecessor IS NULL OR EXISTS (SELECT 1 FROM
                     %1$scalculation_revision prior WHERE prior.id=candidate.predecessor AND prior.known_at IS NOT NULL))
                     ORDER BY candidate.input_cut,candidate.id LIMIT 256 FOR UPDATE OF candidate SKIP LOCKED)
@@ -232,7 +255,7 @@ public class CalculationLedger {
                 calculation_revision r WHERE r.family=? AND r.known_at IS NOT NULL AND r.retain_until>clock_timestamp()
                   AND r.variant NOT LIKE 'SESSION_RV_RATIO/%' AND r.input_ids @> ?::jsonb AND NOT EXISTS (SELECT 1 FROM
                 """ + prefix + """
-                calculation_revision newer WHERE newer.predecessor=r.id)
+                calculation_revision newer WHERE newer.predecessor=r.id AND newer.publication_abandoned_at IS NULL)
                 ORDER BY r.market_cut,r.id LIMIT ?
                 """,(rs,i) -> new Impact(rs.getObject("id",UUID.class),rs.getObject("subject",UUID.class),
                 instant(rs.getObject("market_cut",OffsetDateTime.class)),rs.getString("payload")),family,
@@ -299,5 +322,5 @@ public class CalculationLedger {
 
     public static OffsetDateTime sql(Instant value) { return value.atOffset(ZoneOffset.UTC); }
     public static Instant instant(OffsetDateTime value) { return value.toInstant(); }
-    private record Head(UUID id,Instant cut,String inputSha,Instant retainUntil,boolean invalidated) {}
+    private record Head(UUID id,Instant cut,String inputSha,Instant retainUntil,boolean invalidated,boolean witnessed,UUID grant) {}
 }

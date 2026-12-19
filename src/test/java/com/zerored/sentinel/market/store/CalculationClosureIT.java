@@ -179,6 +179,84 @@ class CalculationClosureIT {
         }
     }
 
+    @Test void restoredGrantDoesNotPublishAnUnwitnessedResultFromTheRevokedGrant() throws Exception {
+        try (var fixture=new MarketQaSupport(files)) {
+            var ledger=fixture.context.getBean(CalculationLedger.class);
+            var subject=UUID.randomUUID();
+            var cut=ledger.databaseNow().minusSeconds(60);
+            var old=insertClaim(fixture,ledger,"LIVE",subject,"1",cut);
+            var target=new CalculationDispatch.Cursor(cut,TECHNICAL);
+            var prior=ledger.append(new CalculationLedger.Draft("technical",subject,TECHNICAL,cut,
+                    ledger.databaseNow(),List.of("prior"),Map.of("value",0),null,old.retainUntil()));
+            assertThat(ledger.witness("technical")).isOne();
+            var frozen=ledger.beginRepair(old,"technical");
+            var oldId=ledger.appendOperational(draft("technical",subject,target,frozen.before(),old),old);
+
+            fixture.jdbc.update("DELETE FROM "+fixture.table("calculation_dispatch_grant")+" WHERE kind='LIVE'");
+            fixture.jdbc.update("INSERT INTO "+fixture.table("calculation_dispatch_grant")
+                    +" (kind,until_at,cadence_seconds) VALUES ('LIVE',clock_timestamp()+interval '5 minutes',5)");
+            assertThat(ledger.witness("technical")).as("replacement grants cannot witness prior grant results").isZero();
+            assertThat(ledger.read("technical",subject,TECHNICAL,cut,ledger.databaseNow()).id()).isEqualTo(prior);
+
+            expire(fixture,old);
+            var current=renew(fixture,old);
+            var nextFreeze=ledger.beginRepair(current,"technical");
+            assertThat(nextFreeze.before()).isAfter(frozen.before());
+            var currentId=ledger.appendOperational(draft("technical",subject,target,nextFreeze.before(),current),current);
+            assertThat(currentId).isNotEqualTo(oldId);
+            assertThat(ledger.witness("technical")).isOne();
+            var currentResult=ledger.read("technical",subject,TECHNICAL,cut,ledger.databaseNow());
+            assertThat(currentResult.id()).isEqualTo(currentId);
+            assertThat(currentResult.predecessor()).isEqualTo(prior);
+            assertThat(fixture.jdbc.queryForObject("SELECT publication_abandoned_at IS NOT NULL AND known_at IS NULL FROM "
+                    +fixture.table("calculation_revision")+" WHERE id=?",Boolean.class,oldId)).isTrue();
+        }
+    }
+
+    @Test void sourceAndFreshLanesProgressWhileAHistoryHandlerIsBlocked() throws Exception {
+        try (var fixture=new MarketQaSupport(files)) {
+            var dispatch=fixture.context.getBean(CalculationDispatch.class);
+            var blocker=new java.util.concurrent.CountDownLatch(1);
+            var entered=new java.util.concurrent.CountDownLatch(1);
+            var live=new java.util.concurrent.CountDownLatch(1);
+            var expires=MarketQaSupport.now().plusSeconds(90);
+            fixture.jdbc.update("INSERT INTO "+fixture.table("calculation_dispatch_grant")
+                    +" (kind,until_at,cadence_seconds) VALUES ('HISTORY',?,5)",sql(expires));
+            var due=MarketQaSupport.now().minusSeconds(1200);
+            fixture.jdbc.update("INSERT INTO "+fixture.table("calculation_work")
+                    +" (kind,subject,variant,market_cut,source_id,retain_until,available_at) VALUES ('HISTORY',?,'MINUTE',?,?,?,?)",
+                    UUID.randomUUID(),sql(due),UUID.randomUUID(),sql(expires),sql(due));
+            dispatch.register(List.of("LIVE","HISTORY"),expires,java.time.Duration.ofSeconds(5),()->{},work -> {
+                if ("LIVE".equals(work.kind())) {
+                    live.countDown();
+                    return;
+                }
+                entered.countDown();
+                try {
+                    blocker.await();
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("Fixture worker interrupted",interrupted);
+                }
+            });
+            try {
+                assertThat(entered.await(6,java.util.concurrent.TimeUnit.SECONDS)).as("history must hold its handler").isTrue();
+                var second=MarketQaSupport.now().minusSeconds(1000).getEpochSecond();
+                var observed=fixture.input(fixture.normalizer(),com.zerored.sentinel.market.WireFixture.packet(
+                        com.zerored.sentinel.market.WireFixture.token(0),second,second,12500,1,100,5,6,0));
+                assertThat(fixture.admit(observed)).extracting(com.zerored.sentinel.market.MarketData.Result::disposition)
+                        .containsExactly(com.zerored.sentinel.market.MarketData.Disposition.ACCEPTED);
+                fixture.journal.pending(fixture.lease,16);
+                assertThat(live.await(4,java.util.concurrent.TimeUnit.SECONDS))
+                        .as("a live obligation must execute while the independently claimed history handler is blocked").isTrue();
+                assertThat(fixture.jdbc.queryForObject("SELECT live_calculation_checked FROM "
+                        +fixture.table("market_outbox")+" WHERE id=?",Boolean.class,observed.observation().id())).isTrue();
+            } finally {
+                blocker.countDown();
+            }
+        }
+    }
+
     @Test void historicalWindowsRetainTheEarliestDirtyCutWhenTheirEndCoalesces() throws Exception {
         try (var fixture=new MarketQaSupport(files)) {
             var jdbc=fixture.jdbc;
@@ -209,6 +287,9 @@ class CalculationClosureIT {
             assertThat(jdbc.queryForObject("SELECT dirty_from FROM "+work+" WHERE kind='HISTORY'",OffsetDateTime.class).toInstant())
                     .isEqualTo(older);
 
+            var running=claim(fixture,"HISTORY",listing);
+            assertThat(running.source()).isEqualTo(narrow);
+            assertThat(running.generation()).isOne();
             historyWindow(fixture,lateRange,listing,security,oldest,end,now.minusSeconds(10));
             assertThat(reconcile.invoke(assembly)).isEqualTo(1);
             assertThat(reconcile.invoke(assembly)).isEqualTo(0);
@@ -216,6 +297,9 @@ class CalculationClosureIT {
             assertThat(jdbc.queryForObject("SELECT dirty_from FROM "+work+" WHERE kind='HISTORY'",OffsetDateTime.class).toInstant())
                     .isEqualTo(oldest);
             assertThat(jdbc.queryForObject("SELECT generation FROM "+work+" WHERE kind='HISTORY'",Integer.class)).isEqualTo(2);
+            assertThat(jdbc.query("SELECT disposition FROM "+fixture.table("calculation_work_outcome")
+                    +" WHERE kind='HISTORY' AND subject=? AND source_id=? AND generation=1",(rs,n)->rs.getString(1),listing,narrow))
+                    .containsExactly("SUPERSEDED");
 
             String basis="HISTORICAL_PROXY", policy="fixture";
             for(var target:List.of(oldest,older,end)) {

@@ -97,7 +97,7 @@ class TechnicalController {
     @PostConstruct
     void startDispatch() {
         if (automatic) dispatch.register(List.of("LIVE","HISTORY"),settings.fixtureExpiresAt(),Duration.ofSeconds(1),
-                () -> { inputs.reconcileHistoryObligations(); ledger.witness("technical"); },this::automate);
+                inputs::reconcileHistoryObligations,() -> ledger.witness("technical"),this::automate);
     }
 
     record CutRequest(UUID listing,Interval interval,LocalDate from,TechnicalInputs.Cut cut,UUID predecessor,Source source) {}
@@ -180,7 +180,7 @@ class TechnicalController {
         return List.copyOf(refs);
     }
 
-    private void automate(CalculationDispatch.Work work) {
+    private CalculationDispatch.Completion automate(CalculationDispatch.Work work) {
         Interval interval;
         Source source;
         if ("LIVE".equals(work.kind())) {
@@ -207,13 +207,11 @@ class TechnicalController {
         var known=sweep.before();
         if (known.isAfter(ReferenceFormat.now(clock))) throw new IllegalStateException("Technical repair cut is ahead of the host clock");
         var root=bounded(new CutRequest(work.subject(),interval,null,new TechnicalInputs.Cut(work.market(),known),null,source));
-        if (sweep.cursor()==null) {
-            persist(root,work);
-            if (!interval.daily()) {
-                var day=LocalDate.ofInstant(work.market().minusNanos(1000),History.EXCHANGE_ZONE);
-                var span=inputs.completedSpan(day,known);
-                if (span!=null) persistRatios(work,source,day,span,known);
-            }
+        var day=LocalDate.ofInstant(work.market().minusNanos(1000),History.EXCHANGE_ZONE);
+        var rootSpan=sweep.cursor()==null&&!interval.daily()?inputs.completedSpan(day,known):null;
+        if (sweep.cursor()==null&&!work.background()) persist(root,work);
+        if (rootSpan!=null&&(source==Source.HISTORICAL_PROXY||work.background())) {
+            persistRatios(work,source,day,rootSpan,known);
         }
         var changed=source==Source.LIVE_SNAPSHOT_BAR?work.market()
                 :work.dirtyFrom()!=null?work.dirtyFrom():inputs.historyChangedSince(work.source());
@@ -221,6 +219,15 @@ class TechnicalController {
         var lastChangedDay=LocalDate.ofInstant(work.market().minusNanos(1000),History.EXCHANGE_ZONE);
         var affected=ledger.technicalRepairs(work.subject(),interval.name(),source.name(),policy,changedDay,lastChangedDay,
                 changed,!interval.daily(),sweep,repairPageSize+1);
+        if (source==Source.LIVE_SNAPSHOT_BAR&&!work.background()) {
+            if (rootSpan!=null||affected.stream().anyMatch(repair ->
+                    !repair.cursor().market().equals(root.cut().market())||!repair.historyFrom().equals(root.from())
+                            ||repair.cursor().variant().startsWith("SESSION_RV_RATIO/"))) {
+                dispatch.deferLiveRepair(work);
+                return CalculationDispatch.Completion.CHECKPOINTED;
+            }
+            return CalculationDispatch.Completion.ACKNOWLEDGE;
+        }
         int repaired=0;
         int unavailable=0;
         for (var repair : affected.subList(0,Math.min(affected.size(),repairPageSize))) {
@@ -248,6 +255,7 @@ class TechnicalController {
         } else {
             dispatch.finishRepairPage(work,repaired,unavailable);
         }
+        return CalculationDispatch.Completion.CHECKPOINTED;
     }
 
     private record Ratios(Source source,TechnicalInputs.Cut cut,List<Result> calculations) {}
