@@ -38,7 +38,7 @@ def forecast(location, scale, atoms, price, tick):
     n = len(a)
     band = np.maximum(d/p, float(Protocol().floor))
     q = x[:, None]+s[:, None]*a[(np.array([5, 10, 50, 90, 95])*n-1)//100]
-    if (x+s*a[0] <= -1).any() or not np.isfinite(p*(1+x+s*a[-1])).all():
+    if (x+s*a[0] <= -1).any() or not np.isfinite(p*(1+(x+s*a[-1]))).all():
         raise ValueError("IMPOSSIBLE_SUPPORT")
     # Chunk by predictions to bound temporary memory even for pooled calibration.
     chunks = []
@@ -50,6 +50,8 @@ def forecast(location, scale, atoms, price, tick):
     z = np.vstack(chunks)
     probs = z[:, :3]
     valid(probs, q)
+    if not np.isfinite(z).all() or not np.isfinite(p*z[:, 4]).all():
+        raise ValueError("INVALID_EXPECTATION")
     top = np.sort(probs, axis=1)
     return dict(probabilities=probs, quantiles=q, mean=z[:, 3], median=q[:, 2],
                 meanPrice=p*(1+z[:, 3]), medianPrice=p*(1+q[:, 2]), expectedChange=p*z[:, 3],
