@@ -262,7 +262,8 @@ public class FinancialController {
             if (prior.listing()!=null&&!listing.equals(prior.listing())) continue;
             var query=new Query(prior.context(),prior.end(),prior.period(),new Cut(prior.cut().market(),knowledge),prior.listing());
             try {
-                if (json.valueToTree(resolve(query,true).references()).equals(json.readTree(revision.inputIds()))) output.add(revision);
+                var current=repricingReads.execute(ignored->resolve(query,true));
+                if (json.valueToTree(current.references()).equals(json.readTree(revision.inputIds()))) output.add(revision);
             } catch (IllegalArgumentException unavailable) {
                 // An incompatible or unavailable reference, source, or price withholds this calculation.
             }
