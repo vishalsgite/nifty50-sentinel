@@ -121,8 +121,7 @@ class MarketCapacityIT {
              })) {
             var gateway = new MarketGateway(lease,rig.journal,bss,FixtureBroker.authority("sentinel",1),socket,() -> rig.roster,
                     frame -> {
-                        var source=probe.source.get(frame.sequence());
-                        if (source!=null&&!source.warm()) probe.admittedToIntake.addAndGet(source.count());
+                        probe.presented(frame);
                         return intake.offer(frame);
                     },opts,new MarketGateway.Grant("fixture-performance","demo-fixture",start.plusSeconds(900),Duration.ofHours(1),true),CLOCK);
             gatewayRef.set(gateway);
@@ -162,8 +161,7 @@ class MarketCapacityIT {
                 long warmSecond=now().getEpochSecond()-lagSeconds;
                 byte[][] warm = new byte[50][];
                 for (int i=0;i<50;i++) warm[i]=packet(token(i),warmSecond,warmSecond,12500,1,100,11,16,0);
-                probe.source.put(1L,new SourcePlan(System.nanoTime(),0,50,true));
-                socket.latest().emit(frame(warm));
+                probe.emit(socket.latest(),frame(warm),System.nanoTime(),0,50,true);
                 await(() -> probe.kafkaReader.size()>=50 && gateway.health().firstObserved()==50,
                         Duration.ofSeconds(12),"fixture warmup");
                 analytics.beginConcurrentSources();
@@ -195,9 +193,8 @@ class MarketCapacityIT {
                             prior = packets[i];
                         }
                     }
-                    long impl = ++frameNo;
-                    probe.source.put(impl,new SourcePlan(begin + offset*step,step,n,false));
-                    socket.latest().emit(frame(packets));
+                    frameNo++;
+                    probe.emit(socket.latest(),frame(packets),begin + offset*step,step,n,false);
                     probe.heapPeak.accumulateAndGet(Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory(),Math::max);
                 }
                 long offeredUntil = System.nanoTime();
@@ -224,6 +221,8 @@ class MarketCapacityIT {
                 int sideMissing = 0;
                 for (UUID id : expectedIds) if (!probe.kafkaReader.containsKey(id)) sideMissing++;
                 var times = new HashMap<String,Object>();
+                times.put("scheduledToEmit",stats(data,t->t.emitted-t.scheduled));
+                times.put("emitToReceive",stats(data,t->t.received-t.emitted));
                 times.put("offeredToReceive", stats(data,t-> t.received-t.scheduled));
                 times.put("receiveToNormalizeStart",stats(data,t -> t.normalizeStart-t.received));
                 times.put("normalize",stats(data,t -> t.decoded-t.normalizeStart));
@@ -356,16 +355,18 @@ class MarketCapacityIT {
                 "future",rs.getLong("future"),"leased",rs.getLong("leased"),"terminal",rs.getLong("terminal")));
     }
 
-    private record SourcePlan(long first,long step,int count,boolean warm) {}
+    private record FrameCoordinate(long transportEpoch,long frame) {}
+    private record SourcePlan(long first,long step,int count,boolean warm,long emitted) {}
     private static final class Timing {
         final UUID id;
-        final long scheduled, received, normalizeStart, decoded;
+        final long scheduled, emitted, received, normalizeStart, decoded;
         final boolean warm;
         volatile Disposition disposition;
         volatile long sqlStart, sqlCommit, kafka, cross;
         Timing(Receipt row,SourcePlan plan) {
             id=row.id();
             scheduled=plan.first()+row.delivery().packet()*plan.step();
+            emitted=plan.emitted();
             warm=plan.warm();
             received=row.ingressNanos();
             normalizeStart=row.normalizationStartNanos();
@@ -374,15 +375,34 @@ class MarketCapacityIT {
     }
 
     private static final class Probe implements MarketOutbox.Witness {
-        final Map<Long,SourcePlan> source = new ConcurrentHashMap<>();
+        final Map<FrameCoordinate,SourcePlan> source = new ConcurrentHashMap<>();
+        final ThreadLocal<SourcePlan> emitting = new ThreadLocal<>();
         final Map<UUID,Timing> timings = new ConcurrentHashMap<>();
         final Map<UUID,Long> kafkaReader = new ConcurrentHashMap<>();
         final AtomicInteger kafkaCount = new AtomicInteger(), retries = new AtomicInteger(), lost = new AtomicInteger();
         final AtomicLong admittedToIntake=new AtomicLong();
         final AtomicLong durable = new AtomicLong(), cross = new AtomicLong(), peakBacklog = new AtomicLong(), heapPeak = new AtomicLong();
 
+        void emit(FixtureBroker.Socket.Link link,byte[] data,long scheduled,long step,int count,boolean warm) {
+            emitting.set(new SourcePlan(scheduled,step,count,warm,System.nanoTime()));
+            try {
+                // The fixture socket delivers this injected frame on the emitter's thread.
+                link.emit(data);
+            } finally {
+                emitting.remove();
+            }
+        }
+
+        void presented(Frame frame) {
+            var plan=emitting.get();
+            if(plan==null)return;
+            source.put(new FrameCoordinate(frame.admission().stream().epoch(),frame.sequence()),plan);
+            if(!plan.warm())admittedToIntake.addAndGet(plan.count());
+        }
+
         void decoded(Receipt row) {
-            var plan=source.get(row.delivery().frame());
+            var delivery=row.delivery();
+            var plan=source.get(new FrameCoordinate(delivery.stream().epoch(),delivery.frame()));
             if (plan!=null) timings.put(row.id(),new Timing(row,plan));
         }
         void beforeCommit(List<Receipt> batch,long at) {
