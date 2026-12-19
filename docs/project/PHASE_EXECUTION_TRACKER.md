@@ -17,6 +17,7 @@
 | SNT-04R/05R-C.2 | Partially verified | Independent analytical scheduling, market source accounting and grant-instance publication. Remaining predecessor gaps and measured acceptance are recorded in the [C.2 matrix](../snt-04r-05r-c.2/CONSOLIDATED_ACCEPTANCE_MATRIX.md). |
 | SNT-04R/05R-C.3 | Partial verification | [Technical and financial checkpoints, publication and remaining gates](../snt-04r-05r-c.3/CONSOLIDATED_ACCEPTANCE_MATRIX.md). |
 | SNT-06 / GMIE integration | Isolated candidate pending combined independent review | The approved fixture scope covers separate v1/v2 consumer verification. Integrated activation remains blocked. [Entry](../snt-06/PREDECESSOR_ENTRY_DECISION.md) ? [Evidence](../snt-06/TEST_EVIDENCE.md) |
+| SNT-06R / Core and durable company intelligence | Partially qualified synthetic candidate | Separate core and integrated checkpoints. Performance remains an independent SNT-11 gate. [Acceptance](../snt-06r/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | SNT-07 · Cross-sectional and basket intelligence | Not started | Enter with defined points math, compatible price anchors and effective cohort/weight authority. Validate reconstruction and missing-weight behavior. |
 | SNT-08 · Point-in-time datasets and baseline models | Not started | Enter with qualified or explicitly labeled research input profiles and a frozen split, maturity and holdout policy. |
 | SNT-09 · Company and basket forecasting | Not started | Enter with baseline evaluation and exact future target rules. Promotion needs G7 out-of-sample evidence. |

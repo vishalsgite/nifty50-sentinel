@@ -2,6 +2,7 @@
 
 | Concern | Design reference |
 | --- | --- |
+| SNT-06R synthetic intelligence | [Durable request and authority](../snt-06r/GMIE_DURABLE_INTEGRATION.md) and [company revisions](../snt-06r/COMPANY_INTELLIGENCE_STATE.md) |
 | SNT-06 isolated GMIE consumer | [Fixture-only architecture and data flow](../snt-06/ARCHITECTURE_AND_DATA_FLOW.md) |
 | C.3 technical and financial state | [LIVE checkpoint](../snt-04r-05r-c.3/TECHNICAL_STATE_AND_RECOVERY.md) and [PRICE reuse](../snt-04r-05r-c.3/PREPARED_FINANCIAL_STATE.md) |
 | C.2 analytical execution lanes and grant-instance witnessing | [Operational execution](../snt-04r-05r-c.2/OPERATIONAL_EXECUTION_ARCHITECTURE.md) |

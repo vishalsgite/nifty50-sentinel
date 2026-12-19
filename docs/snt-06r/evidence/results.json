@@ -1,0 +1,240 @@
+{
+  "reviewed": {
+    "c2": "5e3f46346e4520d2baf61ab6260a41097a408ad0",
+    "c3": "f0f3a3dd9690c8fe33bd2409aaaa4781f80298df",
+    "snt06": "e8486deedf1a81c139cab8bf46ac38bfe0ec3407",
+    "gmie": "06a498ffc26ff93a6edbe96d84d56aad005d46cc"
+  },
+  "coreCheckpoints": [
+    "c68baed50aa8fcfb92382702cfa8ae89f680aefc",
+    "2824a52b0bd94e8dd435cae63c7f1a01ad29a961",
+    "2c5ab86c0355e1ff0b2530732abd8137b2bae74e"
+  ],
+  "integrationCheckpoints": [
+    "cfcbe7a4b9a90007476b920bd35e29c1c6ee2591",
+    "4e01ffccdafc2f3d52d2f0c06e60baa7024254ff"
+  ],
+  "sealedJarSha256": "e886c50222c46391e816e5b36d4a3edf4352204366a80504a918e98fa65f7caf",
+  "dockerServer": "29.9.3",
+  "java": "21.0.9",
+  "baselineReproductions": [
+    "Valid 15-minute receipt qualified the five-minute target",
+    "A pre-cut withdrawal statement committed after the cut and rewrote the earlier result"
+  ],
+  "retainedAttemptDetails": [
+    "Exact-plan fixture exposed unequal first-page weight (0.47 instead of assumed 0.50); independent test now sums original reference weights",
+    "First packaged attempt failed automatic LIVE progression due to SQL format interpolation in checkpoint lineage guard; revised SQL uses exact variant segments",
+    "An old assertion expected an invalidation to affect an earlier valuation cut; corrected to test original and successor knowledge separately",
+    "Corrected package passed with 80 upstream 503 responses and 152 reconciled sources before the final repeatable-read consistency follow-up"
+  ],
+  "declaredPopulation": {
+    "companies": 50,
+    "representedSectors": 3,
+    "acquisitionAcknowledgements": 152,
+    "partialCompanyEvidence": 25,
+    "marketOnlyWithoutGmie": 50,
+    "planHorizonsConfigured": [
+      5,
+      10
+    ],
+    "companyCohortHorizonVerified": 5
+  },
+  "sealedDatabaseAudit": {
+    "market": {
+      "accepted": 152,
+      "terminal": 0,
+      "witnessed": 152,
+      "acknowledged": 152,
+      "liveConsidered": 152,
+      "priceConsidered": 152
+    },
+    "outcomes": {
+      "LIVE": {
+        "dispositions": {
+          "COMPLETED": 206,
+          "SUPERSEDED": 150
+        },
+        "queueSamples": 206,
+        "sourceSamples": 356,
+        "maxQueueWaitMs": 28155.699,
+        "maxSourceToDispositionMs": 28429.3
+      },
+      "PRICE": {
+        "dispositions": {
+          "COMPLETED": 152
+        },
+        "queueSamples": 152,
+        "sourceSamples": 152,
+        "maxQueueWaitMs": 7566.228,
+        "maxSourceToDispositionMs": 8215.271
+      },
+      "FINANCIAL": {
+        "dispositions": {
+          "COMPLETED": 51
+        },
+        "queueSamples": 51,
+        "sourceSamples": 0,
+        "maxQueueWaitMs": 35253.152,
+        "maxSourceToDispositionMs": null
+      }
+    },
+    "marketCut": "2026-12-19T10:11:54.112785+00:00",
+    "publishedAt": "2026-12-19T10:12:19.332558+00:00",
+    "knowledgeCut": "2026-12-19T10:11:54.112785+00:00",
+    "remainingByLane": {
+      "LIVE": 100
+    },
+    "selectedFeatures": {
+      "minute": 0,
+      "financial": 50,
+      "fiveMinutes": 0,
+      "fifteenMinutes": 50
+    },
+    "intelligenceAtInspection": {
+      "COMPLETE": 16,
+      "UNAVAILABLE": 20
+    },
+    "publicationDelayMilliseconds": 25219.773,
+    "analyticalBacklogAtInspection": {
+      "terminal": 0,
+      "readyAtCut": 0,
+      "futureAtCut": 100,
+      "leasedAtInspection": 0
+    }
+  },
+  "numerical": {
+    "technicalDailyNumeric": 18120,
+    "technicalDailyWithheld": 45,
+    "technicalIntradayNumeric": 324,
+    "technicalAlignedRatios": 3,
+    "technicalRatioWithheld": 4,
+    "warmPriorComparableSessions": 20,
+    "warmCurrentSessions": 1,
+    "financialNumeric": 5027,
+    "financialWithheld": 2423,
+    "financialMetadata": 7450,
+    "financialDerivedDefinitionsCompared": 149
+  },
+  "priorPerformance": {
+    "sustainedTargetP99Ms": 250,
+    "shortFullP99Ms": 497.48,
+    "extendedP99Ms": [
+      869.1,
+      1489.62
+    ],
+    "burstP99Ms": 2323.31,
+    "c3SustainedResult": "FAIL",
+    "newSustainedTrial": false,
+    "stageBudgetMs": 150
+  },
+  "migration": {
+    "added": [
+      20,
+      21
+    ],
+    "priorVersionsPreserved": 19,
+    "snt00DocumentsPreserved": 12
+  },
+  "release": {
+    "implementation": "PARTIAL",
+    "isolatedFunctionalQualification": "SCOPED PASS",
+    "upstreamPackagedInteroperability": "OPEN",
+    "externalRights": "EXTERNAL GATED",
+    "productionAuthorization": "OPEN",
+    "predictiveQualification": "ROADMAP",
+    "snt07": "NOT STARTED"
+  },
+  "defaultRegression": {
+    "tests": 127,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selectedIntegrationRegression": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "packageCohort": {
+    "financial": 50,
+    "qualifiedSectors": 3,
+    "pendingWitness": 0,
+    "upstream503": 68,
+    "qualifiedCompanies": 50,
+    "prices": 50,
+    "technical": 50
+  },
+  "preparedState": {
+    "hits": 49.0,
+    "reconciledMarketSources": 152,
+    "invalidations": 1.0,
+    "misses": 51.0
+  },
+  "publishedCorrection": {
+    "expectedLiveSuccessors": 3,
+    "explanationUnderContention": 429,
+    "withdrawalReadWitnessMs": 58.4667,
+    "correctionMs": 764.0537
+  },
+  "hardStop": "one witnessed revision, one acknowledged work identity",
+  "quantitativeCrosswalkRows": 181,
+  "changedFiles": [
+    "docs/README.md",
+    "docs/architecture/README.md",
+    "docs/project/KNOWN_LIMITATIONS.md",
+    "docs/project/PHASE_EXECUTION_TRACKER.md",
+    "docs/project/ROADMAP_STATUS.md",
+    "docs/snt-04r-05r/ORIGINAL_QUANTITATIVE_SPECIFICATION_TRACEABILITY.md",
+    "docs/snt-06r/COMPANY_INTELLIGENCE_STATE.md",
+    "docs/snt-06r/CONSOLIDATED_ACCEPTANCE_MATRIX.md",
+    "docs/snt-06r/CORE_MATHEMATICAL_COMPLETENESS.md",
+    "docs/snt-06r/DEPENDENCY_CORRECTION_AND_RECOVERY.md",
+    "docs/snt-06r/GMIE_DURABLE_INTEGRATION.md",
+    "docs/snt-06r/INDEPENDENT_FINDINGS_AND_REMEDIATION.md",
+    "docs/snt-06r/INSTALLER_CONFIGURATION_INVENTORY.md",
+    "docs/snt-06r/PERFORMANCE_DEFERRED_LEDGER.md",
+    "docs/snt-06r/POINT_IN_TIME_AND_AUTHORITY_VERIFICATION.md",
+    "docs/snt-06r/RUN_FUNCTIONAL_CANDIDATE.ps1",
+    "docs/snt-06r/SNT_07_HANDOFF.md",
+    "docs/snt-06r/evidence/SHA256SUMS",
+    "docs/snt-06r/evidence/quantitative-crosswalk.json",
+    "docs/snt-06r/evidence/results.json",
+    "src/main/java/com/zerored/sentinel/financial/FinancialAssembly.java",
+    "src/main/java/com/zerored/sentinel/financial/FinancialController.java",
+    "src/main/java/com/zerored/sentinel/financial/FinancialStore.java",
+    "src/main/java/com/zerored/sentinel/intelligence/CalculationLedger.java",
+    "src/main/java/com/zerored/sentinel/intelligence/SourceWithdrawals.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/CompanyIntelligence.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/CompanyIntelligenceController.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/CompanySnapshots.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/ForecastHorizon.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/GmieFixtureClient.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/GmieFixtureCohort.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/GmieInstallation.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/GmieProgress.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/GmieRuntime.java",
+    "src/main/java/com/zerored/sentinel/intelligence/gmie/GmieRuntimeConfiguration.java",
+    "src/main/java/com/zerored/sentinel/market/store/CandleRevisions.java",
+    "src/main/java/com/zerored/sentinel/technical/TechnicalAssembly.java",
+    "src/main/java/com/zerored/sentinel/technical/TechnicalController.java",
+    "src/main/java/com/zerored/sentinel/technical/TechnicalStateStore.java",
+    "src/main/resources/db/migration/V20__witness_analytical_withdrawal_after_commit.sql",
+    "src/main/resources/db/migration/V21__synthetic_company_intelligence.sql",
+    "src/test/java/com/zerored/sentinel/financial/FinancialPostgresIT.java",
+    "src/test/java/com/zerored/sentinel/intelligence/gmie/GmieFixtureTest.java",
+    "src/test/java/com/zerored/sentinel/intelligence/gmie/GmieOperationalFixture.java",
+    "src/test/java/com/zerored/sentinel/market/store/CalculationClosureIT.java",
+    "src/test/java/com/zerored/sentinel/market/store/CompanyIntelligencePostgresIT.java",
+    "src/test/java/com/zerored/sentinel/market/store/PackagedAcquisitionITCase.java",
+    "src/test/java/com/zerored/sentinel/market/store/PackagedGmieScenario.java",
+    "src/test/java/com/zerored/sentinel/market/store/PackagedIntelligenceFixture.java",
+    "src/test/java/com/zerored/sentinel/technical/TechnicalContractTest.java"
+  ],
+  "selectedTestCommand": "-Ppostgres-it -Dtest=CompanyIntelligencePostgresIT,CalculationClosureIT#delayedWithdrawalCommitCannotRewriteAnEarlierKnowledgeCut+syntheticWithdrawalKeepsHistoricalViewAndDispatchesEvenAfterGrantAbsence+restoredGrantDoesNotPublishAnUnwitnessedResultFromTheRevokedGrant,FinancialPostgresIT,PackagedAcquisitionITCase#assemblesCompanyIntelligenceDuringIsolatedAcquisitionAndRepair+packagedWorkerRecoversACommittedResultAfterHardStopBeforeAcknowledgement test",
+  "schemaVerification": {
+    "validator": "jsonschema 4.26.0 Draft 2020-12",
+    "fixtures": 2,
+    "pinnedGmieWireAccepted": true
+  }
+}
