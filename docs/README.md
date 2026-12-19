@@ -19,6 +19,7 @@ The twelve published SNT-00 research documents retain their original contents an
 | SNT-04 and SNT-05 recovery | [Power-loss checkpoint and verification](project/SNT_04_05_RECOVERY.md) |
 | SNT-04R and SNT-05R combined remediation | [Findings and verification](snt-04r-05r/SNT_04R_05R_INDEPENDENT_FINDINGS.md) |
 | Original quantitative specification | [29-page traceability](snt-04r-05r/ORIGINAL_QUANTITATIVE_SPECIFICATION_TRACEABILITY.md) · [Combined addendum acceptance](snt-04r-05r/QUANTITATIVE_ADDENDUM_ACCEPTANCE.md) |
+| SNT-04R/05R-C | [Consolidated closure acceptance](snt-04r-05r-c/CONSOLIDATED_ACCEPTANCE_MATRIX.md) |
 | Current gate status | [Known limitations](project/KNOWN_LIMITATIONS.md) |
 | Upstream source and evidence pins | [Pinned upstream revisions](project/UPSTREAM_REVISIONS.md) |
 | Roadmap phase status | [Current roadmap status](project/ROADMAP_STATUS.md) |

@@ -1,0 +1,200 @@
+{
+  "unit": "ms",
+  "distributions": {
+    "matched": {
+      "acquisition": {},
+      "technical": {
+        "book_from_observation_witness": {
+          "n": 113,
+          "p50": 1570.484,
+          "p95": 7290.372,
+          "p99": 7466.597,
+          "max": 7563.255
+        },
+        "candle_from_latest_input_witness": {
+          "n": 1663,
+          "p50": 381.849,
+          "p95": 6474.873,
+          "p99": 10137.418,
+          "max": 12692.507
+        },
+        "correction_from_frozen_input_cut": {
+          "n": 956,
+          "p50": 33.102,
+          "p95": 56.059,
+          "p99": 77.458,
+          "max": 183.903
+        },
+        "technical_all50_from_first_input_cut": {
+          "n": 5,
+          "p50": 63527.831,
+          "p95": 142993.098,
+          "p99": 143031.876,
+          "max": 143041.571
+        },
+        "technical_from_frozen_input_cut": {
+          "n": 1230,
+          "p50": 33.606,
+          "p95": 60.8,
+          "p99": 84.353,
+          "max": 183.903
+        }
+      },
+      "technical-financial": {
+        "book_from_observation_witness": {
+          "n": 100,
+          "p50": 1273.965,
+          "p95": 5519.583,
+          "p99": 6404.726,
+          "max": 6637.674
+        },
+        "candle_from_latest_input_witness": {
+          "n": 1604,
+          "p50": 389.865,
+          "p95": 6207.485,
+          "p99": 9355.61,
+          "max": 11610.661
+        },
+        "correction_from_frozen_input_cut": {
+          "n": 1750,
+          "p50": 35.435,
+          "p95": 60.283,
+          "p99": 90.949,
+          "max": 199.735
+        },
+        "dynamic_valuation_from_price_witness": {
+          "n": 1638,
+          "p50": 435.59,
+          "p95": 5659.627,
+          "p99": 10800.373,
+          "max": 11972.417
+        },
+        "financial_filing_from_receipt": {
+          "n": 50,
+          "p50": 439.338,
+          "p95": 991.69,
+          "p99": 1048.602,
+          "max": 1063.766
+        },
+        "technical_all50_from_first_input_cut": {
+          "n": 6,
+          "p50": 39632.035,
+          "p95": 105479.634,
+          "p99": 105761.907,
+          "max": 105832.475
+        },
+        "technical_from_frozen_input_cut": {
+          "n": 1214,
+          "p50": 34.7,
+          "p95": 63.52,
+          "p99": 83.227,
+          "max": 199.735
+        }
+      },
+      "technical-financial-history": {
+        "book_from_observation_witness": {
+          "n": 101,
+          "p50": 1336.797,
+          "p95": 3737.939,
+          "p99": 4436.516,
+          "max": 4487.695
+        },
+        "candle_from_latest_input_witness": {
+          "n": 1377,
+          "p50": 401.361,
+          "p95": 7333.578,
+          "p99": 9852.176,
+          "max": 12571.157
+        },
+        "correction_from_frozen_input_cut": {
+          "n": 1667,
+          "p50": 36.553,
+          "p95": 87.548,
+          "p99": 2425.928,
+          "max": 3261.285
+        },
+        "dynamic_valuation_from_price_witness": {
+          "n": 1488,
+          "p50": 497.855,
+          "p95": 5841.075,
+          "p99": 11090.955,
+          "max": 11944.238
+        },
+        "financial_filing_from_receipt": {
+          "n": 55,
+          "p50": 409.108,
+          "p95": 876.461,
+          "p99": 1602.065,
+          "max": 2371.601
+        },
+        "technical_all50_from_first_input_cut": {
+          "n": 5,
+          "p50": 31321.186,
+          "p95": 124071.647,
+          "p99": 138285.861,
+          "max": 141839.414
+        },
+        "technical_from_frozen_input_cut": {
+          "n": 1231,
+          "p50": 37.294,
+          "p95": 91.451,
+          "p99": 147.888,
+          "max": 225.649
+        }
+      }
+    },
+    "extended": {
+      "technical-financial-history": {
+        "book_from_observation_witness": {
+          "n": 96,
+          "p50": 784.71,
+          "p95": 3779.147,
+          "p99": 4858.26,
+          "max": 4892.684
+        },
+        "candle_from_latest_input_witness": {
+          "n": 1618,
+          "p50": 348.228,
+          "p95": 5594.378,
+          "p99": 9956.681,
+          "max": 13732.139
+        },
+        "correction_from_frozen_input_cut": {
+          "n": 1700,
+          "p50": 37.027,
+          "p95": 70.954,
+          "p99": 105.738,
+          "max": 210.093
+        },
+        "dynamic_valuation_from_price_witness": {
+          "n": 1712,
+          "p50": 398.439,
+          "p95": 5867.921,
+          "p99": 13180.168,
+          "max": 14758.777
+        },
+        "financial_filing_from_receipt": {
+          "n": 51,
+          "p50": 298.361,
+          "p95": 821.005,
+          "p99": 1044.876,
+          "max": 1211.601
+        },
+        "technical_all50_from_first_input_cut": {
+          "n": 5,
+          "p50": 41119.624,
+          "p95": 159278.849,
+          "p99": 159426.812,
+          "max": 159463.803
+        },
+        "technical_from_frozen_input_cut": {
+          "n": 1056,
+          "p50": 38.581,
+          "p95": 88.709,
+          "p99": 136.323,
+          "max": 209.695
+        }
+      }
+    }
+  }
+}

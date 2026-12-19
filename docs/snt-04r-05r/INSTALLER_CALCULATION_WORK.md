@@ -23,3 +23,5 @@ Use the existing owned durable PostgreSQL configuration, existing Kafka acquisit
 [Migration source](../../src/main/resources/db/migration/V8__fixture_calculation_work.sql) · [Technical settings](../snt-04/DATABASE_AND_INSTALLER_INVENTORY.md) · [Financial settings](../snt-05/DATABASE_AND_INSTALLER_INVENTORY.md)
 
 The addendum uses the existing observation/security clock index and existing technical ledger. A book block attaches to a technical one-minute result. The result inherits the earliest applicable source expiry, and V1–V8 remain intact. [Formula catalogue](MATHEMATICAL_FORMULA_CATALOGUE.md)
+
+V9–V11 repair, source-marker, batch dispatch and optional synthetic annualization settings are described in the [current Installer inventory](../snt-04r-05r-c/INSTALLER_CONFIGURATION_CHANGES.md).

@@ -15,3 +15,5 @@
 | Planned sequence and release evidence | [Implementation roadmap](../snt-00/IMPLEMENTATION_ROADMAP.md) · [Execution tracker](../project/PHASE_EXECUTION_TRACKER.md) |
 
 Sentinel owns configuration, publication, and decision state for lane C. An exchange-calendar edition, effective reference cut, source evidence and rights envelope bind each decision. Service 3 consumes lane C beside lane A from S1/S2 and lane B from GMIE. Physical infrastructure can be shared under independent storage roles and deployment identities.
+
+Repair traversal, witness ordering and fail-closed current cuts are recorded in [the V9 correction lifecycle](../snt-04r-05r-c/DURABLE_CORRECTION_AND_INVALIDATION.md).

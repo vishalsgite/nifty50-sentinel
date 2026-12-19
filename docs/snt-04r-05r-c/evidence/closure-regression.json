@@ -1,0 +1,63 @@
+{
+  "baseline": "405c8623f18ff6f6af00c4d94abe4a08ea1fbc25",
+  "implementation": "c847c0303225a061ac2ab6e23725b03439e654b6",
+  "finalDefaultTests": 119,
+  "exactTechnicalRepairCutCount": 2305,
+  "technicalRepairPages": 25,
+  "exactFinancialRepairCutCount": 2401,
+  "financialRepairPages": 26,
+  "excludedWrongContextCuts": 350,
+  "excludedEarlierReportingCuts": 75,
+  "exactPreActivationFinancialObligations": 51,
+  "packagedAcceptedSqlIds": 102,
+  "packagedReadCommittedKafkaIds": 102,
+  "packagedInitialTechnicalCuts": 150,
+  "packagedDurableBookSubjects": 50,
+  "packagedIndependentBookChecks": 450,
+  "packagedInitialFinancialFilings": 50,
+  "packagedValuationSubjects": 50,
+  "sealedHardStopRecoveryLinkedRevisions": 1,
+  "sealedHardStopAcknowledgedIdentities": 1,
+  "sourceRealTradingOperations": 0,
+  "validationTestSource": "c2d4c42",
+  "preBatchArtifactSHA256": "e07a4d30d90cf8826de85767c81858b119fd9897013280678d5df408d4d86145",
+  "finalIsolatedIntegrationTests": 11,
+  "finalDatabaseFaults": {
+    "calculationDeadlockRecoveredResults": 1,
+    "calculationDisconnectRecoveredResults": 1,
+    "historyDeadlockState": "40P01",
+    "historyTerminatedState": "57P01",
+    "compoundAcceptedIds": 10,
+    "compoundTechnicalResults": 30,
+    "compoundPendingWorkAfterDrain": 0
+  },
+  "historyStartupRecoveredWitnesses": 1,
+  "finalPackagedArtifactSHA256": "eb4a8aee8fe78f2195cdacbc09f7522d968c63fc7450a3559b50ecf984ce3513",
+  "retainedEvidenceFilesHashChecked": 26,
+  "immutableMigrationsChecked": 8,
+  "originalPdfPages": 29,
+  "originalPdfSHA256": "0ad46e829a99b3047ec22158a9066052a430ebac12e95a1f72c7ef934501f2d9",
+  "sealedDefaultSuite": {
+    "completed": 115,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "isolatedTestsByClass": {
+    "FinancialPostgresIT": 1,
+    "HistoryPostgresIT": 2,
+    "CalculationClosureIT": 3,
+    "MarketDependencyIT": 1,
+    "PackagedAcquisitionITCase": 3,
+    "TechnicalLedgerIT": 1
+  },
+  "finalDefaultSuite": {
+    "completed": 119,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "source": "3ffbc84f3f407e70417d921ecdf40092995fc115",
+    "additionalTestOnlyCases": 4
+  },
+  "additionalHandDerivedFinancialDefinitions": 27
+}

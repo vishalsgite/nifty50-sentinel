@@ -58,3 +58,7 @@ Sample variance means the sum of squared deviations from the mean divided by n�
 | C06 | Feature Engineering and Prediction Engine own aligned past-only fitting, leakage control, dependence-aware joint distributions, uncertainty scores and empirical qualification. |
 
 [Technical source](../../src/main/java/com/zerored/sentinel/technical) · [Financial source](../../src/main/java/com/zerored/sentinel/financial) · [Technical catalogue](../snt-04/TECHNICAL_PARAMETER_CATALOGUE.md) · [SNT-00 financial catalogue](../snt-00/FINANCIAL_PARAMETER_CATALOGUE.md)
+
+## Closure additions
+
+`Annualization`, `TechnicalEngine.State.dailyEligibility/annual` and `SessionVarianceRatios.calculate` supply the scoped V09/V14/V16 functions. Historical statements in this catalogue retain their addendum-era scope. Current evidence and remaining runtime qualification are in the [closure mathematical report](../snt-04r-05r-c/MATHEMATICAL_CLOSURE.md).

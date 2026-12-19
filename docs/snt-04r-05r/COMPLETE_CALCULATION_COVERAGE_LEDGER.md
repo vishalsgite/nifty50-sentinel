@@ -1,20 +1,20 @@
 # Complete calculation coverage ledger
 
-This ledger accounts for all 103 technical registry entries, the distinct cross-sectional rank primitive and all 258 financial registry entries. Fixture evidence does not establish actual provider authority.
+This ledger accounts for all 131 technical registry entries, the distinct cross-sectional rank primitive and all 258 financial registry entries. Fixture evidence does not establish actual provider authority.
 
 ## Technical and snapshot definitions
 
 | Definition | Evidence at this checkpoint |
 | --- | --- |
 | `adx` | Daily Decimal |
-| `ask` | Registered, independent per-definition case open |
-| `ask_levels` | Registered, independent per-definition case open |
+| `ask` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
+| `ask_levels` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `atr` | Daily Decimal |
 | `atr_normalized` | Daily Decimal |
-| `available` | Registered, independent per-definition case open |
+| `available` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `beta` | Paired returns contract |
-| `bid` | Registered, independent per-definition case open |
-| `bid_levels` | Registered, independent per-definition case open |
+| `bid` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
+| `bid_levels` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `bollinger_lower` | Daily Decimal |
 | `bollinger_upper` | Daily Decimal |
 | `bollinger_width` | Daily Decimal |
@@ -22,21 +22,21 @@ This ledger accounts for all 103 technical registry entries, the distinct cross-
 | `candle_average_distance` | Intraday Decimal |
 | `candle_average_proxy` | Intraday Decimal |
 | `cumulative_return` | Daily Decimal |
-| `cumulative_volume_delta` | Registered, independent per-definition case open |
+| `cumulative_volume_delta` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `distance_prior_high` | Daily Decimal |
 | `distance_prior_low` | Daily Decimal |
 | `dx` | Daily Decimal |
 | `ema` | Daily Decimal, Intraday Decimal |
 | `ema_distance` | Daily Decimal |
-| `expected` | Registered, independent per-definition case open |
+| `expected` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `float_participation` | Intraday Decimal |
 | `garman_klass_variance` | Daily Decimal |
 | `garman_klass_volatility` | Daily Decimal |
-| `illiquidity_proxy` | Registered, independent per-definition case open |
+| `illiquidity_proxy` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `imbalance_five` | Book contract |
 | `imbalance_one` | Book contract |
-| `imbalance_total` | Registered, independent per-definition case open |
-| `interval_rvol` | Registered, independent per-definition case open |
+| `imbalance_total` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
+| `interval_rvol` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `interval_volume` | Intraday Decimal |
 | `log_return` | Daily Decimal |
 | `macd` | Daily Decimal |
@@ -44,24 +44,24 @@ This ledger accounts for all 103 technical registry entries, the distinct cross-
 | `macd_histogram_normalized` | Daily Decimal |
 | `macd_normalized` | Daily Decimal |
 | `macd_signal` | Daily Decimal |
-| `market_adjusted_return` | Registered, independent per-definition case open |
-| `median_slot_cumulative` | Registered, independent per-definition case open |
-| `median_slot_interval` | Registered, independent per-definition case open |
+| `market_adjusted_return` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
+| `median_slot_cumulative` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
+| `median_slot_interval` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `midpoint` | Book contract |
-| `midpoint_displacement` | Registered, independent per-definition case open |
+| `midpoint_displacement` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `minus_di` | Daily Decimal |
 | `minus_dm` | Daily Decimal |
-| `missing` | Registered, independent per-definition case open |
+| `missing` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `momentum` | Daily Decimal |
 | `normalized_range` | Daily Decimal, Intraday Decimal |
-| `observation_age` | Registered, independent per-definition case open |
+| `observation_age` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `open_return` | Daily Decimal, Intraday Decimal |
 | `opening_break_down` | Intraday Decimal |
 | `opening_break_up` | Intraday Decimal |
 | `opening_gap` | Daily Decimal |
 | `opening_high` | Intraday Decimal |
 | `opening_low` | Intraday Decimal |
-| `paired_count` | Registered, independent per-definition case open |
+| `paired_count` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `parkinson_variance` | Daily Decimal |
 | `parkinson_volatility` | Daily Decimal |
 | `pearson` | Paired returns contract |
@@ -79,22 +79,22 @@ This ledger accounts for all 103 technical registry entries, the distinct cross-
 | `prior_close_return` | Daily Decimal |
 | `prior_high` | Daily Decimal |
 | `prior_low` | Daily Decimal |
-| `processing_delay` | Registered, independent per-definition case open |
-| `provider_average` | Registered, independent per-definition case open |
-| `provider_average_distance` | Registered, independent per-definition case open |
+| `processing_delay` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
+| `provider_average` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
+| `provider_average_distance` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `range` | Daily Decimal, Intraday Decimal |
 | `range_position` | Daily Decimal, Intraday Decimal |
 | `realized_variance` | Intraday Decimal |
 | `realized_volatility` | Intraday Decimal |
-| `relative_benchmark` | Registered, independent per-definition case open |
+| `relative_benchmark` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `relative_peers` | Paired returns contract |
 | `residual` | Paired returns contract |
 | `rogers_satchell_variance` | Daily Decimal |
 | `rogers_satchell_volatility` | Daily Decimal |
 | `rolling_mean` | Daily Decimal |
 | `rsi` | Daily Decimal |
-| `rvol` | All-50 same-slot capacity |
-| `sample_covariance` | Registered, independent per-definition case open |
+| `rvol` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
+| `sample_covariance` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `sample_return_volatility` | Daily Decimal, Intraday Decimal |
 | `session_volume` | Intraday Decimal |
 | `simple_return` | Daily Decimal |
@@ -102,39 +102,67 @@ This ledger accounts for all 103 technical registry entries, the distinct cross-
 | `sma_distance` | Daily Decimal |
 | `spread` | Registered, independent per-definition case open |
 | `spread_bps` | Book contract |
-| `time_from_open` | Registered, independent per-definition case open |
-| `time_to_end` | Registered, independent per-definition case open |
+| `time_from_open` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
+| `time_to_end` | Independent hand-derived numeric fixture. Runtime population qualification tracked separately. |
 | `true_range` | Daily Decimal |
 | `turnover_proxy` | Intraday Decimal |
 | `weighted_midpoint` | Book contract |
 | `yang_zhang_variance` | Daily Decimal |
 | `yang_zhang_volatility` | Daily Decimal |
+| `annual_close_variance` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_close_volatility` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_garman_klass_variance` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_garman_klass_volatility` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_parkinson_variance` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_parkinson_volatility` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_rogers_satchell_variance` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_rogers_satchell_volatility` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_session_realized_variance` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_session_realized_volatility` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_yang_zhang_variance` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `annual_yang_zhang_volatility` | Independent Decimal fixture. Synthetic regular-session policy and non-comparability required. |
+| `displayed_ask_orders` | Packaged all-50 independent persisted result check and book contract. |
+| `displayed_ask_shares` | Packaged all-50 independent persisted result check and book contract. |
+| `displayed_bid_orders` | Packaged all-50 independent persisted result check and book contract. |
+| `displayed_bid_shares` | Packaged all-50 independent persisted result check and book contract. |
+| `last_trade_age` | Packaged all-50 independent persisted result check and book contract. |
+| `microprice_difference` | Packaged all-50 independent persisted result check and book contract. |
+| `open_close_return_variance` | Independent Decimal daily or intraday fixture from quantitative addendum. |
+| `overnight_return_variance` | Independent Decimal daily or intraday fixture from quantitative addendum. |
+| `population_return_variance` | Independent Decimal daily or intraday fixture from quantitative addendum. |
+| `sample_return_variance` | Independent Decimal daily or intraday fixture from quantitative addendum. |
+| `session_realized_variance` | Independent Decimal daily or intraday fixture from quantitative addendum. |
+| `session_realized_volatility` | Independent Decimal daily or intraday fixture from quantitative addendum. |
+| `session_variance_ratio_1m_15m` | Independent Decimal ratio and missing-grid, boundary, basis and zero denominator cases. |
+| `session_variance_ratio_1m_5m` | Independent Decimal ratio and missing-grid, boundary, basis and zero denominator cases. |
+| `session_variance_ratio_5m_15m` | Independent Decimal ratio and missing-grid, boundary, basis and zero denominator cases. |
+| `spread_fraction` | Packaged all-50 independent persisted result check and book contract. |
 | Cross-sectional tied rank | The technical contract checks stable average ranks in the synchronized cut |
 
-[Registry](../../src/main/java/com/zerored/sentinel/technical/TechnicalMetric.java) ? [Independent Decimal test](../../src/test/java/com/zerored/sentinel/technical/TechnicalContractTest.java)
+[Registry](../../src/main/java/com/zerored/sentinel/technical/TechnicalMetric.java) / [Independent Decimal test](../../src/test/java/com/zerored/sentinel/technical/TechnicalContractTest.java)
 
 ## Financial definitions
 
-149 definitions returned a number in at least one all-50 fixture. 109 did not. The independent Decimal oracle scored 110 definitions for numeric or withheld behavior and validated registered identity, unit and disposition. The all-50 corpus is consolidated, INR and regular-quarter. These bounds apply to the classifications below.
+149 definitions returned a number in at least one all-50 fixture. 109 did not. The addendum Decimal oracle scored 110 definitions. The closure extension independently scores 149 definitions for numeric or withheld behavior and checks registered identity, unit and disposition. The retained numeric-population count and oracle coverage count measure different populations. The all-50 corpus is consolidated, INR and regular-quarter. These bounds apply to the classifications below.
 
 | Definition | Family / source | Evidence at this checkpoint |
 | --- | --- | --- |
 | `accrual_proxy` | general.balance | Independent Decimal and metadata |
 | `asset_turnover` | general.balance | Independent Decimal and metadata |
 | `book_value_per_share` | general.balance | Independent Decimal and metadata |
-| `capex_intensity` | general.balance | Implemented, numeric fixture, independent per-definition case open |
-| `capital_employed` | general.balance | Implemented, numeric fixture, independent per-definition case open |
+| `capex_intensity` | general.balance | Implemented, numeric fixture, Closure Decimal and metadata |
+| `capital_employed` | general.balance | Implemented, numeric fixture, Closure Decimal and metadata |
 | `cash_conversion` | general.balance | Independent Decimal and metadata |
 | `cash_conversion_cycle` | general.balance | Independent Decimal and metadata |
 | `cfo_margin` | general.balance | Independent Decimal and metadata |
-| `cfo_per_share` | general.balance | Implemented, numeric fixture, independent per-definition case open |
+| `cfo_per_share` | general.balance | Implemented, numeric fixture, Closure Decimal and metadata |
 | `current_ratio` | general.balance | Independent Decimal and metadata |
 | `debt_assets` | general.balance | Independent Decimal and metadata |
 | `debt_equity` | general.balance | Independent Decimal and metadata |
 | `dividend_coverage` | general.balance | Independent Decimal and metadata |
 | `dividend_payout` | general.balance | Independent Decimal and metadata |
 | `fcf_margin` | general.balance | Independent Decimal and metadata |
-| `fcf_per_share` | general.balance | Implemented, numeric fixture, independent per-definition case open |
+| `fcf_per_share` | general.balance | Implemented, numeric fixture, Closure Decimal and metadata |
 | `free_cash_flow` | general.balance | Independent Decimal and metadata |
 | `interest_bearing_debt` | general.balance | Independent Decimal and metadata |
 | `interest_cover` | general.balance | Independent Decimal and metadata |
@@ -147,50 +175,50 @@ This ledger accounts for all 103 technical registry entries, the distinct cross-
 | `payable_days` | general.balance | Independent Decimal and metadata |
 | `quick_ratio` | general.balance | Independent Decimal and metadata |
 | `receivable_days` | general.balance | Independent Decimal and metadata |
-| `revenue_per_share` | general.balance | Implemented, numeric fixture, independent per-definition case open |
+| `revenue_per_share` | general.balance | Implemented, numeric fixture, Closure Decimal and metadata |
 | `roa` | general.balance | Independent Decimal and metadata |
-| `roce` | general.balance | Implemented, numeric fixture, independent per-definition case open |
+| `roce` | general.balance | Implemented, numeric fixture, Closure Decimal and metadata |
 | `roe` | general.balance | Independent Decimal and metadata |
 | `roic` | general.balance | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
 | `working_capital` | general.balance | Independent Decimal and metadata |
-| `working_capital_efficiency` | general.balance | Implemented, numeric fixture, independent per-definition case open |
+| `working_capital_efficiency` | general.balance | Implemented, numeric fixture, Closure Decimal and metadata |
 | `seconds_since_qualified_disclosure` | general.disclosures | Independent Decimal and metadata |
 | `selected_revised_fact_count` | general.disclosures | Independent Decimal and metadata |
 | `basic_eps` | general.profit | Independent Decimal and metadata |
-| `cfo_acceleration` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `cfo_qoq` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `cfo_qoq_amount` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `cfo_yoy` | general.profit | Implemented, numeric fixture, independent per-definition case open |
+| `cfo_acceleration` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `cfo_qoq` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `cfo_qoq_amount` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `cfo_yoy` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
 | `diluted_eps` | general.profit | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
-| `ebit_margin` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `ebitda_acceleration` | general.profit | Implemented, numeric fixture, independent per-definition case open |
+| `ebit_margin` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `ebitda_acceleration` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
 | `ebitda_from_ebit` | general.profit | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
-| `ebitda_margin` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `ebitda_qoq` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `ebitda_qoq_amount` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `ebitda_qualified` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `ebitda_yoy` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `effective_tax_rate` | general.profit | Implemented, numeric fixture, independent per-definition case open |
+| `ebitda_margin` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `ebitda_qoq` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `ebitda_qoq_amount` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `ebitda_qualified` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `ebitda_yoy` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `effective_tax_rate` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
 | `gross_margin` | general.profit | Independent Decimal and metadata |
 | `gross_profit_margin_change_pp` | general.profit | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
-| `gross_profit_qualified` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `net_margin` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `net_profit_acceleration` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `net_profit_margin_change_pp` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `net_profit_qoq` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `net_profit_qoq_amount` | general.profit | Implemented, numeric fixture, independent per-definition case open |
+| `gross_profit_qualified` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `net_margin` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `net_profit_acceleration` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `net_profit_margin_change_pp` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `net_profit_qoq` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `net_profit_qoq_amount` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
 | `net_profit_ttm_yoy` | general.profit | Independent Decimal and metadata |
-| `net_profit_yoy` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `operating_margin` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `operating_profit_acceleration` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `operating_profit_margin_change_pp` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `operating_profit_qoq` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `operating_profit_qoq_amount` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `operating_profit_yoy` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `operating_revenue_acceleration` | general.profit | Implemented, numeric fixture, independent per-definition case open |
+| `net_profit_yoy` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `operating_margin` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `operating_profit_acceleration` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `operating_profit_margin_change_pp` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `operating_profit_qoq` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `operating_profit_qoq_amount` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `operating_profit_yoy` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `operating_revenue_acceleration` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
 | `operating_revenue_qoq` | general.profit | Independent Decimal and metadata |
-| `operating_revenue_qoq_amount` | general.profit | Implemented, numeric fixture, independent per-definition case open |
-| `operating_revenue_ttm_yoy` | general.profit | Implemented, numeric fixture, independent per-definition case open |
+| `operating_revenue_qoq_amount` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
+| `operating_revenue_ttm_yoy` | general.profit | Implemented, numeric fixture, Closure Decimal and metadata |
 | `operating_revenue_yoy` | general.profit | Independent Decimal and metadata |
 | `reported_assets` | general.reported | Independent Decimal and metadata |
 | `reported_basic_eps_acceleration` | general.reported | Typed source fact and common normalization, no eligible source populated |
@@ -254,13 +282,13 @@ This ledger accounts for all 103 technical registry entries, the distinct cross-
 | `reported_reported_basic_eps` | general.reported | Typed source fact and common normalization, no eligible source populated |
 | `reported_reported_diluted_eps` | general.reported | Typed source fact and common normalization, no eligible source populated |
 | `reported_revenue` | general.reported | Typed source fact and common normalization, no eligible source populated |
-| `reported_sales_volume_yoy` | general.reported | Typed source fact and common normalization, numeric fixture |
+| `reported_sales_volume_yoy` | general.reported | Typed source fact and common normalization, numeric fixture / Closure Decimal and metadata |
 | `reported_segment_external_revenue` | general.reported | Typed source fact and common normalization, no eligible source populated |
 | `reported_segment_profit` | general.reported | Typed source fact and common normalization, no eligible source populated |
 | `reported_short_debt` | general.reported | Independent Decimal and metadata |
 | `reported_tax_expense` | general.reported | Independent Decimal and metadata |
 | `reported_unrestricted_cash` | general.reported | Independent Decimal and metadata |
-| `advances_yoy` | sector.derived | Implemented, numeric fixture, independent per-definition case open |
+| `advances_yoy` | sector.derived | Implemented, numeric fixture, Closure Decimal and metadata |
 | `arpu_monthly_approximation` | sector.derived | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
 | `bank_cost_income` | sector.derived | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
 | `bed_occupancy` | sector.derived | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
@@ -272,8 +300,8 @@ This ledger accounts for all 103 technical registry entries, the distinct cross-
 | `combined_ratio` | sector.derived | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
 | `credit_cost` | sector.derived | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
 | `credit_deposit_ratio` | sector.derived | Independent Decimal and metadata |
-| `deposit_yoy` | sector.derived | Implemented, numeric fixture, independent per-definition case open |
-| `fee_income_yoy` | sector.derived | Implemented, numeric fixture, independent per-definition case open |
+| `deposit_yoy` | sector.derived | Implemented, numeric fixture, Closure Decimal and metadata |
+| `fee_income_yoy` | sector.derived | Implemented, numeric fixture, Closure Decimal and metadata |
 | `foreign_currency_revenue_mix` | sector.derived | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
 | `funding_bucket_gap` | sector.derived | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
 | `generation_load` | sector.derived | Defined, no eligible fixture input; accounting, sector or basis prerequisites apply |
@@ -379,3 +407,7 @@ This ledger accounts for all 103 technical registry entries, the distinct cross-
 | `ps` | valuation | Independent Decimal and metadata |
 
 [Machine registry and code-group paths](../snt-05/evidence/catalogue.json) ? [Financial case oracle](../../scripts/snt05_oracle.py) ? [External gate register](EXTERNAL_QUALIFICATION_REGISTER.md)
+
+[Closure verification and coverage boundaries](../snt-04r-05r-c/COMPLETE_FORMULA_ORACLE_COVERAGE.md)
+
+The current closure adds 27 distinct positive hand-derived accounting and sector checks outside the 149-definition Decimal population. The combined independent count is 176 of 258 financial definitions, comprising 122 derived and 54 reported. See the [definition evidence crosswalk](../snt-04r-05r-c/evidence/formula-coverage.json).
