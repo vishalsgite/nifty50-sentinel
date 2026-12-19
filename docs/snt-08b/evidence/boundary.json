@@ -1,0 +1,64 @@
+{
+  "after": "both withheld",
+  "before": {
+    "ask": 110,
+    "asks": 45,
+    "bid": 110,
+    "bids": 50,
+    "imbalance": "0.05263157894736842105263157895",
+    "spread": 0
+  },
+  "defaultPassed": 137,
+  "firstAttempt": "Enriched SNT07 publication 16:49:20.613628 UTC refused at M1 outcome maturity. No rights extension.",
+  "jar": "61d57c4e198c189bcfa4d7d0912c18193ad69b330463d590310e562d2b3ea041",
+  "oldShortcut": "714 of 714 per horizon",
+  "outcomes": [
+    {
+      "disposition": "COMPLETED",
+      "kind": "FINANCIAL",
+      "total": 50
+    },
+    {
+      "disposition": "COMPLETED",
+      "kind": "LIVE",
+      "total": 250
+    },
+    {
+      "disposition": "SUPERSEDED",
+      "kind": "LIVE",
+      "total": 200
+    },
+    {
+      "disposition": "COMPLETED",
+      "kind": "PRICE",
+      "total": 150
+    }
+  ],
+  "packagePassed": 5,
+  "research": {
+    "basketPublished": "2026-12-19T16:59:19.618395Z",
+    "calculationWitness": "2026-12-19T16:59:09.592579Z",
+    "companyPublished": "2026-12-19T16:59:18.568148Z",
+    "decisionSimulationUs": 1797699600000000,
+    "featureHash": "a350c35116486a70a78e753f334c6eb5d5a5a78e37bd285b6609a572aa17eddb",
+    "inputHash": "f4c9140f155c24f94768955e27fe8d93931300f3202002acac46b70a4510ae58",
+    "knowledge": "2026-12-19T16:59:09.728738Z",
+    "labelEligible": 0,
+    "lagUs": 19618395,
+    "lastDurable": "2026-12-19T16:58:56.061627Z",
+    "market": "2026-12-19T16:59:00Z",
+    "reason": "NO_NEW_ANCHOR",
+    "rows": 51
+  },
+  "sealed": {
+    "dataset": "2e336da4ec331f1b55ef2289cbac7ec233cf343fbdee79a5325a91421229c3d1",
+    "endpoint": 1797699660000000,
+    "index": 1,
+    "matchedSections": 3,
+    "matured": 51,
+    "maturity": 1797699780000000,
+    "negative": 51,
+    "syntheticDecision": 1797699600000000
+  },
+  "secondAttempt": "Missing index volume rejected by numeric export. Fixed absence semantics and added a regression."
+}

@@ -29,7 +29,11 @@ def join(a, events, now, profile, columns, panel, lineage):
     books = [e for e in eligible("BOOK") if t-e.source <= 5*S and m.start <= e.source]
     if books and m.listing != INDEX:
         book = books[-1].value
-        if 0 < book["bid"] <= book["ask"] and min(book["bids"], book["asks"]) >= 0:
+        prices = (book.get("bid"), book.get("ask"))
+        sizes = (book.get("bids"), book.get("asks"))
+        if (all(type(v) in (int, D) and D(v).is_finite() and 0 < v <= D("21474836.47")
+                and (D(v)*100) == (D(v)*100).to_integral_value() for v in prices)
+                and prices[0] < prices[1] and all(type(v) is int and 0 < v < 2**63 for v in sizes)):
             fields["quote.spread"] = book["ask"]-book["bid"]
             total = book["bids"]+book["asks"]
             if total:

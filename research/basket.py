@@ -110,7 +110,7 @@ def project(rev, t, now, calculations=None, definitions=None):
         return values
 
     common.update(dist("basket", result["basket"]))
-    out = {INDEX: common}
+    out = {INDEX: {k: v for k, v in common.items() if v is not None}}
     for row in a["inputs"]:
         listing = row["listing"]
         n = names[listing]

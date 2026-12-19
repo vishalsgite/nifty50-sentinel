@@ -1,0 +1,44 @@
+[
+  {
+    "counts": {
+      "AT_CUT": 15,
+      "AVAILABLE": 245,
+      "LATE": 13,
+      "MATURE": 132084,
+      "NO_ANCHOR": 108,
+      "PARTIAL": 15
+    },
+    "dataset": "d31af0b2ffb288f511bfe50e8deb991b1156dba7ed744ae0e0a8ebb1b5e7dfd8",
+    "development": "ebe506327733d3b647521941d5fe9cc2b26badff0ac42b0e0ae5d4b00e7e18b2",
+    "scenario": "null",
+    "sessions": 36
+  },
+  {
+    "counts": {
+      "AT_CUT": 15,
+      "AVAILABLE": 245,
+      "LATE": 13,
+      "MATURE": 132084,
+      "NO_ANCHOR": 108,
+      "PARTIAL": 15
+    },
+    "dataset": "0f6b39619fe26f754936ddd3eb79f96570dfbee42b7ca5edc01fc40ee77050f4",
+    "development": "ff2694a25fbdbe7edc9a437b095c08b03d02a7266264f18128a86b59beb8cd91",
+    "scenario": "momentum",
+    "sessions": 36
+  },
+  {
+    "counts": {
+      "AT_CUT": 15,
+      "AVAILABLE": 245,
+      "LATE": 13,
+      "MATURE": 132084,
+      "NO_ANCHOR": 108,
+      "PARTIAL": 15
+    },
+    "dataset": "e0dd5865299ba3d2492c706a112c1d53cb3865508d1965e7d8317f70d4c3e507",
+    "development": "168ec660d750ef71e3b81bc12161ee9bc6f6935adb45ec426544085c802d7bec",
+    "scenario": "reversion",
+    "sessions": 36
+  }
+]

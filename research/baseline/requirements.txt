@@ -1,0 +1,2 @@
+# CPython 3.12.10, Windows x64. No other runtime packages.
+numpy==2.2.6

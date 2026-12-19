@@ -56,12 +56,18 @@ final class BasketPackage {
         assertThat(store.persist(enriched)).isEqualTo(id);
         System.out.println("SNT07 ALIGNED basketPublished="+revision.available()+" assemblyAndReadMs="+elapsed
                 +" indexChange=27 points=25 residual=2 panel=153 axis=54");
+        UUID researchPredecessor=null;
         if ("1".equals(System.getenv("SENTINEL_RESEARCH_FIXTURE"))) {
+            var market=company(app,end,CompanyIntelligence.Profile.MARKET_ONLY);
+            researchPredecessor=store.persist(new Request(Mode.MARKET_ONLY,market,start,null));
+            assertThat(store.witness(researchPredecessor)).isTrue();
+            var independent=store.read(researchPredecessor,clock.now());
+            assertThat(independent.state().profile()).isEqualTo(Mode.MARKET_ONLY);
             // Feed the entitled synthetic revision through a pipe without retaining its payload.
             var process=new ProcessBuilder("python","-m","research.packaged")
                     .redirectError(ProcessBuilder.Redirect.INHERIT).redirectOutput(ProcessBuilder.Redirect.INHERIT).start();
             try (var stream=process.getOutputStream()) {
-                stream.write(JSON.writeValueAsBytes(revision));
+                stream.write(JSON.writeValueAsBytes(Map.of("original",revision,"independent",independent)));
             }
             assertThat(process.waitFor(30,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
             assertThat(process.exitValue()).isZero();
@@ -86,7 +92,7 @@ final class BasketPackage {
         var financial=store.persist(new Request(Mode.FINANCIAL,plain,start,null));
         assertThat(store.witness(financial)).isTrue();
         assertThat(store.read(financial,clock.now()).state().enrichment()).isEqualTo("FINANCIAL_REFERENCES");
-        var request=new Request(Mode.MARKET_ONLY,plain,start,null);
+        var request=new Request(Mode.MARKET_ONLY,plain,start,researchPredecessor);
         var pending=store.persist(request);
         var before=clock.now();
         assertThat(store.read(pending,before)).isNull();

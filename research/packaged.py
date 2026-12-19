@@ -5,7 +5,7 @@ from .basket import project, check
 from .clock import D, M, digest, utc
 
 
-def run(revision):
+def run(revision, independent):
     a = revision["state"]
     end = utc(a["cut"]["market"])
     t = end+M
@@ -18,6 +18,17 @@ def run(revision):
     features = [{"entity": k, "decision": t, "features": v} for k, v in sorted(fields.items())]
     if any(r["features"]["basket.residual"] != 2 for r in features):
         raise AssertionError("residual")
+    from .bridge import exercise
+    if utc(a["retainUntil"]) <= t+3*M+1:
+        try:
+            exercise(revision, t)
+        except PermissionError:
+            print("SNT07 ALIGNED expiredEnriched=DENIED")
+        else:
+            raise AssertionError("retention extended")
+    if independent["state"]["profile"] != "MARKET_ONLY":
+        raise AssertionError("wrong profile")
+    print("SNT07 ALIGNED sealed="+json.dumps(exercise(independent, t)))
     print("SNT07 ALIGNED research="+json.dumps(dict(
         rows=len(features), labelEligible=0, reason="NO_NEW_ANCHOR", decisionSimulationUs=t,
         lagUs=published-end, inputHash=digest(revision), featureHash=digest(features),
@@ -27,4 +38,5 @@ def run(revision):
 
 
 if __name__ == "__main__":
-    run(json.load(sys.stdin, parse_float=D))
+    pipe = json.load(sys.stdin, parse_float=D)
+    run(pipe["original"], pipe["independent"])
