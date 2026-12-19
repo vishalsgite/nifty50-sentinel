@@ -101,10 +101,23 @@ def ohlc(case, length):
         'range_position/':(last-lows[-1])/(highs[-1]-lows[-1]) if highs[-1]>lows[-1] else None,
         'yang_zhang_variance/20':yz,'yang_zhang_volatility/20':yz.sqrt(),
     }
-    for label, terms in [('parkinson',pk),('garman_klass',gk),('rogers_satchell',rs)]:
-        val = mean(terms[-20:])
-        result[label+'_variance/20'] = val if val >= 0 else None
-        result[label+'_volatility/20'] = val.sqrt() if val >= 0 else None
+    for n in (5,10,20,30,60):
+        sample = moment(returns[-n:],1)
+        result[f'sample_return_variance/{n}'] = sample
+        result[f'population_return_variance/{n}'] = moment(returns[-n:],0)
+        result[f'sample_return_volatility/{n}'] = sample.sqrt()
+        over = moment(overnight[-n:],1)
+        day = moment(intra[-n:],1)
+        weight = D('.34')/(D('1.34')+D(n+1)/D(n-1))
+        combined = over + weight*day + (1-weight)*mean(rs[-n:])
+        result[f'overnight_return_variance/{n}'] = over
+        result[f'open_close_return_variance/{n}'] = day
+        result[f'yang_zhang_variance/{n}'] = combined
+        result[f'yang_zhang_volatility/{n}'] = combined.sqrt()
+        for label, terms in [('parkinson',pk),('garman_klass',gk),('rogers_satchell',rs)]:
+            variance = mean(terms[-n:])
+            result[f'{label}_variance/{n}'] = variance
+            result[f'{label}_volatility/{n}'] = variance.sqrt()
     for n in (5,20,60):
         s=mean(closes[-n:]); e=smooth(closes,n,D(2)/(n+1))
         comp=last/closes[-1-n]-1
@@ -126,6 +139,8 @@ def intraday(case, minutes):
     changes = [(right / left).ln() for left, right in zip(closes, closes[1:])]
     period = changes[-20:]
     rv = sum(x*x for x in period)
+    first_return = (closes[0]/opens[0]).ln()
+    session_rv = sum(x*x for x in [first_return,*changes])
     high, low, close = max(highs), min(lows), closes[-1]
     median_price_proxy = sum((h+l+c)*v for (_,h,l,c),v in zip(bars,volumes))/(3*sum(volumes))
     opening_high = max(bar[1] for bar in opening)
@@ -136,6 +151,8 @@ def intraday(case, minutes):
         'open_return/': close/opens[0]-1, 'range/': high-low,
         'normalized_range/': (high-low)/close, 'range_position/': (close-low)/(high-low) if high!=low else None,
         'realized_variance/20': rv, 'realized_volatility/20': rv.sqrt(),
+        'session_realized_variance/': session_rv, 'session_realized_volatility/': session_rv.sqrt(),
+        'sample_return_variance/20': moment(period,1), 'population_return_variance/20': moment(period,0),
         'sample_return_volatility/20': moment(period,1).sqrt(),
         'price_pop_variance/20': moment(closes[-20:],0), 'price_sample_variance/20': moment(closes[-20:],1),
         'sma/20': mean(closes[-20:]), 'ema/20': smooth(closes,20,D(2)/21),

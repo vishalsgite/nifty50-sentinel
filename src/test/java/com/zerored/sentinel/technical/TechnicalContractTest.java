@@ -51,6 +51,10 @@ class TechnicalContractTest {
                 var result=actual.get(entry.getKey());
                 assertThat(result).describedAs(entry.getKey()).isNotNull();
                 if(entry.getValue().isNull()) {assertThat(result.value()).describedAs(entry.getKey()).isNull();withheld++;continue;}
+                if (entry.getKey().startsWith("sample_return_variance/")||entry.getKey().startsWith("population_return_variance/")) {
+                    assertThat(result.definition().unit()).isEqualTo("log-return^2/sampling-period");
+                }
+                assertThat(result.reason()).isNull();
                 double gold=decimal(entry.getValue());
                 assertThat(result.value()).describedAs(entry.getKey()).isNotNull();
                 double got=result.value().doubleValue(), error=Math.abs(got-gold);
@@ -83,13 +87,23 @@ class TechnicalContractTest {
                         decimal(values.get(3)),100L+slot%13,true));
             }
             var head=bars.getLast();
-            var values=map(engine.batch(series,bars,new Cut(head.to(),head.available().plusSeconds(1)),1_000_000.0));
+            var cut=new Cut(head.to(),head.available().plusSeconds(1));
+            var complete=engine.batch(series,bars,cut,1_000_000.0);
+            var incremental=engine.start(series);
+            bars.forEach(incremental::accept);
+            assertThat(incremental.result(cut,1_000_000.0)).isEqualTo(complete);
+            var values=map(complete);
+            var withoutOpening=map(engine.batch(series,bars.subList(1,bars.size()),cut,null));
+            assertThat(withoutOpening.get("session_realized_variance/").reason()).isEqualTo(Reason.INCOMPLETE_WINDOW);
+            var beforeFinalWitness=map(engine.batch(series,bars,new Cut(head.to(),head.available()),null));
+            assertThat(beforeFinalWitness.get("session_realized_volatility/").reason()).isEqualTo(Reason.INCOMPLETE_WINDOW);
             for (var entry:trial.path("expected").properties()) {
                 var result=values.get(entry.getKey());
                 assertThat(result).as(entry.getKey()).isNotNull();
                 if (entry.getValue().isNull()) {
                     assertThat(result.reason()).isEqualTo(Reason.INVALID_DENOMINATOR);
                 } else {
+                    assertThat(result.reason()).isNull();
                     var expected=decimal(entry.getValue());
                     assertThat(result.value()).as(entry.getKey()).isNotNull();
                     double error=Math.abs(result.value().doubleValue()-expected);
@@ -201,6 +215,53 @@ class TechnicalContractTest {
                 .get("midpoint/").reason()).isEqualTo(Reason.INVALID_INPUT);
         assertThat(map(Microstructure.inspect(valid,null,cut,Duration.ofSeconds(1)).measures()).get("midpoint/").reason())
                 .isEqualTo(Reason.STALE);
+    }
+
+    @Test void lockedContinuousBookWithholdsPricesAndProxies() {
+        var now=START.plusSeconds(20);
+        var view=Microstructure.inspect(visible(10000,10000,now),null,new Cut(now,now),Duration.ofSeconds(5));
+        assertThat(view.bookQuality()).isEqualTo("LOCKED");
+        assertThat(map(view.measures()).get("spread/").reason()).isEqualTo(Reason.INVALID_INPUT);
+        assertThat(map(view.measures()).get("weighted_midpoint/").value()).isNull();
+    }
+
+    @Test void bookDiagnosticsSeparateTradeAgeFromQuoteAndKeepExtremeDepthExact() {
+        var now=START.plusSeconds(20);
+        var input=visible(9800,10200,now);
+        var observation=input.observation();
+        var quote=observation.quote();
+        var noTrade=withDepth(input,depth(9800,Long.MAX_VALUE),depth(10200,Long.MAX_VALUE),now.minusSeconds(12));
+        var result=Microstructure.inspect(noTrade,null,new Cut(now,now),Duration.ofSeconds(5));
+        var measures=map(result.measures());
+        assertThat(result.bookQuality()).isEqualTo("SHALLOW");
+        assertThat(measures.get("last_trade_age/").value()).isEqualByComparingTo("11");
+        assertThat(measures.get("provider_average_distance/").reason()).isEqualTo(Reason.STALE);
+        assertThat(measures.get("provider_average/").value()).isEqualByComparingTo("101");
+        assertThat(measures.get("displayed_bid_shares/").value()).isEqualByComparingTo(Long.toString(Long.MAX_VALUE));
+        assertThat(measures.get("displayed_ask_orders/").definition().unit()).isEqualTo("orders");
+        assertThat(measures.get("microprice_difference/").value()).isEqualByComparingTo("0");
+        assertThat(measures.get("spread_fraction/").value()).isEqualByComparingTo("0.04");
+
+        var overflow=new ArrayList<>(depth(9800,Long.MAX_VALUE));
+        overflow.set(1,new Depth(1,9700,1));
+        var invalid=withDepth(input,overflow,quote.asks(),quote.lastTradeAt());
+        var invalidMeasures=map(Microstructure.inspect(invalid,null,new Cut(now,now),Duration.ofSeconds(5)).measures());
+        assertThat(invalidMeasures.get("displayed_bid_shares/").reason()).isEqualTo(Reason.INVALID_INPUT);
+        assertThat(invalidMeasures.get("midpoint/").value()).isNull();
+        var beforeWitness=new Cut(now.minusSeconds(2),input.durableAt());
+        var invisible=map(Microstructure.inspect(input,null,beforeWitness,Duration.ofSeconds(5)).measures());
+        assertThat(invisible.get("midpoint/").reason()).isEqualTo(Reason.UNQUALIFIED_SOURCE);
+    }
+
+    private static Microstructure.Visible withDepth(Microstructure.Visible visible,List<Depth> bids,List<Depth> asks,Instant trade) {
+        var a=visible.observation();
+        var q=a.quote();
+        var quote=new Quote(q.token(),q.lastPricePaise(),q.lastTradeQuantity(),q.averagePricePaise(),q.cumulativeVolume(),
+                q.aggregateBuyQuantity(),q.aggregateSellQuantity(),q.reportedOpenPaise(),q.reportedHighPaise(),q.reportedLowPaise(),
+                q.reportedClosePaise(),trade,q.exchangeAt(),bids,asks);
+        return new Microstructure.Visible(new Observation(a.schemaVersion(),a.id(),a.indexId(),a.scope(),a.provider(),
+                a.delivery(),a.instrument(),a.referenceEdition(),a.referenceSha256(),a.rightsId(),a.receivedAt(),
+                a.retainUntil(),quote,a.session(),a.fingerprint()),visible.durableAt());
     }
 
     private static Microstructure.Visible visible(int bid,int ask,Instant now) {

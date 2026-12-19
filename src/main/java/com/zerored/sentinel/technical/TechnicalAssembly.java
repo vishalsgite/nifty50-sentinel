@@ -196,15 +196,19 @@ final class TechnicalAssembly {
                 if(!end.isAfter(cut.market())) index.put(work.getFirst().from(),new Axis(date,sessionNumber,0,1,"daily",end,++sequence));
             } else {
                 int slot=0;
-                int count=work.stream().mapToInt(w->(int)java.time.Duration.between(w.from(),w.to()).dividedBy(interval.duration())).sum();
-                if(count==0) {sequence++;continue;}
+                long gridNanos=interval.duration().toNanos();
+                int count=work.stream().mapToInt(w -> (int) Math.ceilDiv(
+                        java.time.Duration.between(w.from(),w.to()).toNanos(),gridNanos)).sum();
                 String shape="grid-"+interval.name()+"-"+Integer.toUnsignedString(work.stream()
                         .map(w->w.phase()+"/"+w.from().atZone(History.EXCHANGE_ZONE).toLocalTime()+"/"+w.to().atZone(History.EXCHANGE_ZONE).toLocalTime())
                         .toList().hashCode());
                 for(var phase:work) {
-                    for(var stamp=phase.from();!stamp.plus(interval.duration()).isAfter(phase.to());stamp=stamp.plus(interval.duration())) {
+                    for(var stamp=phase.from();stamp.isBefore(phase.to());stamp=stamp.plus(interval.duration())) {
                         var end=stamp.plus(interval.duration());
-                        if(!end.isAfter(cut.market()))index.put(stamp,new Axis(date,sessionNumber,slot,count,shape,end,++sequence));
+                        sequence++;
+                        if(!end.isAfter(phase.to())&&!end.isAfter(cut.market())) {
+                            index.put(stamp,new Axis(date,sessionNumber,slot,count,shape,end,sequence));
+                        }
                         slot++;
                     }
                 }
@@ -214,14 +218,18 @@ final class TechnicalAssembly {
         return index;
     }
 
-    List<Microstructure.Visible> observations(UUID security,Cut cut) {
+    List<Microstructure.Visible> observations(UUID security,UUID listing,Cut cut) {
+        String listingFilter=listing==null?"":" AND o.body#>>'{instrument,listingId}'=?";
+        var parameters=new java.util.ArrayList<Object>(List.of(security,
+                sql(cut.market().minus(settings.bookMaxAge()).minusSeconds(2)),sql(cut.market().minusSeconds(1)),
+                sql(cut.knowledge()),sql(cut.knowledge())));
+        if (listing!=null) parameters.add(listing.toString());
         return jdbc.query("""
                 SELECT o.body,x.durable_seen_at FROM %1$smarket_observation o JOIN %1$smarket_outbox x ON x.id=o.id
                 WHERE o.scope='SYNTHETIC' AND o.security_id=? AND o.exchange_at>=? AND o.exchange_at<?
-                  AND x.durable_seen_at<? AND o.retain_until>clock_timestamp()
+                  AND x.durable_seen_at<? AND o.retain_until>GREATEST(clock_timestamp(),?)%2$s
                 ORDER BY o.exchange_at DESC,o.received_at DESC,x.sequence DESC LIMIT 2
-                """.formatted(prefix),(rs,i)->new Microstructure.Visible(json.readValue(rs.getString(1),Observation.class),
-                instant(rs.getObject(2,java.time.OffsetDateTime.class))),security,
-                sql(cut.market().minus(settings.bookMaxAge()).minusSeconds(2)),sql(cut.market()),sql(cut.knowledge()));
+                """.formatted(prefix,listingFilter),(rs,i)->new Microstructure.Visible(json.readValue(rs.getString(1),Observation.class),
+                instant(rs.getObject(2,java.time.OffsetDateTime.class))),parameters.toArray());
     }
 }

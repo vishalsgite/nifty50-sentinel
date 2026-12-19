@@ -21,7 +21,8 @@ public record TechnicalSettings(boolean enabled,String readBearer,String operato
                                 @DefaultValue("20") int bands,@DefaultValue("20") int volatility,@DefaultValue("20") int trailing,
                                 @DefaultValue("15") int opening,@DefaultValue("20") int volumeSessions,
                                 @DefaultValue("20") int yangZhang,@DefaultValue("20") int minPairs,
-                                @DefaultValue("1e-14") double benchmarkVarianceFloor) {
+                                @DefaultValue("1e-14") double benchmarkVarianceFloor,
+                                @DefaultValue({"5","10","20","30","60"}) List<Integer> dailyVolatility) {
     public TechnicalSettings {
         if (enabled&&(!FixtureAccess.validBearer(readBearer)||!FixtureAccess.validBearer(operatorBearer)||readBearer.equals(operatorBearer)
                 ||calendarFile==null||!ReferenceFormat.matches(calendarSha256,ReferenceFormat.HEX_SHA)
@@ -29,11 +30,11 @@ public record TechnicalSettings(boolean enabled,String readBearer,String operato
                 ||bookMaxAge.isZero()||bookMaxAge.compareTo(Duration.ofMinutes(1))>0||retention.isZero()||retention.isNegative()
                 ||retention.compareTo(Duration.ofDays(31))>0)) throw new IllegalArgumentException("Invalid technical fixture settings");
         new TechnicalInputs.Windows(averages,momentum,rsi,atr,adx,fast,slow,signal,bands,volatility,trailing,opening,
-                volumeSessions,yangZhang,minPairs,benchmarkVarianceFloor);
+                volumeSessions,yangZhang,minPairs,benchmarkVarianceFloor,dailyVolatility);
     }
 
     TechnicalInputs.Windows windows() {
         return new TechnicalInputs.Windows(averages,momentum,rsi,atr,adx,fast,slow,signal,bands,volatility,trailing,opening,
-                volumeSessions,yangZhang,minPairs,benchmarkVarianceFloor);
+                volumeSessions,yangZhang,minPairs,benchmarkVarianceFloor,dailyVolatility);
     }
 }

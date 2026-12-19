@@ -53,11 +53,19 @@ public final class TechnicalInputs {
 
     public record Windows(java.util.List<Integer> averages, java.util.List<Integer> momentum, int rsi, int atr, int adx,
                           int fast, int slow, int signal, int bands, int volatility, int trailing, int opening,
-                          int volumeSessions, int yangZhang, int minPairs, double benchmarkVarianceFloor) {
+                          int volumeSessions, int yangZhang, int minPairs, double benchmarkVarianceFloor,
+                          java.util.List<Integer> dailyVolatility) {
+        public Windows(java.util.List<Integer> averages, java.util.List<Integer> momentum, int rsi, int atr, int adx,
+                       int fast, int slow, int signal, int bands, int volatility, int trailing, int opening,
+                       int volumeSessions, int yangZhang, int minPairs, double benchmarkVarianceFloor) {
+            this(averages,momentum,rsi,atr,adx,fast,slow,signal,bands,volatility,trailing,opening,
+                    volumeSessions,yangZhang,minPairs,benchmarkVarianceFloor,java.util.List.of(5,10,20,30,60));
+        }
         public Windows {
             averages = java.util.List.copyOf(averages);
             momentum = java.util.List.copyOf(momentum);
-            if (!valid(averages) || !valid(momentum) || fast >= slow || !Double.isFinite(benchmarkVarianceFloor)
+            dailyVolatility = java.util.List.copyOf(dailyVolatility);
+            if (!valid(averages) || !valid(momentum) || !valid(dailyVolatility) || fast >= slow || !Double.isFinite(benchmarkVarianceFloor)
                     || benchmarkVarianceFloor <= 0 || volumeSessions > 64 || java.util.stream.IntStream.of(rsi,atr,adx,fast,slow,signal,bands,
                         volatility,trailing,opening,volumeSessions,yangZhang,minPairs).anyMatch(n -> n<2||n>512)) {
                 throw new IllegalArgumentException("Invalid technical lookbacks");

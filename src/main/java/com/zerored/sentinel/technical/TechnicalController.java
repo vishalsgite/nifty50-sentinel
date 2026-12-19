@@ -45,11 +45,13 @@ class TechnicalController {
     private final TechnicalEngine engine;
     private final Clock clock;
     private final String policy;
+    private final String previousPolicy;
     private final String legacyPolicy;
     private final CalculationDispatch dispatch;
     private final CandleRevisions candles;
     private final boolean automatic;
     private final int historyDays;
+    private final int dailyHistoryDays;
     private final int maximumSnapshots;
     private final java.util.concurrent.Semaphore limit=new java.util.concurrent.Semaphore(2);
 
@@ -57,21 +59,28 @@ class TechnicalController {
                         JdbcTemplate jdbc,ReferenceQueryService reference,Clock clock,CalculationDispatch dispatch,
                         CandleRevisions candles,@Value("${sentinel.calculations.technical:false}") boolean automatic,
                         @Value("${sentinel.calculations.history-days:20}") int historyDays,
+                        @Value("${sentinel.calculations.daily-history-days:120}") int dailyHistoryDays,
                         @Value("${sentinel.calculations.maximum-snapshots:20000}") int maximumSnapshots) {
         this.settings=settings;this.ledger=ledger;this.clock=clock;
         var calendar=MarketCalendar.load(settings.calendarFile(),settings.calendarSha256());
         inputs=new TechnicalAssembly(jdbc,configuration.storage().schema(),reference,calendar,settings,clock);
         engine=new TechnicalEngine(settings.windows());
-        legacyPolicy=MarketNormalizer.digest(ReferenceFormat.mapper().writeValueAsBytes(settings.windows()));
-        policy=MarketNormalizer.digest(ReferenceFormat.mapper().writeValueAsBytes(
-                List.of("SNT04-2",settings.windows(),settings.calendarSha256(),"session-prefix-v1")));
+        var mapper=ReferenceFormat.mapper();
+        tools.jackson.databind.node.ObjectNode previousWindows=mapper.valueToTree(settings.windows());
+        previousWindows.remove("dailyVolatility");
+        legacyPolicy=MarketNormalizer.digest(mapper.writeValueAsBytes(previousWindows));
+        previousPolicy=MarketNormalizer.digest(mapper.writeValueAsBytes(
+                List.of("SNT04-2",previousWindows,settings.calendarSha256(),"session-prefix-v1")));
+        policy=MarketNormalizer.digest(mapper.writeValueAsBytes(
+                List.of("SNT04-3",settings.windows(),settings.calendarSha256(),"session-prefix-v1","book-at-minute-close-v1")));
         this.dispatch=dispatch;
         this.candles=candles;
         this.automatic=automatic;
-        if (historyDays<0||historyDays>366||maximumSnapshots<1||maximumSnapshots>200_000) {
+        if (historyDays<0||historyDays>366||dailyHistoryDays<1||dailyHistoryDays>366||maximumSnapshots<1||maximumSnapshots>200_000) {
             throw new IllegalArgumentException("Invalid technical dispatch bounds");
         }
         this.historyDays=historyDays;
+        this.dailyHistoryDays=dailyHistoryDays;
         this.maximumSnapshots=maximumSnapshots;
     }
 
@@ -83,12 +92,12 @@ class TechnicalController {
 
     record CutRequest(UUID listing,Interval interval,LocalDate from,TechnicalInputs.Cut cut,UUID predecessor,Source source) {}
     record Details(String scope,TechnicalInputs.Series series,TechnicalInputs.Cut cut,LocalDate historyFrom,int expected,int unavailable,
-                   List<Result> calculations) {}
+                   List<Result> calculations,Microstructure.View snapshot) {}
 
     @GetMapping("/definitions")
     ResponseEntity<?> definitions(HttpServletRequest request) {
         authorise(request,false);
-        return response(java.util.Map.of("version","SNT04-2","configuration",settings.windows(),
+        return response(java.util.Map.of("version","SNT04-3","configuration",settings.windows(),
                 "definitions",Arrays.stream(TechnicalMetric.values()).map(m->m.definition).toList()));
     }
 
@@ -111,7 +120,8 @@ class TechnicalController {
         var source=command.source()==null?Source.HISTORICAL_PROXY:command.source();
         if (source==Source.SYNTHETIC_FIXTURE) throw new IllegalArgumentException("Unsupported persisted technical source");
         var day=LocalDate.ofInstant(command.cut().market(),History.EXCHANGE_ZONE);
-        var from=command.from()==null?day.minusDays(source==Source.LIVE_SNAPSHOT_BAR?0:historyDays):command.from();
+        int days=source==Source.LIVE_SNAPSHOT_BAR?0:command.interval().daily()?dailyHistoryDays:historyDays;
+        var from=command.from()==null?day.minusDays(days):command.from();
         return new CutRequest(command.listing(),command.interval(),from,command.cut(),command.predecessor(),source);
     }
 
@@ -120,17 +130,26 @@ class TechnicalController {
         var values=engine.batch(assembled.series(),assembled.bars(),command.cut(),assembled.floatShares());
         if (!assembled.latestComplete()) values=values.stream().map(value ->
                 new Result(value.definition(),value.window(),null,com.zerored.sentinel.intelligence.Measures.Reason.INCOMPLETE_WINDOW)).toList();
-        var expiry=java.util.stream.Stream.of(assembled.retention(),settings.fixtureExpiresAt(),clock.instant().plus(settings.retention()))
+        var snapshotRows=command.source()==Source.LIVE_SNAPSHOT_BAR&&command.interval()==Interval.MINUTE
+                ? inputs.observations(assembled.series().security(),command.listing(),command.cut()).stream()
+                    .filter(row -> assembled.edition().equals(row.observation().referenceEdition())).toList()
+                : List.<Microstructure.Visible>of();
+        var snapshot=command.source()==Source.LIVE_SNAPSHOT_BAR&&command.interval()==Interval.MINUTE
+                ? book(snapshotRows,command.cut()) : null;
+        var expiry=java.util.stream.Stream.concat(
+                    java.util.stream.Stream.of(assembled.retention(),settings.fixtureExpiresAt(),clock.instant().plus(settings.retention())),
+                    snapshotRows.stream().map(row -> row.observation().retainUntil()))
                 .min(Instant::compareTo).orElseThrow().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
         var refs=new ArrayList<String>();
         refs.add("authority/"+assembled.edition());
         refs.add("coverage/"+assembled.expected()+"/"+assembled.withheld()+"/"+assembled.latestComplete());
         // One head plus coverage metadata must fit the calculation ledger bound.
         assembled.bars().forEach(bar->refs.add(bar.revision()));
+        snapshotRows.forEach(row -> refs.add("observation/"+row.observation().id()));
         var draft=new CalculationLedger.Draft("technical",command.listing(),variant(command),
                 command.cut().market(),command.cut().knowledge(),List.copyOf(refs),
                 new Details("RETROSPECTIVE_SYNTHETIC",assembled.series(),command.cut(),command.from(),
-                        assembled.expected(),assembled.withheld(),values),command.predecessor(),expiry);
+                        assembled.expected(),assembled.withheld(),values,snapshot),command.predecessor(),expiry);
         var id=operational?ledger.appendOperational(draft):ledger.append(draft);
         ledger.witness("technical");
         return id;
@@ -200,6 +219,12 @@ class TechnicalController {
         ledger.witness("technical");
         var requested=bounded(new CutRequest(listing,interval,from,new TechnicalInputs.Cut(market,knownBefore),null,source));
         var revision=ledger.read("technical",listing,variant(requested),market,knownBefore);
+        if (revision==null) {
+            var previousFrom=from==null&&requested.source()==Source.HISTORICAL_PROXY&&interval.daily()
+                    ? LocalDate.ofInstant(market,History.EXCHANGE_ZONE).minusDays(historyDays):requested.from();
+            var previous=new CutRequest(requested.listing(),interval,previousFrom,requested.cut(),null,requested.source());
+            revision=ledger.read("technical",listing,variant(previous,previousPolicy),market,knownBefore);
+        }
         if (revision==null && source==null && from==null) {
             revision=ledger.read("technical",listing,interval.name()+"/"+legacyPolicy,market,knownBefore);
         }
@@ -213,12 +238,19 @@ class TechnicalController {
                            @RequestParam Instant knownBefore) {
         authorise(request,false);check(knownBefore);
         var cut=new TechnicalInputs.Cut(market,knownBefore);
-        var rows=inputs.observations(security,cut);
-        return response(Microstructure.inspect(rows.isEmpty()?null:rows.getFirst(),rows.size()<2?null:rows.getLast(),
-                cut,settings.bookMaxAge()));
+        return response(book(inputs.observations(security,null,cut),cut));
+    }
+
+    private Microstructure.View book(List<Microstructure.Visible> rows,TechnicalInputs.Cut cut) {
+        return Microstructure.inspect(rows.isEmpty()?null:rows.getFirst(),rows.size()<2?null:rows.getLast(),
+                cut,settings.bookMaxAge());
     }
 
     private String variant(CutRequest command) {
+        return variant(command,policy);
+    }
+
+    private static String variant(CutRequest command,String policy) {
         return command.interval().name()+"/"+command.source().name()+"/"+command.from()+"/"+policy;
     }
     private void authorise(HttpServletRequest request,boolean write) {

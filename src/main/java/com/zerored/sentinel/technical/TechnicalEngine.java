@@ -60,7 +60,7 @@ public final class TechnicalEngine {
         final java.time.Instant start;
         java.time.Instant openingEnd;
         boolean openingContiguous;
-        double high,low,close,weightedPrices;
+        double high,low,close,weightedPrices,realizedVariance;
         double openingHigh = UNAVAILABLE, openingLow = UNAVAILABLE;
         long volume;
         int nextSlot;
@@ -77,6 +77,8 @@ public final class TechnicalEngine {
 
         void add(Bar bar,int opening) {
             if (bar.slot()!=nextSlot || slots!=bar.expectedSlots() || !shape.equals(bar.sessionShape())) completePath=false;
+            double periodReturn=logRatio(bar.close(),bar.slot()==0?bar.open():close);
+            realizedVariance+=periodReturn*periodReturn;
             nextSlot=bar.slot()+1;
             high=Math.max(high,bar.high()); low=Math.min(low,bar.low()); close=bar.close();
             var openingBoundary=start.plusSeconds(60L*opening);
@@ -245,16 +247,37 @@ public final class TechnicalEngine {
             double rv=series.interval().daily()?UNAVAILABLE:sum(rows,v,x -> x.log()*x.log());
             out.add(REALIZED_VARIANCE.definition,v,rv,series.interval().daily()?NOT_APPLICABLE:unavailable);
             out.add(REALIZED_VOLATILITY.definition,v,Math.sqrt(rv),series.interval().daily()?NOT_APPLICABLE:unavailable);
-            put(out,SAMPLE_RETURN_VOLATILITY,v,Math.sqrt(m2(rows,v,Point::log)/(v-1)));
+            var rangeWindows=new java.util.TreeSet<Integer>();
+            rangeWindows.add(v);
+            if (series.interval().daily()) rangeWindows.addAll(w.dailyVolatility());
+            for (int period:rangeWindows) volatility(out,rows,period);
+            var gapWindows=new java.util.TreeSet<Integer>();
+            gapWindows.add(w.yangZhang());
+            if (series.interval().daily()) gapWindows.addAll(w.dailyVolatility());
+            for (int period:gapWindows) gapVolatility(out,rows,period);
+            put(out,ILLIQUIDITY_PROXY,v,mean(rows,v,Point::illiquidity));
+        }
+
+        private void volatility(Output out,Point[] rows,int v) {
+            double returnM2=m2(rows,v,Point::log);
+            put(out,SAMPLE_RETURN_VARIANCE,v,returnM2/(v-1));
+            put(out,POPULATION_RETURN_VARIANCE,v,returnM2/v);
+            put(out,SAMPLE_RETURN_VOLATILITY,v,Math.sqrt(returnM2/(v-1)));
             estimator(out,PARKINSON_VARIANCE,PARKINSON_VOLATILITY,v,mean(rows,v,Point::pk),unavailable);
             estimator(out,GARMAN_KLASS_VARIANCE,GARMAN_KLASS_VOLATILITY,v,mean(rows,v,Point::gk),unavailable);
             estimator(out,ROGERS_SATCHELL_VARIANCE,ROGERS_SATCHELL_VOLATILITY,v,mean(rows,v,Point::rs),unavailable);
-            int y=w.yangZhang();
+        }
+
+        private void gapVolatility(Output out,Point[] rows,int y) {
+            boolean daily=series.interval().daily();
+            double overnight=daily?m2(rows,y,Point::overnight)/(y-1):UNAVAILABLE;
+            double openClose=daily?m2(rows,y,Point::intraday)/(y-1):UNAVAILABLE;
+            Reason reason=daily?unavailable:NOT_APPLICABLE;
+            out.add(OVERNIGHT_RETURN_VARIANCE.definition,y,overnight,reason);
+            out.add(OPEN_CLOSE_RETURN_VARIANCE.definition,y,openClose,reason);
             double k=.34/(1.34+(y+1.0)/(y-1));
-            double yz=series.interval().daily()?(m2(rows,y,Point::overnight)+k*m2(rows,y,Point::intraday))/(y-1)
-                    +(1-k)*mean(rows,y,Point::rs):UNAVAILABLE;
-            estimator(out,YANG_ZHANG_VARIANCE,YANG_ZHANG_VOLATILITY,y,yz,series.interval().daily()?unavailable:NOT_APPLICABLE);
-            put(out,ILLIQUIDITY_PROXY,v,mean(rows,v,Point::illiquidity));
+            double yz=daily?overnight+k*openClose+(1-k)*mean(rows,y,Point::rs):UNAVAILABLE;
+            estimator(out,YANG_ZHANG_VARIANCE,YANG_ZHANG_VOLATILITY,y,yz,reason);
         }
 
         private void range(Output out,Point[] rows,double close) {
@@ -272,6 +295,11 @@ public final class TechnicalEngine {
 
         private void session(Output out,Point end,double close,Double shares) {
             boolean eligible=session!=null&&session.completePath&&end!=null;
+            boolean intraday=!series.interval().daily();
+            double realized=intraday&&eligible&&session.complete()?session.realizedVariance:UNAVAILABLE;
+            var realizedReason=intraday?INCOMPLETE_WINDOW:NOT_APPLICABLE;
+            out.add(SESSION_REALIZED_VARIANCE.definition,null,realized,realizedReason);
+            out.add(SESSION_REALIZED_VOLATILITY.definition,null,Math.sqrt(realized),realizedReason);
             double floor=eligible?session.low:UNAVAILABLE, ceiling=eligible?session.high:UNAVAILABLE;
             double sOpen=eligible?session.open:UNAVAILABLE, previous=prior==null?UNAVAILABLE:prior.close;
             put(out,OPEN_RETURN,null,ratioReturn(close,sOpen)); put(out,PRIOR_CLOSE_RETURN,null,ratioReturn(close,previous));

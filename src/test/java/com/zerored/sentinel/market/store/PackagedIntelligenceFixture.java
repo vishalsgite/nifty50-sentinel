@@ -126,13 +126,33 @@ public final class PackagedIntelligenceFixture {
                         firstFilingId=UUID.fromString(JSON.readTree(response.body()).path("id").asString());
                     }
                 }
-                emit(wire.latest(),cut.minusSeconds(30),12500);
+                emit(wire.latest(),cut.minusSeconds(3),12500);
                 await(() -> size(sql,"SELECT count(*) FROM "+ledger+" WHERE family='technical' AND known_at IS NOT NULL")>=150,
                         Duration.ofSeconds(70),"150 automatic technical cuts");
+                var snapshotRows=sql.queryForList("SELECT r.payload->'snapshot' AS snapshot,r.input_ids,"
+                        +"(o.body#>>'{quote,lastPricePaise}')::int AS last_paise FROM "+ledger+" r JOIN "
+                        +seed.table("market_observation")+" o ON o.id=(r.payload#>>'{snapshot,observationId}')::uuid "
+                        +"WHERE r.family='technical' AND r.known_at IS NOT NULL AND r.variant LIKE 'MINUTE/%'");
+                assertThat(snapshotRows).hasSize(50);
+                for (var row:snapshotRows) {
+                    var snapshot=JSON.readTree(row.get("snapshot").toString());
+                    assertThat(snapshot.path("bookQuality").asString()).isEqualTo("FULL");
+                    assertThat(row.get("input_ids").toString()).contains("observation/"+snapshot.path("observationId").asString());
+                    checkedSnapshotValue(snapshot,"displayed_bid_shares","shares","4220");
+                    checkedSnapshotValue(snapshot,"displayed_ask_orders","orders","660");
+                    checkedSnapshotValue(snapshot,"displayed_ask_shares","shares","1440");
+                    checkedSnapshotValue(snapshot,"displayed_bid_orders","orders","286510");
+                    checkedSnapshotValue(snapshot,"spread_fraction","fraction",new BigDecimal("20")
+                            .divide(BigDecimal.valueOf((Integer)row.get("last_paise")),java.math.MathContext.DECIMAL128).toPlainString());
+                    checkedSnapshotValue(snapshot,"last_trade_age","seconds","2");
+                    checkedSnapshotValue(snapshot,"spread","INR/share","0.20");
+                    checkedSnapshotValue(snapshot,"microprice_difference","INR/share","0.05");
+                    checkedSnapshotValue(snapshot,"imbalance_five","fraction","0.491166077738515901060070671");
+                }
                 emit(wire.latest(),now().minusSeconds(2),13000);
                 await(() -> size(sql,"SELECT count(DISTINCT subject) FROM "+ledger+" WHERE family='fundamental' AND known_at IS NOT NULL "
                         +"AND payload#>>'{query,listing}' IS NOT NULL")>=50,Duration.ofSeconds(70),"all-50 automatic valuations");
-                wire.latest().emit(frame(packet(token(0),cut.getEpochSecond()-29,cut.getEpochSecond()-29,14000,3,155,9,12,0)));
+                wire.latest().emit(frame(packet(token(0),cut.getEpochSecond()-2,cut.getEpochSecond()-2,14000,3,155,9,12,0)));
                 await(() -> size(sql,"SELECT count(*) FROM "+ledger+" WHERE family='technical' AND known_at IS NOT NULL AND predecessor IS NOT NULL")>=3,
                         Duration.ofSeconds(45),"linked correction for each live timeframe");
                 await(() -> seed.journal.backlog(Scope.SYNTHETIC).acknowledged()==101,Duration.ofSeconds(30),"Kafka publication");
@@ -176,7 +196,8 @@ public final class PackagedIntelligenceFixture {
                         +"AND (v->>'value')::numeric=2*(p->>'value')::numeric",Long.class,issuer)>0,
                         Duration.ofSeconds(45),"linked restatement reprices the original market cut");
                 System.out.println("SNT04R/SNT05R PACKAGED 102 exact SQL/Kafka observations, 150 initial technical cuts, "
-                        +"50 initial filings, 50 valuation subjects, linked candle corrections, missing-bar repair, linked filing repricing and HTTP explanation");
+                        +"50 full durable books with 450 independent values, 50 initial filings, 50 valuation subjects, "
+                        +"linked candle corrections, missing-bar repair, linked filing repricing and HTTP explanation");
             }
         } finally {
             meters.close();
@@ -212,6 +233,15 @@ public final class PackagedIntelligenceFixture {
         long limit=System.nanoTime()+duration.toNanos();
         while (!done.getAsBoolean() && System.nanoTime()<limit) Thread.sleep(100);
         assertThat(done.getAsBoolean()).as(stage).isTrue();
+    }
+
+    private static void checkedSnapshotValue(tools.jackson.databind.JsonNode snapshot,String key,String unit,String expected) {
+        var result=java.util.stream.StreamSupport.stream(snapshot.path("measures").spliterator(),false)
+                .filter(node -> node.path("definition").path("key").asString().equals(key)).findFirst().orElseThrow();
+        assertThat(result.path("definition").path("unit").asString()).isEqualTo(unit);
+        assertThat(result.path("reason").isNull()).isTrue();
+        assertThat(result.path("value").decimalValue()).isCloseTo(new BigDecimal(expected),
+                org.assertj.core.data.Offset.offset(new BigDecimal("1e-10")));
     }
 
     private static void emit(FixtureBroker.Socket.Link link,Instant time,int cents) {

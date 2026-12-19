@@ -39,6 +39,12 @@ public enum TechnicalMetric {
     BOLLINGER_WIDTH("4 population SD/mean","fraction"), PRICE_Z_SCORE("(C-mean)/population SD","z-score"),
     REALIZED_VARIANCE("sum n squared adjacent intraday log returns","log-return^2/window"),
     REALIZED_VOLATILITY("sqrt(intraday realized variance)","log-return/specified-window"),
+    SESSION_REALIZED_VARIANCE("sum squared log returns from first bar open through final continuous-session close","log-return^2/session",DERIVED,"SNT04-3"),
+    SESSION_REALIZED_VOLATILITY("sqrt(complete session realized variance)","log-return/session",DERIVED,"SNT04-3"),
+    SAMPLE_RETURN_VARIANCE("sample variance of n adjacent log returns","log-return^2/sampling-period",DERIVED,"SNT04-3"),
+    POPULATION_RETURN_VARIANCE("population variance of n adjacent log returns","log-return^2/sampling-period",DERIVED,"SNT04-3"),
+    OVERNIGHT_RETURN_VARIANCE("sample variance of n daily log(open/previous close) returns","log-return^2/session",DERIVED,"SNT04-3"),
+    OPEN_CLOSE_RETURN_VARIANCE("sample variance of n daily log(close/open) returns","log-return^2/session",DERIVED,"SNT04-3"),
     SAMPLE_RETURN_VOLATILITY("sqrt(sample variance of n log returns)","log-return/sampling-period"),
     PARKINSON_VARIANCE("mean of log(H/L)^2/(4 ln 2)","log-return^2/period"),
     PARKINSON_VOLATILITY("sqrt(period Parkinson variance)","log-return/period"),
@@ -62,6 +68,13 @@ public enum TechnicalMetric {
     PROVIDER_AVERAGE_DISTANCE("last traded price/provider average-1","fraction",PROXY),
     BID("same snapshot best bid","INR/share",REPORTED), ASK("same snapshot best ask","INR/share",REPORTED),
     MIDPOINT("(bid+ask)/2","INR/share"), SPREAD("ask-bid","INR/share"), SPREAD_BPS("10000*(ask-bid)/mid","bps"),
+    SPREAD_FRACTION("(ask-bid)/mid","fraction",DERIVED,"SNT04-3"),
+    DISPLAYED_BID_SHARES("sum of positive validated displayed bid quantities","shares",REPORTED,"SNT04-3"),
+    DISPLAYED_ASK_SHARES("sum of positive validated displayed ask quantities","shares",REPORTED,"SNT04-3"),
+    DISPLAYED_BID_ORDERS("sum of validated displayed bid order counts","orders",REPORTED,"SNT04-3"),
+    DISPLAYED_ASK_ORDERS("sum of validated displayed ask order counts","orders",REPORTED,"SNT04-3"),
+    MICROPRICE_DIFFERENCE("weighted midpoint minus midpoint","INR/share",PROXY,"SNT04-3"),
+    LAST_TRADE_AGE("market cut minus conservative last-trade source upper bound","seconds",DIAGNOSTIC,"SNT04-3"),
     BID_LEVELS("valid positive displayed bid levels","levels",DIAGNOSTIC), ASK_LEVELS("valid positive displayed ask levels","levels",DIAGNOSTIC),
     IMBALANCE_ONE("(B1-A1)/(B1+A1)","fraction",PROXY), IMBALANCE_FIVE("(sum B-sum A)/(sum B+sum A)","fraction",PROXY),
     IMBALANCE_TOTAL("(reported total buy-total sell)/(total buy+total sell)","fraction",PROXY),
@@ -89,6 +102,10 @@ public enum TechnicalMetric {
     TechnicalMetric(String formula,String unit) { this(formula,unit,DERIVED); }
 
     TechnicalMetric(String formula,String unit,Nature nature) {
-        this.definition = new Definition(name().toLowerCase(java.util.Locale.ROOT),"SNT04-2",formula,unit,nature);
+        this(formula,unit,nature,"SNT04-2");
+    }
+
+    TechnicalMetric(String formula,String unit,Nature nature,String version) {
+        this.definition = new Definition(name().toLowerCase(java.util.Locale.ROOT),version,formula,unit,nature);
     }
 }
