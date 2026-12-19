@@ -1,6 +1,6 @@
 # Point in time and restatements
 
-Market and knowledge cutoffs are independent. With identical cutoffs a fixture result is eligible only when both source availability and durable post-commit witness are strictly before the cut. At the exact release or witness instant a record remains withheld. Period end, date-only publication and receipt alone cannot establish availability.
+Market and knowledge cutoffs are independent. With identical cutoffs a fixture result is eligible only when both source availability and durable post-commit witness are strictly before the cut. At the exact release or witness instant a record remains withheld. Period end, date-only publication and receipt alone cannot establish availability. Prepared valuation also requires a price witness strictly before the knowledge cutoff, matching the PostgreSQL quote selector.
 
 A later knowledge cutoff is labeled retrospective. A new revision may repair an already available fact for an earlier market cutoff if that fact had earlier qualified availability evidence. A field first disclosed after the market cutoff remains unavailable in that view. The filing timestamp remains attached to the correction. Retrospective outputs require a separate population from historical decisions. Exact point-in-time fixture results keep the original known fact.
 

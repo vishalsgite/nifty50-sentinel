@@ -116,7 +116,7 @@ final class ValuationMath {
     private static Reason priceReason(Price p,Cut cut,Duration max,Context context) {
         if(p==null)return MISSING_INPUT;
         if(p.issuer()==null||!p.issuer().equals(context.issuer())||p.listing()==null||p.security()==null||p.revision()==null
-                ||p.knownAt()==null||p.marketAt()==null||p.marketAt().isAfter(cut.market())||p.knownAt().isAfter(cut.knowledge())
+                ||p.knownAt()==null||p.marketAt()==null||p.marketAt().isAfter(cut.market())||!p.knownAt().isBefore(cut.knowledge())
                 ||p.knownAt().isBefore(p.marketAt())||positive(p.value())==null||!RAW_COMMON.equals(p.shareBasis()))return UNQUALIFIED_SOURCE;
         return Duration.between(p.marketAt(),cut.market()).compareTo(max)>0?STALE:null;
     }

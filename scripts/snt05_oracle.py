@@ -20,7 +20,19 @@ def oracle(i, price, sector):
     past_equity = dec(-600 if i % 11 == 0 else 4000 + i * 110 + 7 * 22)
     ttm_sales = sum(sales(q) for q in range(8, 12))
     industrial = sector not in ('BANK', 'LENDER', 'ASSET_MANAGER', 'INSURANCE')
-    ev = cap + dec(1500 + i * 150 + 250 + i * 6 + 15 + 45 + i - 200 - i - 20)
+    debt = dec(1765 + i * 156)
+    cash = dec(200 + i)
+    net_debt = debt - cash - 20
+    ev = cap + net_debt + 45 + i
+    inventory, receivable, payable = map(dec, (200 + i * 7, 200 + i * 8, 140 + i * 4))
+    current_assets, current_liabilities = map(dec, (1900 + i * 30, 650 + i * 2))
+    ttm_cost = dec(1300 + i * 10) * 4
+    inventory_days = 366 * inventory / ttm_cost
+    receivable_days = 366 * receivable / ttm_sales
+    payable_days = 366 * payable / (4 * (1500 + i * 10))
+    quarterly_cash = dec(600 + i * 8)
+    quarterly_fcf = quarterly_cash - (180 + i * 23)
+    credit = sector in ('BANK', 'LENDER')
     results = {
         'market_cap': cap,
         'free_float_market_cap': cap * dec(40 + i % 25) / 100,
@@ -40,10 +52,40 @@ def oracle(i, price, sector):
         'roa': 2 * earnings / (assets_begin + assets_end),
         'roe': 2 * earnings / (equity + past_equity) if equity > 0 else None,
         'net_profit_ttm_yoy': earnings / old_earnings - 1 if old_earnings > 0 else None,
+        'operating_cash_flow_yield': operating_cf / cap if i % 9 else None,
+        'peg_ttm_yoy': (cap / earnings) / (100 * (earnings / old_earnings - 1)) if earnings > old_earnings > 0 else None,
         'operating_revenue_qoq': sales(11) / sales(10) - 1,
         'operating_revenue_yoy': sales(11) / sales(7) - 1,
         'gross_margin': (sales(11) - (1300 + i * 10)) / sales(11) if industrial else None,
         'reported_gross_profit': None,
+        'dividend_payout': dec(30) / net(11) if net(11) > 0 else None,
+        'dividend_coverage': net(11) / dec(30) if net(11) > 0 else None,
+        'book_value_per_share': equity / (100 + i * 5),
+        'interest_bearing_debt': debt if industrial else None,
+        'net_debt': net_debt if industrial else None,
+        'working_capital': current_assets - current_liabilities if industrial else None,
+        'operating_working_capital': inventory + receivable - payable if industrial else None,
+        'current_ratio': current_assets / current_liabilities if industrial else None,
+        'quick_ratio': (cash + 20 + receivable) / current_liabilities if industrial else None,
+        'asset_turnover': 2 * ttm_sales / (assets_begin + assets_end) if industrial else None,
+        'debt_assets': debt / assets_end if industrial else None,
+        'debt_equity': debt / equity if industrial and equity > 0 else None,
+        'net_debt_ebitda': net_debt / (4 * (750 + i * 15)) if industrial else None,
+        'interest_cover': dec(630 + i * 11) / (150 + i * 2) if industrial else None,
+        'inventory_turnover': ttm_cost / inventory if industrial else None,
+        'inventory_days': inventory_days if industrial else None,
+        'receivable_days': receivable_days if industrial else None,
+        'payable_days': payable_days if industrial else None,
+        'cash_conversion_cycle': inventory_days + receivable_days - payable_days if industrial else None,
+        'free_cash_flow': quarterly_fcf if industrial else None,
+        'cfo_margin': quarterly_cash / sales(11) if industrial else None,
+        'fcf_margin': quarterly_fcf / sales(11) if industrial else None,
+        'cash_conversion': operating_cf / earnings if industrial and i % 9 and earnings > 0 else None,
+        'accrual_proxy': 2 * (earnings - operating_cf) / (assets_begin + assets_end) if industrial and i % 9 else None,
+        'gnpa_ratio': dec(35) / (2900 + i * 40) if credit else None,
+        'credit_deposit_ratio': dec(2900 + i * 40) / 100 if sector == 'BANK' else None,
+        'seconds_since_qualified_disclosure': dec(7200),
+        'selected_revised_fact_count': dec(0),
         'casa_ratio': D('0.3') if sector == 'BANK' else None,
         'net_interest_income': dec(250 + i * 6) if sector in ('BANK', 'LENDER') else None,
         'new_business_margin': dec(45 + i) / (200 + i) if sector == 'INSURANCE' else None,

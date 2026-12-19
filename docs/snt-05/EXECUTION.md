@@ -4,4 +4,4 @@ Local entry is SNT-04 `f1bb0dfaa955d1a886c7130878c82cbcc21c2cd5` with its execut
 
 The fixture scoring policy is exact normalized integer and currency-unit equality, 1e-12 absolute ratio error, and original amount reconciliation inside the sum of half-units of last reported place. Measure filing import and arithmetic separately from end-to-end visibility. Do not change the 250 ms live combined visibility gate.
 
-Fixture implementation and acceptance checkpoint complete. Results, performance, checksums and commands are under evidence/. The remaining external publication checkpoint is the owner decision on public visibility at GitHub and a verified Git fast-forward. SNT-06 has not started.
+Fixture implementation and acceptance checkpoint complete. Results, performance, checksums and commands are under evidence/. Publication paused at this checkpoint because the destination was public. The owner subsequently authorized the public audience. The [recovery report](../project/SNT_04_05_RECOVERY.md) records the verified continuation. SNT-06 has not started.

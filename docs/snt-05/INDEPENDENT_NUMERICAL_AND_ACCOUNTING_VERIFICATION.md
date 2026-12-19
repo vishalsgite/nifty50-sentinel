@@ -6,6 +6,8 @@ The oracle compared 892 numeric outputs across 50 issuers and verified 458 withh
 
 `FinancialPostgresIT` also verified four concurrent fixture workers, 50 admitted original filings, a successful replay, rollback and audit of an invalid filing, post-commit witness, before/equal/after disclosure cuts, restart, linked partial restatement and exact database identity counts. The original cut excludes a post-cut newly introduced fact. Revisions to facts already available at that market cutoff are confined to the retrospective view. `TechnicalLedgerIT` separately passes replay, correction and durable witness tests. [Database evidence](evidence/postgres.json)
 
+The recovery oracle expanded the independent expected results to capital efficiency, cash conversion, leverage, working capital, dividend coverage and additional bank and period diagnostics. It compared 1,914 numeric outputs and 936 withholdings across 57 definitions with the same tolerance. Maximum absolute error was below 8.017e-33 and maximum relative error outside near zero was below 1.112e-31. The prior oracle report remains available. [Recovery oracle](evidence/resume-oracle.json)
+
 ## Reproduction
 
 - Run `mvn -B -ntp -o clean verify` with the repository’s Java 21 toolchain. Run `python scripts/snt05_oracle.py` in the same checkout.

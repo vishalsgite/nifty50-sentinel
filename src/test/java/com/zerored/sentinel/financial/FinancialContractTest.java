@@ -63,6 +63,22 @@ class FinancialContractTest {
         assertThat(metric(bankResult,"casa_ratio").value()).isEqualByComparingTo("0.3");
     }
 
+    @Test void preparedValuationRequiresPriceWitnessStrictlyBeforeKnowledgeCut() {
+        var issuer = context(4, INDUSTRIAL);
+        var original = price(issuer, 80);
+        var boundaryPrice = new Price(original.listing(), original.security(), original.issuer(), original.value(),
+                original.marketAt(), CUT, original.shareBasis(), original.revision());
+        var periods = new FinancialPeriods(corpus(issuer, 4), issuer);
+        var exact = FinancialMath.prepare(periods, END, FinancialPeriods.Target.QUARTER, new Cut(CUT, CUT));
+        var later = FinancialMath.prepare(periods, END, FinancialPeriods.Target.QUARTER, new Cut(CUT, CUT.plusNanos(1000)));
+
+        var withheld = metric(exact.evaluate(boundaryPrice, Duration.ofSeconds(10), List.of()), "market_cap");
+        assertThat(withheld.value()).isNull();
+        assertThat(withheld.reason()).isEqualTo(Measures.Reason.UNQUALIFIED_SOURCE);
+        assertThat(metric(later.evaluate(boundaryPrice, Duration.ofSeconds(10), List.of()), "market_cap").value())
+                .isEqualByComparingTo("9600");
+    }
+
     @Test void sharesRespectKnownCorporateActionsAndWithholdComplexSuccessions() {
         var c=context(4,INDUSTRIAL);
         var p=price(c,80);

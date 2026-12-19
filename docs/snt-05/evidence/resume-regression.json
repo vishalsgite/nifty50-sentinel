@@ -1,0 +1,40 @@
+{
+  "recoveredTechnicalCommit": "f1bb0dfaa955d1a886c7130878c82cbcc21c2cd5",
+  "recoveredFinancialCommit": "afc368b5e1957b9a0087e668dc04986b68edb46f",
+  "java": 21,
+  "runs": [
+    {
+      "command": "mvn -B -ntp -o clean verify",
+      "tests": 102,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "command": "mvn -B -ntp -o -Ppostgres-it -Dtest=TechnicalLedgerIT,FinancialPostgresIT test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "database": "Dedicated loopback PostgreSQL 17.0",
+      "migrationVersionsApplied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "applicationRestart": true
+    },
+    {
+      "command": "python scripts/snt05_oracle.py",
+      "definitions": 57,
+      "numericalComparisons": 1914,
+      "withholdingComparisons": 936,
+      "failures": 0
+    }
+  ],
+  "scope": "Synthetic data only. No original Docker volume or Kafka log verification."
+}
