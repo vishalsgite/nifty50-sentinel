@@ -72,15 +72,21 @@ class MarketCapacityIT {
                 }
             }
             long startDrain=System.nanoTime();
-            var unfinished=workDispositions(rig);
-            while (unfinished.get("ready")+unfinished.get("leased")>0
-                    && System.nanoTime()-startDrain<TimeUnit.SECONDS.toNanos(12)) {
-                Thread.sleep(250);
+            Map<String,Long> unfinished;
+            Map<String,Long> pendingSources;
+            int quietSamples=0;
+            do {
                 unfinished=workDispositions(rig);
-            }
+                pendingSources=pendingSources(rig);
+                boolean pending=unfinished.get("ready")+unfinished.get("leased")>0
+                        ||pendingSources.values().stream().anyMatch(count -> count>0);
+                quietSamples=pending?0:quietSamples+1;
+                if (quietSamples==2) break;
+                Thread.sleep(250);
+            } while (System.nanoTime()-startDrain<TimeUnit.SECONDS.toNanos(12));
             System.out.println("SNT04RC DRAIN "+ReferenceFormat.mapper().writeValueAsString(Map.of(
                     "mode",mode,"elapsedMs",TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-startDrain),
-                    "dispositions",unfinished)));
+                    "dispositions",unfinished,"pendingSources",pendingSources,"quietSamples",quietSamples)));
         }
         assertThat(failedRates).as("matched workload rates with incomplete reconciliation").isEmpty();
     }
@@ -340,6 +346,37 @@ class MarketCapacityIT {
         var collectors = ManagementFactory.getGarbageCollectorMXBeans();
         return new Resource(os.getProcessCpuTime(),collectors.stream().mapToLong(g->Math.max(0,g.getCollectionCount())).sum(),
                 collectors.stream().mapToLong(g->Math.max(0,g.getCollectionTime())).sum());
+    }
+
+    private static Map<String,Long> pendingSources(MarketQaSupport rig) {
+        return rig.jdbc.queryForObject("""
+                WITH active AS (SELECT kind FROM %1$s.calculation_dispatch_grant WHERE until_at>clock_timestamp())
+                SELECT
+                    (SELECT count(*) FROM %1$s.market_outbox
+                        WHERE scope='SYNTHETIC' AND durable_seen_at IS NOT NULL AND NOT live_calculation_checked
+                          AND EXISTS(SELECT 1 FROM active WHERE kind='LIVE')) AS live_pending,
+                    (SELECT count(*) FROM %1$s.market_outbox
+                        WHERE scope='SYNTHETIC' AND durable_seen_at IS NOT NULL AND NOT price_calculation_checked
+                          AND EXISTS(SELECT 1 FROM active WHERE kind='PRICE')) AS price_pending,
+                    (SELECT count(*) FROM %1$s.history_result r
+                        WHERE disposition='COMPLETE' AND calculation_enqueued_at IS NULL AND retain_until>clock_timestamp()
+                          AND EXISTS(SELECT 1 FROM active WHERE kind='HISTORY')
+                          AND EXISTS(SELECT 1 FROM %1$s.history_revision v
+                            JOIN %1$s.reference_edition e ON e.id=v.reference_edition WHERE v.result_id=r.window_id
+                              AND v.provider='kite-fixture' AND v.basis='UNADJUSTED' AND e.scope='SYNTHETIC'
+                              AND (e.approved_until IS NULL OR e.approved_until>clock_timestamp()))) AS history_pending,
+                    (SELECT count(*) FROM %1$s.history_window WHERE state<>'DONE' AND available_at<=clock_timestamp()
+                          AND EXISTS(SELECT 1 FROM active WHERE kind='HISTORY')) AS historical_intake,
+                    (SELECT count(*) FROM %1$s.financial_filing
+                        WHERE source='synthetic-capacity' AND calculation_enqueued_at IS NULL
+                          AND available_upper<=clock_timestamp() AND retain_until>clock_timestamp()
+                          AND EXISTS(SELECT 1 FROM active WHERE kind='FINANCIAL')) AS filing_pending,
+                    (SELECT count(*) FROM %1$s.calculation_revision
+                        WHERE known_at IS NULL AND publication_abandoned_at IS NULL AND retain_until>clock_timestamp()) AS unwitnessed
+                """.formatted(rig.schema),(rs,i)->Map.of("live",rs.getLong("live_pending"),
+                "price",rs.getLong("price_pending"),"history",rs.getLong("history_pending"),
+                "historyIntake",rs.getLong("historical_intake"),"financial",rs.getLong("filing_pending"),
+                "unwitnessed",rs.getLong("unwitnessed")));
     }
 
     private static Map<String,Long> workDispositions(MarketQaSupport rig) {
