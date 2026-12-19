@@ -217,6 +217,10 @@ class HistoryPostgresIT {
 
     @Test
     void versionedHttpWorkerFencesClaimsAndReadsCorrectionsAtStrictCut() throws Exception {
+        var automatic=Boolean.getBoolean("sentinel.fixture.verify-history-calculations");
+        if (automatic) {
+            assertThat(jdbc.update("DELETE FROM "+SCHEMA+".calculation_dispatch_grant WHERE kind='HISTORY'")).isOne();
+        }
         var plan = plan(Mode.FULL,Set.of(retained),Set.of(Interval.FIVE_MINUTES),1,30);
         var raw = ReferenceFormat.mapper().writeValueAsString(plan);
         assertThat(request("/jobs","POST",READER,raw).statusCode()).isEqualTo(401);
@@ -258,8 +262,18 @@ class HistoryPostgresIT {
         assertThat(equal.statusCode()).isEqualTo(200);
         assertThat(ReferenceFormat.mapper().readTree(equal.body()).path("data")).hasSize(2);
 
-        var automatic=Boolean.getBoolean("sentinel.fixture.verify-history-calculations");
-        if (automatic) awaitTechnicalReturn("0.01",false);
+        if (automatic) {
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".calculation_work WHERE kind='HISTORY'",
+                    Integer.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".history_result WHERE witnessed_at IS NOT NULL"
+                    +" AND calculation_enqueued_at IS NULL",Integer.class)).isOne();
+            jdbc.update("INSERT INTO "+SCHEMA+".calculation_dispatch_grant VALUES ('HISTORY',?,1)",
+                    store.databaseNow().plusSeconds(600).atOffset(java.time.ZoneOffset.UTC));
+            awaitTechnicalReturn("0.01",false);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM "+SCHEMA+".history_result WHERE calculation_enqueued_at IS NOT NULL",
+                    Integer.class)).isOne();
+            System.out.println("CLOSURE historical startup reconciliation recovered one exact witnessed result");
+        }
         var repair = plan(Mode.REPAIR,Set.of(retained),Set.of(Interval.FIVE_MINUTES),1,30);
         store.submit(repair,planner.plan(repair),20_000,store.databaseNow().plusSeconds(600));
         assertThat(store.status(repair.id()).done()).isOne();

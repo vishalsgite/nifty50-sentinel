@@ -121,6 +121,18 @@ class CalculationClosureIT {
             assertThat(ledger.read("technical",subject,TECHNICAL,cut,ledger.databaseNow()).id()).isEqualTo(successor);
             assertThat(fixture.jdbc.queryForObject("SELECT predecessor FROM "+fixture.table("calculation_revision")+" WHERE id=?",
                     UUID.class,successor)).isEqualTo(original);
+            var changed=ledger.databaseNow();
+            var revised=ledger.appendOperational(new CalculationLedger.Draft("technical",subject,TECHNICAL,cut,changed,
+                    List.of(current.source().toString()),Map.of("value",2),null,current.retainUntil()),current);
+            assertThat(revised).isNotEqualTo(successor);
+            assertThat(ledger.witness("technical")).isOne();
+            var earlier=ledger.databaseNow();
+            assertThat(ledger.read("technical",subject,TECHNICAL,cut,earlier).id()).isEqualTo(revised);
+            ledger.invalidate("technical",subject,target,ledger.databaseNow(),current);
+            assertThat(ledger.read("technical",subject,TECHNICAL,cut,ledger.databaseNow())).isNull();
+            assertThat(ledger.read("technical",subject,TECHNICAL,cut,earlier).id()).isEqualTo(revised);
+            assertThatThrownBy(() -> ledger.impacted("technical","live/MINUTE/2026-01-01T00:00:00Z/1",10))
+                    .isInstanceOf(IllegalArgumentException.class);
         }
     }
 
