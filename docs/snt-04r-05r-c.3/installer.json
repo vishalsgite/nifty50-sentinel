@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "migrations": [
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "scope": "SYNTHETIC",
+  "previousPhase": "../snt-04r-05r-c.2/installer.json",
+  "configuration": {
+    "sentinel.calculations.incremental-live": {
+      "default": true,
+      "requires": "automatic synthetic technical calculation",
+      "restart": true
+    },
+    "sentinel.financial.prepared-entries": {
+      "default": 128,
+      "min": 0,
+      "max": 256,
+      "maxFactsPerEntry": 512,
+      "restart": true
+    },
+    "sentinel.technical.benchmark-source": {
+      "default": null,
+      "requires": "configured synthetic source identifier",
+      "restart": true
+    },
+    "sentinel.technical.benchmark-authority": {
+      "default": null,
+      "requires": "fixture alignment authority UUID",
+      "restart": true
+    }
+  },
+  "metrics": [
+    "sentinel.technical.checkpoint",
+    "sentinel.technical.checkpoint.bars",
+    "sentinel.technical.checkpoint.age",
+    "sentinel.technical.checkpoint.restore",
+    "sentinel.financial.prepared",
+    "sentinel.financial.prepared.selection",
+    "sentinel.financial.prepared.fundamentals",
+    "sentinel.financial.prepared.repricing"
+  ]
+}

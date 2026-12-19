@@ -2,6 +2,7 @@
 
 | Concern | Design reference |
 | --- | --- |
+| C.3 technical and financial state | [LIVE checkpoint](../snt-04r-05r-c.3/TECHNICAL_STATE_AND_RECOVERY.md) and [PRICE reuse](../snt-04r-05r-c.3/PREPARED_FINANCIAL_STATE.md) |
 | C.2 analytical execution lanes and grant-instance witnessing | [Operational execution](../snt-04r-05r-c.2/OPERATIONAL_EXECUTION_ARCHITECTURE.md) |
 | SNT-02R packaged activation and operations | [Owner-bound startup, environment and fencing](../snt-02r/ACTIVATION_AND_INSTALLER.md) · [Recovery, candles and evidence](../snt-02r/VERIFICATION.md) |
 | SNT-02 independent acquisition architecture | [Gateway, journal and publication](../snt-02/ARCHITECTURE.md) · [Market and candle contracts](../snt-02/MARKET_CONTRACTS.md) |

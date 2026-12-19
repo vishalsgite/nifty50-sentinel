@@ -1,0 +1,2120 @@
+{
+  "reviewedBaseline": "5e3f46346e4520d2baf61ab6260a41097a408ad0",
+  "technicalCheckpointSource": "b9d30eeb34fd7bf8ffe69466570758b1d709b426",
+  "technicalCheckpointSha256": "aa3593c7d20aa9af4311dc7abfb157c1189cc36d49e9687b978d0a8e698027d0",
+  "preparedCheckpointSource": "bdfd4d9677c24adafc2bfa95866d1182bde76b83",
+  "finalSealedSource": "5ddfcbd857cbd5fcd6489735977df67b0d799d69",
+  "finalSealedSha256": "20ad4c8ee0236d66ff144b9ac2ddcf53e1e84567cf87da17966357f3e6483541",
+  "preservedEvidenceFiles": 50,
+  "baselinePublicationReproduction": {
+    "familyWitnessCount": 256,
+    "outstandingReplacementWork": 0,
+    "expectedReplacementWork": 1
+  },
+  "technicalCheckpointStage": {
+    "suite": [
+      {
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "decision": [
+      {
+        "marketCut": "2026-12-19T08:21:12Z",
+        "readKnowledgeCut": "2026-12-19T08:21:14.733705Z",
+        "expected": 50,
+        "witnessed": 50,
+        "numericBookSpread": 50,
+        "withheldOpenReturnWarmup": 0,
+        "terminal": 0,
+        "incomplete": 0,
+        "warmSources": 250,
+        "numericOpenReturn": 50,
+        "numericPriorCloseReturn": 50,
+        "numericOpeningGap": 50,
+        "laterThan150msFromCut": 47,
+        "archiveSamples": 50,
+        "http": 200,
+        "sqlSources": 300,
+        "kafkaSources": 300,
+        "maxima": {
+          "calculation_and_persistence_ms": 35.406,
+          "explanation_http_ms": 54.9249,
+          "freeze_to_result_ms": 29.466,
+          "market_to_complete_witness_ms": 2688.281,
+          "obligation_ms": 63.315,
+          "pre_freeze_ms": 13.414,
+          "queue_ms": 2654.073,
+          "result_to_witness_ms": 8.516,
+          "source_to_kafka_ms": 85.776,
+          "sql_ms": 39.806
+        },
+        "technicalCheckpoints": {
+          "fullReplayBars": 250,
+          "currentMinuteCheckpoints": 50,
+          "hits": 200,
+          "suffixBars": 200
+        },
+        "technicalComponents": {
+          "assembly": {
+            "samples": 300,
+            "maxMs": 82.303,
+            "meanMs": 14.342404333333334
+          },
+          "candle-rebuild": {
+            "samples": 300,
+            "maxMs": 45.9098,
+            "meanMs": 9.019276
+          },
+          "mathematics": {
+            "samples": 300,
+            "maxMs": 11.5753,
+            "meanMs": 0.15757633333333335
+          },
+          "result-publication": {
+            "samples": 300,
+            "maxMs": 69.8728,
+            "meanMs": 15.951398333333334
+          }
+        }
+      }
+    ],
+    "correction": [
+      {
+        "explanationUnderContention": 429,
+        "expectedLiveSuccessors": 3,
+        "correctionMs": 755.3466,
+        "withdrawalReadWitnessMs": 29.3538
+      }
+    ]
+  },
+  "finalSuites": [
+    {
+      "tests": 121,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "cleanVerify": [
+    {
+      "tests": 121,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "unchangedVerifyRepeat": [
+    {
+      "tests": 121,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "decisions": [
+    {
+      "marketCut": "2026-12-19T08:43:23Z",
+      "readKnowledgeCut": "2026-12-19T08:43:27.265226Z",
+      "expected": 50,
+      "witnessed": 50,
+      "numericBookSpread": 50,
+      "withheldOpenReturnWarmup": 0,
+      "terminal": 0,
+      "incomplete": 0,
+      "warmSources": 250,
+      "numericOpenReturn": 50,
+      "numericPriorCloseReturn": 50,
+      "numericOpeningGap": 50,
+      "laterThan150msFromCut": 49,
+      "archiveSamples": 50,
+      "http": 200,
+      "sqlSources": 300,
+      "kafkaSources": 300,
+      "maxima": {
+        "calculation_and_persistence_ms": 76.837,
+        "explanation_http_ms": 94.5511,
+        "freeze_to_result_ms": 65.013,
+        "market_to_complete_witness_ms": 4217.417,
+        "obligation_ms": 12.093,
+        "pre_freeze_ms": 34.437,
+        "queue_ms": 4126.038,
+        "result_to_witness_ms": 18.339,
+        "source_to_kafka_ms": 97.979,
+        "sql_ms": 53.147
+      },
+      "technicalCheckpoints": {
+        "fullReplayBars": 250,
+        "suffixBars": 200,
+        "hits": 200,
+        "currentMinuteCheckpoints": 50
+      },
+      "technicalComponents": {
+        "assembly": {
+          "maxMs": 94.0861,
+          "samples": 300,
+          "meanMs": 24.78781366666667
+        },
+        "candle-rebuild": {
+          "maxMs": 76.9563,
+          "samples": 300,
+          "meanMs": 14.730504999999999
+        },
+        "mathematics": {
+          "maxMs": 19.2059,
+          "samples": 300,
+          "meanMs": 0.256322
+        },
+        "result-publication": {
+          "maxMs": 164.4465,
+          "samples": 300,
+          "meanMs": 26.939068333333335
+        }
+      }
+    }
+  ],
+  "benchmark": [
+    {
+      "afterWithdrawalWithheld": 1,
+      "numericComparisons": 1,
+      "beforeReceiptWithheld": 1,
+      "earlierViewPreserved": 1
+    }
+  ],
+  "preparedReuse": [
+    {
+      "hits": 49.0,
+      "reconciledMarketSources": 152,
+      "invalidations": 1.0,
+      "misses": 51.0
+    }
+  ],
+  "corrections": [
+    {
+      "expectedLiveSuccessors": 3,
+      "explanationUnderContention": 429,
+      "withdrawalReadWitnessMs": 24.1992,
+      "correctionMs": 1303.3817
+    }
+  ],
+  "technicalOracles": [
+    {
+      "comparisons": 18120,
+      "windows": 105,
+      "maxRelativeOutsideNearZero": 2.2848702172336515e-09,
+      "withheld": 45,
+      "maxAbsolute": 1.028865881380625e-11
+    },
+    {
+      "maxAbsolute": 1.8189894035458565e-12,
+      "comparisons": 324,
+      "windows": 12
+    },
+    {
+      "maxAbsolute": 4.440892098500626e-16,
+      "alignedNumericChecks": 3,
+      "withholdingChecks": 4
+    }
+  ],
+  "financialOracle": {
+    "decimalPrecision": 60,
+    "absoluteTolerance": "1E-12",
+    "nearZeroUsesAbsoluteTolerance": true,
+    "numericComparisons": 5027,
+    "withholdingComparisons": 2423,
+    "metadataComparisons": 7450,
+    "maximumAbsoluteError": "8.01654846335697399527186762E-33",
+    "maximumRelativeErrorOutsideNearZero": "3.31471604938271604938271605426469135802469135802469135786287E-29",
+    "definitionCount": 149
+  },
+  "capacity": [
+    {
+      "profile": "technical-financial-history",
+      "trials": [
+        {
+          "unseenKafkaIds": 0,
+          "drainMs": 105,
+          "milliseconds": {
+            "receiveToBoth": {
+              "p95": 308.3899,
+              "n": 21924,
+              "p50": 106.1547,
+              "p99": 497.4848,
+              "missingStage": 0,
+              "max": 875.0823
+            },
+            "sqlTransaction": {
+              "p95": 83.9018,
+              "n": 21924,
+              "p50": 23.9193,
+              "p99": 141.5106,
+              "missingStage": 0,
+              "max": 204.9612
+            },
+            "receiveToSql": {
+              "p95": 146.6192,
+              "n": 21924,
+              "p50": 52.3557,
+              "p99": 237.8467,
+              "missingStage": 0,
+              "max": 448.1781
+            },
+            "sqlToKafkaAck": {
+              "p95": 126.9925,
+              "n": 21924,
+              "p50": 37.3272,
+              "p99": 227.5778,
+              "missingStage": 0,
+              "max": 467.1986
+            },
+            "receiveToIndependentBoth": {
+              "p95": 308.3899,
+              "n": 21924,
+              "p50": 106.1547,
+              "p99": 497.4848,
+              "missingStage": 0,
+              "max": 875.0823
+            },
+            "receiveToNormalizeStart": {
+              "p95": 54.5875,
+              "n": 23750,
+              "p50": 11.7089,
+              "p99": 101.8993,
+              "missingStage": 0,
+              "max": 301.6476
+            },
+            "normalize": {
+              "p95": 0.31,
+              "n": 23750,
+              "p50": 0.0864,
+              "p99": 0.6255,
+              "missingStage": 0,
+              "max": 20.2418
+            },
+            "normalizeToSqlStart": {
+              "p95": 25.9364,
+              "n": 23750,
+              "p50": 15.2189,
+              "p99": 27.0192,
+              "missingStage": 0,
+              "max": 48.7078
+            },
+            "scheduledToEmit": {
+              "p95": 29.9765,
+              "n": 23750,
+              "p50": 14.0244,
+              "p99": 35.0777,
+              "missingStage": 0,
+              "max": 45.9962
+            },
+            "emitToReceive": {
+              "p95": 0.0063,
+              "n": 23750,
+              "p50": 0.002,
+              "p99": 0.0239,
+              "missingStage": 0,
+              "max": 0.2524
+            },
+            "offeredToReceive": {
+              "p95": 29.978,
+              "n": 23750,
+              "p50": 14.0266,
+              "p99": 35.0856,
+              "missingStage": 0,
+              "max": 45.9984
+            },
+            "receiveToKafkaObserver": {
+              "p95": 274.0135,
+              "n": 21924,
+              "p50": 94.8942,
+              "p99": 452.8599,
+              "missingStage": 0,
+              "max": 822.2497
+            }
+          },
+          "unreconciled": 0,
+          "terminalIntakeBacklog": 0,
+          "rejected": 0,
+          "actualOfferedPerSec": 250,
+          "packetsPresentedToIntake": 23750,
+          "sourceLagSeconds": 920,
+          "mode": "technical-financial-history",
+          "seconds": 95,
+          "gcMs": 696,
+          "heapPeakMiB": 128,
+          "rate": 250,
+          "offered": 23750,
+          "scheduledDuplicates": 1826,
+          "peakDurablePublicationBacklog": 181,
+          "retryBatches": 0,
+          "missing": 0,
+          "witnessedCalculationRevisions": [
+            {
+              "family": "fundamental",
+              "revisions": 1222,
+              "subjects": 50
+            },
+            {
+              "family": "technical",
+              "revisions": 644,
+              "subjects": 50
+            }
+          ],
+          "controlErrors": 0,
+          "duplicates": 1826,
+          "gatewayWithheldFrames": 0,
+          "decodedWithScheduledCoordinate": 23750,
+          "gcCount": 205,
+          "gatewayUnqueuedFrames": 0,
+          "accepted": 21924,
+          "received": 23750,
+          "extraPhysicalKafka": 0,
+          "terminalPublicationBacklog": 0,
+          "historyRevisions": 100,
+          "terminalCalculationWork": 0,
+          "peakQueuedFrames": 20,
+          "activeCalculationWork": 95,
+          "sqlObservationRelationDeltaBytes": 0,
+          "rejectionReasons": [],
+          "kafkaTopicLogBytes": 55253322,
+          "workDispositions": {
+            "leased": 2,
+            "ready": 93,
+            "future": 0,
+            "terminal": 0
+          },
+          "processCpuMs": 108906
+        },
+        {
+          "unseenKafkaIds": 0,
+          "drainMs": 140,
+          "milliseconds": {
+            "receiveToBoth": {
+              "p95": 2276.0822,
+              "n": 3693,
+              "p50": 1562.979,
+              "p99": 2323.3091,
+              "missingStage": 0,
+              "max": 2352.5426
+            },
+            "sqlTransaction": {
+              "p95": 455.9133,
+              "n": 3693,
+              "p50": 109.1405,
+              "p99": 847.4332,
+              "missingStage": 0,
+              "max": 847.4332
+            },
+            "receiveToSql": {
+              "p95": 1317.7947,
+              "n": 3693,
+              "p50": 214.9838,
+              "p99": 1460.6086,
+              "missingStage": 0,
+              "max": 1525.9162
+            },
+            "sqlToKafkaAck": {
+              "p95": 1445.08,
+              "n": 3693,
+              "p50": 908.2203,
+              "p99": 1542.9628,
+              "missingStage": 0,
+              "max": 1550.4117
+            },
+            "receiveToIndependentBoth": {
+              "p95": 2276.0822,
+              "n": 3693,
+              "p50": 1562.979,
+              "p99": 2323.3091,
+              "missingStage": 0,
+              "max": 2352.5426
+            },
+            "receiveToNormalizeStart": {
+              "p95": 1076.5601,
+              "n": 4000,
+              "p50": 83.169,
+              "p99": 1207.795,
+              "missingStage": 0,
+              "max": 1264.1068
+            },
+            "normalize": {
+              "p95": 0.1945,
+              "n": 4000,
+              "p50": 0.0467,
+              "p99": 0.3973,
+              "missingStage": 0,
+              "max": 4.0253
+            },
+            "normalizeToSqlStart": {
+              "p95": 24.8501,
+              "n": 4000,
+              "p50": 11.8905,
+              "p99": 27.1461,
+              "missingStage": 0,
+              "max": 127.4337
+            },
+            "scheduledToEmit": {
+              "p95": 24.4213,
+              "n": 4000,
+              "p50": 12.1294,
+              "p99": 96.3657,
+              "missingStage": 0,
+              "max": 176.1672
+            },
+            "emitToReceive": {
+              "p95": 0.0053,
+              "n": 4000,
+              "p50": 0.0016,
+              "p99": 0.0372,
+              "missingStage": 0,
+              "max": 0.4902
+            },
+            "offeredToReceive": {
+              "p95": 24.4232,
+              "n": 4000,
+              "p50": 12.135,
+              "p99": 96.3663,
+              "missingStage": 0,
+              "max": 176.1726
+            },
+            "receiveToKafkaObserver": {
+              "p95": 2195.676,
+              "n": 3693,
+              "p50": 1425.7403,
+              "p99": 2236.9639,
+              "missingStage": 0,
+              "max": 2271.3026
+            }
+          },
+          "unreconciled": 0,
+          "terminalIntakeBacklog": 0,
+          "rejected": 0,
+          "actualOfferedPerSec": 499,
+          "packetsPresentedToIntake": 4000,
+          "sourceLagSeconds": 920,
+          "mode": "technical-financial-history",
+          "seconds": 8,
+          "gcMs": 46,
+          "heapPeakMiB": 127,
+          "rate": 500,
+          "offered": 4000,
+          "scheduledDuplicates": 307,
+          "peakDurablePublicationBacklog": 1007,
+          "retryBatches": 0,
+          "missing": 0,
+          "witnessedCalculationRevisions": [
+            {
+              "family": "fundamental",
+              "revisions": 1308,
+              "subjects": 50
+            },
+            {
+              "family": "technical",
+              "revisions": 735,
+              "subjects": 50
+            }
+          ],
+          "controlErrors": 0,
+          "duplicates": 307,
+          "gatewayWithheldFrames": 0,
+          "decodedWithScheduledCoordinate": 4000,
+          "gcCount": 8,
+          "gatewayUnqueuedFrames": 0,
+          "accepted": 3693,
+          "received": 4000,
+          "extraPhysicalKafka": 0,
+          "terminalPublicationBacklog": 0,
+          "historyRevisions": 124,
+          "terminalCalculationWork": 0,
+          "peakQueuedFrames": 159,
+          "activeCalculationWork": 192,
+          "sqlObservationRelationDeltaBytes": 0,
+          "rejectionReasons": [],
+          "kafkaTopicLogBytes": 9323036,
+          "workDispositions": {
+            "leased": 2,
+            "ready": 190,
+            "future": 0,
+            "terminal": 0
+          },
+          "processCpuMs": 9609
+        }
+      ],
+      "drain": [
+        {
+          "elapsedMs": 12127,
+          "dispositions": {
+            "leased": 1,
+            "ready": 42,
+            "future": 0,
+            "terminal": 0
+          },
+          "quietSamples": 0,
+          "analyticalState": {
+            "sentinel.technical.checkpoint/initialize": 715.0,
+            "sentinel.financial.prepared/miss": 50.0,
+            "sentinel.technical.checkpoint.bars/suffix": 76.0,
+            "sentinel.financial.prepared/hit": 1169.0,
+            "sentinel.technical.checkpoint.bars/full": 930.0,
+            "sentinel.technical.checkpoint/hit": 76.0,
+            "sentinel.technical.checkpoint/rebuild": 1.0
+          },
+          "mode": "technical-financial-history",
+          "pendingSources": {
+            "unwitnessed": 0,
+            "live": 0,
+            "historyIntake": 15,
+            "financial": 0,
+            "history": 0,
+            "price": 0
+          }
+        }
+      ],
+      "failedRates": []
+    },
+    {
+      "profile": "full-extended",
+      "trials": [
+        {
+          "unseenKafkaIds": 0,
+          "drainMs": 220,
+          "milliseconds": {
+            "receiveToBoth": {
+              "missingStage": 0,
+              "p99": 869.0976,
+              "p50": 123.906,
+              "n": 34616,
+              "p95": 445.4994,
+              "max": 1346.0384
+            },
+            "sqlTransaction": {
+              "missingStage": 0,
+              "p99": 306.2949,
+              "p50": 29.8486,
+              "n": 34616,
+              "p95": 117.0412,
+              "max": 441.8128
+            },
+            "receiveToSql": {
+              "missingStage": 0,
+              "p99": 470.1277,
+              "p50": 63.8603,
+              "n": 34616,
+              "p95": 202.7178,
+              "max": 792.8702
+            },
+            "sqlToKafkaAck": {
+              "missingStage": 0,
+              "p99": 350.4662,
+              "p50": 39.0643,
+              "n": 34616,
+              "p95": 171.5178,
+              "max": 748.9123
+            },
+            "receiveToIndependentBoth": {
+              "missingStage": 0,
+              "p99": 869.0976,
+              "p50": 123.906,
+              "n": 34616,
+              "p95": 445.4994,
+              "max": 1346.0384
+            },
+            "receiveToNormalizeStart": {
+              "missingStage": 0,
+              "p99": 194.9473,
+              "p50": 14.0982,
+              "n": 37500,
+              "p95": 74.9581,
+              "max": 428.6066
+            },
+            "normalize": {
+              "missingStage": 0,
+              "p99": 0.5806,
+              "p50": 0.0925,
+              "n": 37500,
+              "p95": 0.2675,
+              "max": 15.4854
+            },
+            "normalizeToSqlStart": {
+              "missingStage": 0,
+              "p99": 26.8969,
+              "p50": 15.6296,
+              "n": 37500,
+              "p95": 25.8809,
+              "max": 40.7558
+            },
+            "scheduledToEmit": {
+              "missingStage": 0,
+              "p99": 35.6177,
+              "p50": 14.278,
+              "n": 37500,
+              "p95": 30.1894,
+              "max": 103.8305
+            },
+            "emitToReceive": {
+              "missingStage": 0,
+              "p99": 0.0344,
+              "p50": 0.002,
+              "n": 37500,
+              "p95": 0.0066,
+              "max": 2.4699
+            },
+            "offeredToReceive": {
+              "missingStage": 0,
+              "p99": 35.6191,
+              "p50": 14.2816,
+              "n": 37500,
+              "p95": 30.1942,
+              "max": 103.8324
+            },
+            "receiveToKafkaObserver": {
+              "missingStage": 0,
+              "p99": 796.6772,
+              "p50": 106.7321,
+              "n": 34616,
+              "p95": 370.1245,
+              "max": 1273.6227
+            }
+          },
+          "unreconciled": 0,
+          "terminalIntakeBacklog": 0,
+          "rejected": 0,
+          "actualOfferedPerSec": 250,
+          "packetsPresentedToIntake": 37500,
+          "sourceLagSeconds": 920,
+          "mode": "technical-financial-history",
+          "seconds": 150,
+          "gcMs": 1528,
+          "heapPeakMiB": 120,
+          "rate": 250,
+          "offered": 37500,
+          "scheduledDuplicates": 2884,
+          "peakDurablePublicationBacklog": 263,
+          "retryBatches": 0,
+          "missing": 0,
+          "witnessedCalculationRevisions": [
+            {
+              "family": "fundamental",
+              "revisions": 1556,
+              "subjects": 50
+            },
+            {
+              "family": "technical",
+              "revisions": 753,
+              "subjects": 50
+            }
+          ],
+          "controlErrors": 0,
+          "duplicates": 2884,
+          "gatewayWithheldFrames": 0,
+          "decodedWithScheduledCoordinate": 37500,
+          "gcCount": 390,
+          "gatewayUnqueuedFrames": 0,
+          "accepted": 34616,
+          "received": 37500,
+          "extraPhysicalKafka": 0,
+          "terminalPublicationBacklog": 0,
+          "historyRevisions": 100,
+          "terminalCalculationWork": 0,
+          "peakQueuedFrames": 28,
+          "activeCalculationWork": 94,
+          "sqlObservationRelationDeltaBytes": 0,
+          "rejectionReasons": [],
+          "kafkaTopicLogBytes": 87046768,
+          "workDispositions": {
+            "ready": 91,
+            "leased": 2,
+            "terminal": 0,
+            "future": 0
+          },
+          "processCpuMs": 163828
+        }
+      ],
+      "drain": [
+        {
+          "quietSamples": 2,
+          "dispositions": {
+            "ready": 0,
+            "leased": 0,
+            "terminal": 0,
+            "future": 0
+          },
+          "elapsedMs": 11505,
+          "pendingSources": {
+            "financial": 0,
+            "historyIntake": 0,
+            "live": 0,
+            "unwitnessed": 0,
+            "price": 0,
+            "history": 0
+          },
+          "mode": "technical-financial-history",
+          "analyticalState": {
+            "sentinel.technical.checkpoint.bars/suffix": 51.0,
+            "sentinel.technical.checkpoint/initialize": 823.0,
+            "sentinel.technical.checkpoint/hit": 51.0,
+            "sentinel.financial.prepared/hit": 1435.0,
+            "sentinel.technical.checkpoint.bars/full": 1489.0,
+            "sentinel.financial.prepared/miss": 50.0
+          }
+        }
+      ],
+      "failedRates": []
+    },
+    {
+      "profile": "full-extended-repeat",
+      "trials": [
+        {
+          "unseenKafkaIds": 0,
+          "drainMs": 177,
+          "milliseconds": {
+            "receiveToBoth": {
+              "p95": 1058.5498,
+              "n": 34616,
+              "p50": 199.7012,
+              "p99": 1489.6223,
+              "missingStage": 0,
+              "max": 1848.6677
+            },
+            "sqlTransaction": {
+              "p95": 219.8947,
+              "n": 34616,
+              "p50": 51.3636,
+              "p99": 394.3213,
+              "missingStage": 0,
+              "max": 624.1386
+            },
+            "receiveToSql": {
+              "p95": 375.817,
+              "n": 34616,
+              "p50": 93.6933,
+              "p99": 718.5652,
+              "missingStage": 0,
+              "max": 1056.6856
+            },
+            "sqlToKafkaAck": {
+              "p95": 493.5778,
+              "n": 34616,
+              "p50": 62.2411,
+              "p99": 895.6386,
+              "missingStage": 0,
+              "max": 1481.694
+            },
+            "receiveToIndependentBoth": {
+              "p95": 1058.5498,
+              "n": 34616,
+              "p50": 199.7012,
+              "p99": 1489.6223,
+              "missingStage": 0,
+              "max": 1848.6677
+            },
+            "receiveToNormalizeStart": {
+              "p95": 157.4808,
+              "n": 37500,
+              "p50": 22.6654,
+              "p99": 346.462,
+              "missingStage": 0,
+              "max": 744.3747
+            },
+            "normalize": {
+              "p95": 0.2642,
+              "n": 37500,
+              "p50": 0.0769,
+              "p99": 0.7882,
+              "missingStage": 0,
+              "max": 13.8522
+            },
+            "normalizeToSqlStart": {
+              "p95": 25.2477,
+              "n": 37500,
+              "p50": 15.1114,
+              "p99": 26.7666,
+              "missingStage": 0,
+              "max": 77.3065
+            },
+            "scheduledToEmit": {
+              "p95": 29.7563,
+              "n": 37500,
+              "p50": 13.2312,
+              "p99": 36.6813,
+              "missingStage": 0,
+              "max": 159.7202
+            },
+            "emitToReceive": {
+              "p95": 0.0076,
+              "n": 37500,
+              "p50": 0.0027,
+              "p99": 0.0681,
+              "missingStage": 0,
+              "max": 1.0627
+            },
+            "offeredToReceive": {
+              "p95": 29.7614,
+              "n": 37500,
+              "p50": 13.2362,
+              "p99": 36.7137,
+              "missingStage": 0,
+              "max": 159.7229
+            },
+            "receiveToKafkaObserver": {
+              "p95": 952.6166,
+              "n": 34616,
+              "p50": 171.0715,
+              "p99": 1378.2966,
+              "missingStage": 0,
+              "max": 1791.2852
+            }
+          },
+          "unreconciled": 0,
+          "terminalIntakeBacklog": 0,
+          "rejected": 0,
+          "actualOfferedPerSec": 250,
+          "packetsPresentedToIntake": 37500,
+          "sourceLagSeconds": 920,
+          "mode": "technical-financial-history",
+          "seconds": 150,
+          "gcMs": 1310,
+          "heapPeakMiB": 136,
+          "rate": 250,
+          "offered": 37500,
+          "scheduledDuplicates": 2884,
+          "peakDurablePublicationBacklog": 346,
+          "retryBatches": 0,
+          "missing": 0,
+          "witnessedCalculationRevisions": [
+            {
+              "family": "fundamental",
+              "revisions": 1300,
+              "subjects": 50
+            },
+            {
+              "family": "technical",
+              "revisions": 599,
+              "subjects": 50
+            }
+          ],
+          "controlErrors": 0,
+          "duplicates": 2884,
+          "gatewayWithheldFrames": 0,
+          "decodedWithScheduledCoordinate": 37500,
+          "gcCount": 302,
+          "gatewayUnqueuedFrames": 0,
+          "accepted": 34616,
+          "received": 37500,
+          "extraPhysicalKafka": 0,
+          "terminalPublicationBacklog": 0,
+          "historyRevisions": 100,
+          "terminalCalculationWork": 0,
+          "peakQueuedFrames": 48,
+          "activeCalculationWork": 104,
+          "sqlObservationRelationDeltaBytes": 0,
+          "rejectionReasons": [],
+          "kafkaTopicLogBytes": 86781412,
+          "workDispositions": {
+            "leased": 2,
+            "ready": 100,
+            "future": 0,
+            "terminal": 0
+          },
+          "processCpuMs": 158125
+        }
+      ],
+      "drain": [
+        {
+          "pendingSources": {
+            "price": 0,
+            "unwitnessed": 0,
+            "live": 0,
+            "historyIntake": 0,
+            "financial": 0,
+            "history": 0
+          },
+          "elapsedMs": 12153,
+          "dispositions": {
+            "leased": 1,
+            "ready": 8,
+            "future": 0,
+            "terminal": 0
+          },
+          "quietSamples": 0,
+          "analyticalState": {
+            "sentinel.technical.checkpoint.bars/full": 1060.0,
+            "sentinel.financial.prepared/hit": 1117.0,
+            "sentinel.technical.checkpoint/hit": 55.0,
+            "sentinel.technical.checkpoint/initialize": 619.0,
+            "sentinel.technical.checkpoint.bars/suffix": 55.0,
+            "sentinel.financial.prepared/miss": 50.0
+          },
+          "mode": "technical-financial-history"
+        }
+      ],
+      "failedRates": []
+    }
+  ],
+  "durableAuditsInRunOrder": [
+    [
+      [
+        "market",
+        "25717",
+        "25717",
+        "25717"
+      ],
+      [
+        "live-source",
+        "COALESCED",
+        "17444"
+      ],
+      [
+        "live-source",
+        "QUEUED",
+        "8273"
+      ],
+      [
+        "price-source",
+        "COALESCED",
+        "16766"
+      ],
+      [
+        "price-source",
+        "QUEUED",
+        "8951"
+      ],
+      [
+        "work-completed-or-archived",
+        "FINANCIAL",
+        "COMPLETED",
+        "52"
+      ],
+      [
+        "work-completed-or-archived",
+        "HISTORY",
+        "COMPLETED",
+        "84"
+      ],
+      [
+        "work-completed-or-archived",
+        "LIVE",
+        "COMPLETED",
+        "660"
+      ],
+      [
+        "work-completed-or-archived",
+        "LIVE",
+        "SUPERSEDED",
+        "23989"
+      ],
+      [
+        "work-completed-or-archived",
+        "PRICE",
+        "COMPLETED",
+        "1081"
+      ],
+      [
+        "work-completed-or-archived",
+        "PRICE",
+        "SUPERSEDED",
+        "7870"
+      ],
+      [
+        "work",
+        "LIVE",
+        "READY",
+        "40"
+      ],
+      [
+        "revisions",
+        "fundamental",
+        "1363",
+        "1363",
+        "0"
+      ],
+      [
+        "revisions",
+        "technical",
+        "877",
+        "877",
+        "0"
+      ],
+      [
+        "persist-to-witness-ms",
+        "fundamental",
+        "1363",
+        "44.07793999999996"
+      ],
+      [
+        "persist-to-witness-ms",
+        "technical",
+        "877",
+        "55.704200000000014"
+      ],
+      [
+        "history",
+        "85",
+        "84"
+      ],
+      [
+        "financial",
+        "52",
+        "52"
+      ]
+    ],
+    [
+      [
+        "market",
+        "34666",
+        "34666",
+        "34666"
+      ],
+      [
+        "live-source",
+        "COALESCED",
+        "22799"
+      ],
+      [
+        "live-source",
+        "QUEUED",
+        "11867"
+      ],
+      [
+        "price-source",
+        "COALESCED",
+        "21921"
+      ],
+      [
+        "price-source",
+        "QUEUED",
+        "12745"
+      ],
+      [
+        "work-completed-or-archived",
+        "FINANCIAL",
+        "COMPLETED",
+        "51"
+      ],
+      [
+        "work-completed-or-archived",
+        "HISTORY",
+        "COMPLETED",
+        "50"
+      ],
+      [
+        "work-completed-or-archived",
+        "LIVE",
+        "COMPLETED",
+        "646"
+      ],
+      [
+        "work-completed-or-archived",
+        "LIVE",
+        "SUPERSEDED",
+        "34833"
+      ],
+      [
+        "work-completed-or-archived",
+        "PRICE",
+        "COMPLETED",
+        "1279"
+      ],
+      [
+        "work-completed-or-archived",
+        "PRICE",
+        "SUPERSEDED",
+        "11466"
+      ],
+      [
+        "revisions",
+        "fundamental",
+        "1579",
+        "1579",
+        "0"
+      ],
+      [
+        "revisions",
+        "technical",
+        "823",
+        "823",
+        "0"
+      ],
+      [
+        "persist-to-witness-ms",
+        "fundamental",
+        "1579",
+        "46.0202"
+      ],
+      [
+        "persist-to-witness-ms",
+        "technical",
+        "823",
+        "43.82277999999993"
+      ],
+      [
+        "history",
+        "50",
+        "50"
+      ],
+      [
+        "financial",
+        "51",
+        "51"
+      ]
+    ],
+    [
+      [
+        "market",
+        "34666",
+        "34666",
+        "34666"
+      ],
+      [
+        "live-source",
+        "COALESCED",
+        "23699"
+      ],
+      [
+        "live-source",
+        "QUEUED",
+        "10967"
+      ],
+      [
+        "price-source",
+        "COALESCED",
+        "22991"
+      ],
+      [
+        "price-source",
+        "QUEUED",
+        "11675"
+      ],
+      [
+        "work-completed-or-archived",
+        "FINANCIAL",
+        "COMPLETED",
+        "51"
+      ],
+      [
+        "work-completed-or-archived",
+        "HISTORY",
+        "COMPLETED",
+        "50"
+      ],
+      [
+        "work-completed-or-archived",
+        "LIVE",
+        "COMPLETED",
+        "488"
+      ],
+      [
+        "work-completed-or-archived",
+        "LIVE",
+        "SUPERSEDED",
+        "32307"
+      ],
+      [
+        "work-completed-or-archived",
+        "PRICE",
+        "COMPLETED",
+        "1071"
+      ],
+      [
+        "work-completed-or-archived",
+        "PRICE",
+        "SUPERSEDED",
+        "10604"
+      ],
+      [
+        "work",
+        "LIVE",
+        "READY",
+        "8"
+      ],
+      [
+        "revisions",
+        "fundamental",
+        "1331",
+        "1331",
+        "0"
+      ],
+      [
+        "revisions",
+        "technical",
+        "662",
+        "662",
+        "0"
+      ],
+      [
+        "persist-to-witness-ms",
+        "fundamental",
+        "1331",
+        "69.08750000000003"
+      ],
+      [
+        "persist-to-witness-ms",
+        "technical",
+        "662",
+        "82.8178399999999"
+      ],
+      [
+        "history",
+        "50",
+        "50"
+      ],
+      [
+        "financial",
+        "51",
+        "51"
+      ]
+    ]
+  ],
+  "sqlProfilesInRunOrder": [
+    [
+      [
+        "3923",
+        "24810.91",
+        "6.324",
+        "3923",
+        "other"
+      ],
+      [
+        "2703",
+        "15981.45",
+        "5.912",
+        "2703",
+        "other"
+      ],
+      [
+        "913",
+        "9572.58",
+        "10.485",
+        "913",
+        "other"
+      ],
+      [
+        "913",
+        "8794.91",
+        "9.633",
+        "51434",
+        "work"
+      ],
+      [
+        "908",
+        "7100.62",
+        "7.820",
+        "177944",
+        "outbox"
+      ],
+      [
+        "25717",
+        "6313.02",
+        "0.245",
+        "25717",
+        "observation"
+      ],
+      [
+        "2451",
+        "4823.86",
+        "1.968",
+        "2451",
+        "calculation result"
+      ],
+      [
+        "793",
+        "3889.18",
+        "4.904",
+        "1007",
+        "candle"
+      ],
+      [
+        "25717",
+        "3359.98",
+        "0.131",
+        "25717",
+        "outbox"
+      ],
+      [
+        "2240",
+        "3003.69",
+        "1.341",
+        "2240",
+        "calculation result"
+      ],
+      [
+        "27850",
+        "2751.29",
+        "0.099",
+        "27850",
+        "receipt"
+      ],
+      [
+        "25717",
+        "2630.60",
+        "0.102",
+        "25717",
+        "outbox"
+      ],
+      [
+        "8892",
+        "2239.01",
+        "0.252",
+        "8892",
+        "other"
+      ],
+      [
+        "31859",
+        "1533.89",
+        "0.048",
+        "31859",
+        "work"
+      ],
+      [
+        "2031",
+        "1515.66",
+        "0.746",
+        "25717",
+        "outbox"
+      ],
+      [
+        "1342",
+        "1127.62",
+        "0.840",
+        "24807",
+        "outbox"
+      ],
+      [
+        "1348",
+        "938.53",
+        "0.696",
+        "1348",
+        "other"
+      ],
+      [
+        "19896",
+        "901.17",
+        "0.045",
+        "19896",
+        "other"
+      ],
+      [
+        "3411",
+        "838.50",
+        "0.246",
+        "2267",
+        "work"
+      ],
+      [
+        "71330",
+        "733.16",
+        "0.010",
+        "71330",
+        "receipt"
+      ],
+      [
+        "5898",
+        "662.62",
+        "0.112",
+        "5624",
+        "work"
+      ],
+      [
+        "175",
+        "623.86",
+        "3.565",
+        "175",
+        "calculation result"
+      ],
+      [
+        "1987",
+        "488.52",
+        "0.246",
+        "1877",
+        "work"
+      ],
+      [
+        "896",
+        "446.35",
+        "0.498",
+        "896",
+        "candle"
+      ],
+      [
+        "5699",
+        "309.77",
+        "0.054",
+        "5699",
+        "reference"
+      ],
+      [
+        "5699",
+        "265.07",
+        "0.047",
+        "5699",
+        "reference"
+      ],
+      [
+        "6843",
+        "238.01",
+        "0.035",
+        "6843",
+        "other"
+      ],
+      [
+        "27850",
+        "211.83",
+        "0.008",
+        "27850",
+        "other"
+      ],
+      [
+        "714",
+        "181.35",
+        "0.254",
+        "714",
+        "work"
+      ],
+      [
+        "25889",
+        "142.65",
+        "0.006",
+        "25889",
+        "reference"
+      ],
+      [
+        "1219",
+        "133.46",
+        "0.109",
+        "1219",
+        "filing"
+      ],
+      [
+        "52",
+        "132.58",
+        "2.550",
+        "138",
+        "calculation result"
+      ],
+      [
+        "940",
+        "128.33",
+        "0.137",
+        "940",
+        "calculation result"
+      ],
+      [
+        "16466",
+        "114.52",
+        "0.007",
+        "0",
+        "transaction boundary"
+      ],
+      [
+        "1617",
+        "113.88",
+        "0.070",
+        "1617",
+        "reference"
+      ]
+    ],
+    [
+      [
+        "5367",
+        "41691.63",
+        "7.768",
+        "5367",
+        "other"
+      ],
+      [
+        "3650",
+        "24565.90",
+        "6.730",
+        "3650",
+        "other"
+      ],
+      [
+        "1290",
+        "15064.42",
+        "11.678",
+        "1290",
+        "other"
+      ],
+      [
+        "1020",
+        "14188.51",
+        "13.910",
+        "275022",
+        "outbox"
+      ],
+      [
+        "1290",
+        "14049.64",
+        "10.891",
+        "69332",
+        "work"
+      ],
+      [
+        "874",
+        "9388.41",
+        "10.742",
+        "1540",
+        "candle"
+      ],
+      [
+        "34666",
+        "9005.66",
+        "0.260",
+        "34666",
+        "observation"
+      ],
+      [
+        "2569",
+        "5504.05",
+        "2.142",
+        "2569",
+        "calculation result"
+      ],
+      [
+        "34666",
+        "4895.82",
+        "0.141",
+        "34666",
+        "outbox"
+      ],
+      [
+        "37550",
+        "3975.75",
+        "0.106",
+        "37550",
+        "receipt"
+      ],
+      [
+        "34666",
+        "3863.27",
+        "0.111",
+        "34666",
+        "outbox"
+      ],
+      [
+        "2402",
+        "3455.61",
+        "1.439",
+        "2402",
+        "calculation result"
+      ],
+      [
+        "9992",
+        "2343.76",
+        "0.235",
+        "9992",
+        "other"
+      ],
+      [
+        "2844",
+        "2252.00",
+        "0.792",
+        "34666",
+        "outbox"
+      ],
+      [
+        "46299",
+        "2192.83",
+        "0.047",
+        "46299",
+        "work"
+      ],
+      [
+        "1588",
+        "1493.24",
+        "0.940",
+        "30320",
+        "outbox"
+      ],
+      [
+        "27916",
+        "1466.59",
+        "0.053",
+        "27916",
+        "other"
+      ],
+      [
+        "1903",
+        "1431.69",
+        "0.752",
+        "1903",
+        "other"
+      ],
+      [
+        "4518",
+        "1148.54",
+        "0.254",
+        "2607",
+        "work"
+      ],
+      [
+        "97248",
+        "1144.64",
+        "0.012",
+        "97248",
+        "receipt"
+      ],
+      [
+        "6345",
+        "986.20",
+        "0.155",
+        "5948",
+        "work"
+      ],
+      [
+        "165",
+        "757.55",
+        "4.591",
+        "165",
+        "calculation result"
+      ],
+      [
+        "2207",
+        "715.34",
+        "0.324",
+        "2026",
+        "work"
+      ],
+      [
+        "1006",
+        "627.67",
+        "0.624",
+        "1006",
+        "candle"
+      ],
+      [
+        "9447",
+        "377.59",
+        "0.040",
+        "9447",
+        "other"
+      ],
+      [
+        "5846",
+        "343.58",
+        "0.059",
+        "5846",
+        "reference"
+      ],
+      [
+        "5846",
+        "310.90",
+        "0.053",
+        "5846",
+        "reference"
+      ],
+      [
+        "37550",
+        "292.30",
+        "0.008",
+        "37550",
+        "other"
+      ],
+      [
+        "34768",
+        "216.54",
+        "0.006",
+        "34768",
+        "reference"
+      ],
+      [
+        "730",
+        "215.95",
+        "0.296",
+        "730",
+        "work"
+      ],
+      [
+        "1485",
+        "190.05",
+        "0.128",
+        "1485",
+        "filing"
+      ],
+      [
+        "1332",
+        "189.21",
+        "0.142",
+        "1332",
+        "calculation result"
+      ],
+      [
+        "20194",
+        "166.23",
+        "0.008",
+        "0",
+        "transaction boundary"
+      ],
+      [
+        "1020",
+        "154.35",
+        "0.151",
+        "822",
+        "candle"
+      ],
+      [
+        "1848",
+        "150.65",
+        "0.082",
+        "1848",
+        "reference"
+      ]
+    ],
+    [
+      [
+        "3942",
+        "47252.84",
+        "11.987",
+        "3942",
+        "other"
+      ],
+      [
+        "2965",
+        "44462.13",
+        "14.996",
+        "2965",
+        "other"
+      ],
+      [
+        "1410",
+        "17906.77",
+        "12.700",
+        "1410",
+        "other"
+      ],
+      [
+        "1410",
+        "16380.91",
+        "11.618",
+        "69332",
+        "work"
+      ],
+      [
+        "812",
+        "14442.46",
+        "17.786",
+        "217709",
+        "outbox"
+      ],
+      [
+        "34666",
+        "12760.10",
+        "0.368",
+        "34666",
+        "observation"
+      ],
+      [
+        "674",
+        "8752.77",
+        "12.986",
+        "1115",
+        "candle"
+      ],
+      [
+        "34666",
+        "5972.60",
+        "0.172",
+        "34666",
+        "outbox"
+      ],
+      [
+        "2147",
+        "5848.48",
+        "2.724",
+        "2147",
+        "calculation result"
+      ],
+      [
+        "34666",
+        "4898.54",
+        "0.141",
+        "34666",
+        "outbox"
+      ],
+      [
+        "37550",
+        "4877.89",
+        "0.130",
+        "37550",
+        "receipt"
+      ],
+      [
+        "8927",
+        "4494.87",
+        "0.504",
+        "8927",
+        "other"
+      ],
+      [
+        "1993",
+        "3811.27",
+        "1.912",
+        "1993",
+        "calculation result"
+      ],
+      [
+        "2278",
+        "2720.60",
+        "1.194",
+        "34666",
+        "outbox"
+      ],
+      [
+        "42911",
+        "2607.66",
+        "0.061",
+        "42911",
+        "work"
+      ],
+      [
+        "2029",
+        "1944.70",
+        "0.958",
+        "2029",
+        "other"
+      ],
+      [
+        "24526",
+        "1569.97",
+        "0.064",
+        "24526",
+        "other"
+      ],
+      [
+        "1283",
+        "1539.32",
+        "1.200",
+        "24289",
+        "outbox"
+      ],
+      [
+        "93858",
+        "1385.61",
+        "0.015",
+        "93858",
+        "receipt"
+      ],
+      [
+        "4149",
+        "1238.44",
+        "0.298",
+        "2081",
+        "work"
+      ],
+      [
+        "5223",
+        "1025.74",
+        "0.196",
+        "4916",
+        "work"
+      ],
+      [
+        "152",
+        "919.84",
+        "6.052",
+        "152",
+        "calculation result"
+      ],
+      [
+        "1772",
+        "626.79",
+        "0.354",
+        "1660",
+        "work"
+      ],
+      [
+        "805",
+        "616.83",
+        "0.766",
+        "805",
+        "candle"
+      ],
+      [
+        "7857",
+        "401.98",
+        "0.051",
+        "7857",
+        "other"
+      ],
+      [
+        "37550",
+        "371.66",
+        "0.010",
+        "37550",
+        "other"
+      ],
+      [
+        "4836",
+        "351.82",
+        "0.073",
+        "4836",
+        "reference"
+      ],
+      [
+        "4836",
+        "305.79",
+        "0.063",
+        "4836",
+        "reference"
+      ],
+      [
+        "1439",
+        "281.18",
+        "0.195",
+        "1439",
+        "calculation result"
+      ],
+      [
+        "34768",
+        "270.80",
+        "0.008",
+        "34768",
+        "reference"
+      ],
+      [
+        "564",
+        "221.65",
+        "0.393",
+        "564",
+        "work"
+      ],
+      [
+        "16970",
+        "180.55",
+        "0.011",
+        "0",
+        "transaction boundary"
+      ],
+      [
+        "1167",
+        "161.67",
+        "0.139",
+        "1167",
+        "filing"
+      ],
+      [
+        "51",
+        "142.97",
+        "2.803",
+        "121",
+        "calculation result"
+      ],
+      [
+        "2029",
+        "142.47",
+        "0.070",
+        "0",
+        "work"
+      ]
+    ]
+  ],
+  "databaseResourceSnapshotsInRunOrder": [
+    [
+      "0 0 ",
+      "0 0 volume volume volume ",
+      "117298|4564|35403327|808|44",
+      "0|1|32|917|2242",
+      "1558125|5006|259077521|21532|20493",
+      "0|1|32|917|2242",
+      "checkpointer|relation|normal||2242|775",
+      "client backend|relation|bulkread|2461|0|",
+      "client backend|relation|bulkwrite|0|0|",
+      "client backend|relation|normal|866|0|0",
+      "client backend|relation|vacuum|0|0|",
+      "client backend|temp relation|normal|0|0|"
+    ],
+    [
+      "0 0 ",
+      "0 0 volume volume volume ",
+      "1558128|5006|259077786|21533|20494",
+      "0|1|32|917|2242",
+      "3482203|7169|562331565|46527|45124",
+      "1|1|32|917|6795",
+      "checkpointer|relation|normal||6795|775",
+      "client backend|relation|bulkread|2461|0|",
+      "client backend|relation|bulkwrite|0|0|",
+      "client backend|relation|normal|985|0|0",
+      "client backend|relation|vacuum|0|0|",
+      "client backend|temp relation|normal|0|0|"
+    ],
+    [
+      "0 0 ",
+      "0 0 volume volume volume ",
+      "116174|4432|34229490|793|31",
+      "0|1|26|1518|2242",
+      "1984951|4992|315510167|21806|20664",
+      "0|1|26|1518|2242",
+      "checkpointer|relation|normal||2242|775",
+      "client backend|relation|bulkread|2461|0|",
+      "client backend|relation|bulkwrite|0|0|",
+      "client backend|relation|normal|862|0|0",
+      "client backend|relation|vacuum|0|0|",
+      "client backend|temp relation|normal|0|0|"
+    ]
+  ],
+  "runtimeSamples": [
+    [
+      "29.9.3 12 8162918400",
+      "73.65%|358.6MiB / 7.602GiB|0B / 848kB|105",
+      "134.90%|242.3MiB / 7.602GiB|266kB / 215MB|27",
+      "sample 1",
+      "active|IO|WALSync|1|0",
+      "active|Lock|transactionid|1|1",
+      "idle|Client|ClientRead|12|0",
+      "idle|Extension|Extension|1|0",
+      "idle in transaction|Client|ClientRead|2|0",
+      "sample 2",
+      "active|IO|WALSync|1|0",
+      "idle|||1|0",
+      "idle|Client|ClientRead|13|0",
+      "idle|Extension|Extension|1|0",
+      "idle in transaction|Client|ClientRead|1|0",
+      "sample 3",
+      "idle|Client|ClientRead|14|0",
+      "idle|Extension|Extension|1|0",
+      "idle in transaction|Client|ClientRead|2|0",
+      "sample 4",
+      "active|||1|0",
+      "active|IO|WALSync|1|0",
+      "active|Lock|transactionid|1|1",
+      "idle|Client|ClientRead|12|0",
+      "idle|Extension|Extension|1|0",
+      "idle in transaction|Client|ClientRead|1|0"
+    ]
+  ],
+  "extendedSqlShapes": [
+    [
+      "2332|17645.41|owner row shared lock",
+      "1657|10590.35|owner row update lock",
+      "508|6293.84|market reconciliation function",
+      "508|5892.05|outbox and observation queries",
+      "15416|3900.53|other statement",
+      "1427|2890.65|calculation storage or witness",
+      "463|2584.60|outbox and observation queries",
+      "15330|2008.10|outbox and observation queries",
+      "1296|1784.38|calculation storage or witness",
+      "16696|1756.60|other statement",
+      "407|1693.13|candle read or write",
+      "15416|1666.26|outbox and observation queries",
+      "5067|1616.24|other statement",
+      "1174|969.19|outbox and observation queries",
+      "20365|903.99|work claims or completion"
+    ]
+  ],
+  "measurementControls": {
+    "dockerVersion": "29.9.3",
+    "logicalCpus": 12,
+    "memoryBytes": 8162918400,
+    "capacityEventLagSeconds": 920,
+    "combinedIndependentVisibilityP99GateMs": 250,
+    "incrementalFeatureAndImmutableVectorP99GateMs": 150
+  }
+}

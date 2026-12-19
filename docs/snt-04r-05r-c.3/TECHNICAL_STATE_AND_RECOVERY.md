@@ -1,0 +1,9 @@
+# Technical state and recovery
+
+The automatic LIVE root uses a versioned checkpoint. It retains the recursive accumulators for EMA, RSI, ATR, ADX and MACD, the bounded points used for rolling statistics, session and prior-session state, comparable volume baselines and the last qualified sequence and availability. It stores the complete admitted revision-ID list separately from the bounded arithmetic buffer. Batch reconstruction remains the reference path for manual requests, background repair and checkpoint misses.
+
+The per-listing, per-interval checkpoint stores one retained head under its calculation policy, reference edition, input cut and grant. A result and its checkpoint commit together. The checkpoint becomes reusable after the exact result is witnessed. Each subsequent LIVE root reads the checkpoint from PostgreSQL. It checks the same authority, calendar, action and date boundary in a repeatable-read snapshot. A per-series database generation detects earlier candle commits, including a late transaction whose recorded timestamp precedes an earlier freeze. New appends load only the candle suffix. When the qualified prefix changes, the root rebuilds from the authoritative batch inputs. Older roots cannot overwrite a newer checkpoint. Expiry cleanup runs from the existing source coordinator with a bounded batch.
+
+The Decimal, Java/JSON round-trip and packaged fixtures exercise the active path. The round trip compares all enabled results at multiple boundaries across 1, 5 and 15 minutes, including gaps, volume missingness, duplicate replay and a rolling-window eviction. The warmed package verifies that current all-50 checkpoint rows exist and that hits and new suffix bars were counted. The retained report distinguishes exact work-result crash recovery from a hard stop in a full warmed technical cohort.
+
+[Numerical and packaged evidence](evidence/results.json)
