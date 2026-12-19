@@ -189,6 +189,7 @@ class TechnicalController {
         }
         var sweep=ledger.beginRepair(work,"technical");
         var known=sweep.before();
+        if (known.isAfter(ReferenceFormat.now(clock))) throw new IllegalStateException("Technical repair cut is ahead of the host clock");
         var root=bounded(new CutRequest(work.subject(),interval,null,new TechnicalInputs.Cut(work.market(),known),null,source));
         if (sweep.cursor()==null) {
             persist(root,work);

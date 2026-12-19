@@ -129,14 +129,14 @@ final class TechnicalAssembly {
                     WHERE r.disposition='COMPLETE' AND r.witnessed_at IS NOT NULL
                       AND r.calculation_enqueued_at IS NULL AND r.retain_until>health.observed AND EXISTS (
                         SELECT 1 FROM %1$shistory_revision v JOIN %1$sreference_edition e ON e.id=v.reference_edition
-                        WHERE v.result_id=r.window_id AND e.scope='SYNTHETIC' AND e.approved_until>health.observed
+                        WHERE v.result_id=r.window_id AND e.scope='SYNTHETIC' AND (e.approved_until IS NULL OR e.approved_until>health.observed)
                           AND v.provider='kite-fixture' AND v.basis='UNADJUSTED')
                     ORDER BY r.witnessed_at,r.window_id LIMIT 32 FOR UPDATE OF r SKIP LOCKED
                 ), windows AS (
                     SELECT p.window_id,p.retain_until,p.witnessed_at,v.listing_id,v.candle_interval,max(v.bucket_to) AS cut
                     FROM pending p JOIN %1$shistory_revision v ON v.result_id=p.window_id
                     JOIN %1$sreference_edition e ON e.id=v.reference_edition CROSS JOIN health
-                    WHERE e.scope='SYNTHETIC' AND e.approved_until>health.observed
+                    WHERE e.scope='SYNTHETIC' AND (e.approved_until IS NULL OR e.approved_until>health.observed)
                       AND v.provider='kite-fixture' AND v.basis='UNADJUSTED'
                     GROUP BY p.window_id,p.retain_until,p.witnessed_at,v.listing_id,v.candle_interval
                 ), newest AS (

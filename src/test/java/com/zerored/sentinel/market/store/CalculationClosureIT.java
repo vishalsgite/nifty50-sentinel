@@ -178,9 +178,7 @@ class CalculationClosureIT {
                     try {
                         writer.get(10,java.util.concurrent.TimeUnit.SECONDS);
                     } catch(java.util.concurrent.ExecutionException failure) {
-                        Throwable cause=failure;
-                        while(cause.getCause()!=null&&!(cause instanceof java.sql.SQLException))cause=cause.getCause();
-                        if(cause instanceof java.sql.SQLException sqlFailure) writerState=sqlFailure.getSQLState();
+                        writerState=sqlState(failure);
                     }
                     if(terminate) assertThat(writerState).isIn("57P01","08006");
                     else assertThat(java.util.Arrays.asList(blockerState,writerState)).contains("40P01");
@@ -193,6 +191,18 @@ class CalculationClosureIT {
             }
             System.out.println("CLOSURE actual calculation transaction deadlock and disconnect reconciled one result each");
         }
+    }
+
+    private static String sqlState(Throwable failure) {
+        for (Throwable cause=failure;cause!=null;cause=cause.getCause()) {
+            if (cause instanceof org.springframework.transaction.TransactionSystemException transaction
+                    && transaction.getApplicationException()!=null) {
+                var original=sqlState(transaction.getApplicationException());
+                if(original!=null)return original;
+            }
+            if(cause instanceof java.sql.SQLException sql&&sql.getSQLState()!=null)return sql.getSQLState();
+        }
+        return null;
     }
 
     private static CalculationLedger.Draft draft(String family,UUID subject,CalculationDispatch.Cursor target,

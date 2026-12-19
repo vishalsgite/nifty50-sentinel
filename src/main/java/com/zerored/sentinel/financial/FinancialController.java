@@ -75,6 +75,7 @@ class FinancialController {
             if (period==null) throw new IllegalStateException("Filing must be witnessed before calculation");
             var sweep=ledger.beginRepair(work,FAMILY);
             var known=sweep.before();
+            if (known.isAfter(ReferenceFormat.now(clock))) throw new IllegalStateException("Financial repair cut is ahead of the host clock");
             var market=work.market().plusNanos(1000);
             if (market.isAfter(known)) throw new IllegalStateException("Filing availability is at the current boundary");
             if (sweep.cursor()==null) {
@@ -101,7 +102,11 @@ class FinancialController {
                 dispatch.continueAfter(work,affected.get(repairPageSize-1).cursor(),repaired,unavailable);
             }
         } else {
-            var cut=new Cut(work.market(),ledger.databaseNow());
+            var host=ReferenceFormat.now(clock);
+            var durable=ledger.databaseNow();
+            var known=host.isBefore(durable)?host:durable;
+            if (known.isBefore(work.market())) throw new IllegalStateException("Price cadence boundary is not yet visible on both clocks");
+            var cut=new Cut(work.market(),known);
             var periods=store.latestPeriods(work.subject(),settings.fixtureSource(),cut);
             if (periods.size()>8) throw new IllegalArgumentException("Too many qualified financial contexts");
             for (var period:periods) {
