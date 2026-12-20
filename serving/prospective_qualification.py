@@ -87,8 +87,13 @@ class ProspectiveRun(OperationalRun):
         raw=json.loads((files/"prospective-private.json").read_bytes())
         schema=raw["schema"]
         assert schema.startswith("sentinel_snt02_") and len(schema)==47
+        # The source application stops after durable source revocation. Resume only the
+        # publisher and existing forecast store against the same installed route and database.
+        if self.refsql("SELECT count(*)>=54 FROM lane_ref.entry WHERE knowledge IS NOT NULL") != "t":
+            self.extra_env.update(SENTINEL_DB_SCHEMA=schema,SENTINEL_INSTALLATION_ID="sentinel-snt02-fixture")
+            self.launch()
         await_value(lambda:self.refsql("SELECT count(*)>=54 FROM lane_ref.entry WHERE knowledge IS NOT NULL")=="t",
-                    "recipient forecast and invalidation custody",30)
+                    "recipient forecast and invalidation custody after restart",40)
         received=json.loads(self.refsql("""
               SELECT coalesce(json_agg(json_build_object('known',knowledge,'kind',kind,
                        'payload',payload) ORDER BY revision),'[]'::json)
