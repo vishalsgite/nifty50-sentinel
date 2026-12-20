@@ -19,7 +19,7 @@ def run():
     for key,seed in config["seeds"].items():
         source = source.replace(str(previous["seeds"][key]),str(seed))
     source = source.replace("var/09b/","var/09b-r/").replace(previous["schema"],config["schema"])
-    source = source.replace("pennies[33][0]+=7900;", """pennies[33][0]+=7900;
+    source = source.replace("pennies[33][0]+=7900;", """pennies[33][2]+=7900;
                     if(args.length==1 && args[0].equals("hidden")) {
                         pennies[31][0]+=1900;
                         pennies[31][N]+=250000;
