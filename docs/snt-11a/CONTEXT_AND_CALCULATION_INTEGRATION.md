@@ -1,0 +1,7 @@
+# Technical, financial and GMIE context
+
+The observer carries automatic 1m, 5m and 15m technical calculation identities and original market, input and known-at clocks. It preserves the actual observed interval and closing-minute labels. It does not infer full market volume, true trade aggression or an unreported volume window from retail snapshots. Earlier qualified benchmark values come from independently authorized stored observations.
+
+Financial context links the original valuation and accounting revision. Selected reported and derived figures are read from the retained calculation along with units, reasons, original input IDs, cuts and accounting context. The observer introduces no accounting or valuation formula. When the underlying source is no longer authorized or retained, the readback withholds the affected projection. GMIE evidence reports qualified plan, binding, scope, durable receipt, revision and company or sector relationships. The synthetic TLS fixture demonstrates compatible local receipts, expiry policy and revocation. Actual pinned peer-service interoperability is unqualified.
+
+Market-only context stays free of financial and GMIE content in the predictive boundary. The present projection has predictorEligible=false across all modes. Observed contributions, registered inference features and model attribution remain separate. Live entropy, automatically ingested external articles and real outcome measurements are outside this qualification.
