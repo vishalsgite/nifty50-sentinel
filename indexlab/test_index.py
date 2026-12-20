@@ -6,7 +6,7 @@ from fractions import Fraction
 import numpy as np
 
 from research.clock import M,S,Event,digest,encode
-from research.labels import freeze
+from research.labels import freeze, settle
 from .law import Law,Coupling,covariance,validate_covariance,mix
 from .data import HOME,FIRST,RIGHTS,NOW,Q,CFG,roster,event,features,block
 from .models import Batch
@@ -104,6 +104,20 @@ class Temporal(unittest.TestCase):
         with self.assertRaises(PermissionError):
             block(record,"calibration",now=RIGHTS.expires)
 
+    def test_actions_and_divisor_boundary(self):
+        t = FIRST+32*M
+        m = roster(FIRST)[0]
+        anchor = freeze(m,t,"M5",[event(m,t,10000)],NOW)
+        end = event(m,t+5*M,5000)
+        split = Event("action","split",digest(m),"BOUNDARY",t-12*S,t-11*S,t-10*S,t-9*S,t-8*S,
+                      RIGHTS.expires,dict(type="SPLIT",effective=t+M,newPerOld=2))
+        self.assertEqual(settle(anchor,[end,split],NOW)["absolute_change"],0)
+        for crossing in ("REBALANCE","DIVISOR","SPECIAL_DIVIDEND","UNRESOLVED"):
+            unknown = replace(split,value=split.value|dict(type=crossing))
+            self.assertEqual(settle(anchor,[end,unknown],NOW)["status"],"STRUCTURAL")
+        late = replace(split,published=t)
+        self.assertEqual(settle(anchor,[end,late],NOW)["status"],"STRUCTURAL")
+
     def test_enrichment(self):
         m = roster(FIRST)[0]
         t = FIRST+32*M
@@ -127,4 +141,8 @@ class Temporal(unittest.TestCase):
         for events in ([],[replace(gm,published=t)],[gm,replace(gm,withdrawn=True,predecessor="g",
                        revision="g2",published=t-1)]):
             self.assertFalse(get(events)["GMIE_SYNTHETIC"]["values"])
+        self.assertEqual(probe(a,[filing,gm],"MARKET_ONLY",RIGHTS,NOW)["inputs"],{})
+        self.assertFalse(probe(a,[filing,gm],"COMBINED",RIGHTS,NOW)["eligibleForTraining"])
+        with self.assertRaises(PermissionError):
+            probe(a,[gm],"GMIE_SYNTHETIC",replace(RIGHTS,revoked=True),NOW)
         self.assertEqual(get([gm,replace(gm,revision="duplicate")])["GMIE_SYNTHETIC"]["status"],"WITHHELD")
