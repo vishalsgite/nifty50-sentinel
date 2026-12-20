@@ -1,0 +1,93 @@
+{
+  "schema": "SNT09B-R-1",
+  "baseline": "b40e4b5d357f5bf7e86fef57ad86f371554562c0",
+  "reference": "synthetic-50-v1",
+  "profile": "MARKET_ONLY",
+  "first": "2028-01-01T03:45:00Z",
+  "sessions": 87,
+  "minutes": 160,
+  "decisions": [
+    32,
+    40,
+    48,
+    56,
+    64,
+    72,
+    80,
+    88
+  ],
+  "blocks": {
+    "train": [
+      0,
+      32
+    ],
+    "calibration": [
+      33,
+      49
+    ],
+    "validation": [
+      50,
+      62
+    ],
+    "final": [
+      63,
+      87
+    ]
+  },
+  "seeds": {
+    "exact": 947191,
+    "tracking": 947209,
+    "null": 947213
+  },
+  "horizons": [
+    "M1",
+    "M3",
+    "M5",
+    "M10",
+    "M15",
+    "M25",
+    "M30",
+    "M60",
+    "REMAINING_SESSION"
+  ],
+  "primary": [
+    "M5",
+    "M15"
+  ],
+  "divisor": 500,
+  "cashModel": "SNT09A pooled interaction ridge with per-listing standardized calibration",
+  "dependence": "80% aligned, 20% stratified independent permutations",
+  "shuffleSeed": 934901,
+  "replicates": 16,
+  "direct": [
+    "zero",
+    "persistence",
+    "ew",
+    "ar",
+    "conditional",
+    "ridge",
+    "interaction"
+  ],
+  "hybridBottomMass": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "selection": "paired validation Brier, first tie. Separate direct Brier, median point MAE and WIS minima. Select among direct, bottom and best hybrid in that order.",
+  "intervals": [
+    0.8,
+    0.9
+  ],
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 808,
+    "blocks": [
+      1,
+      5,
+      10
+    ]
+  },
+  "qualification": "synthetic only",
+  "grant": "SNT09B-R-SYNTHETIC-V1",
+  "faults": "R1 missing history, unavailable endpoints, authority and corporate boundaries"
+}
