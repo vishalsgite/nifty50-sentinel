@@ -61,6 +61,7 @@ final class ProspectivePackage {
                 if (step==33) interruptBeforePublication(seed,decision,evidence);
                 var cut=issued(seed,decision);
                 evidence.set("step"+step,cut);
+                Files.write(files.resolve("prospective-progress-private.json"),JSON.writeValueAsBytes(evidence));
                 int expected=step==34?49:50;
                 assertThat(cut.path("jobs").valueStream()
                         .allMatch(j->j.path("result").path("modeledCount").asInt()==expected)).isTrue();
@@ -131,9 +132,15 @@ final class ProspectivePackage {
         await(()->seed.jdbc.queryForObject(count+" AND j.state='RUNNING'",Integer.class,at)>0,
                 Duration.ofSeconds(16),"committed cut and held forecast result");
         assertThat(seed.jdbc.queryForObject(count+" AND j.visible_at IS NOT NULL",Integer.class,at)).isZero();
-        var workers=ProcessHandle.current().descendants().filter(p->p.info().commandLine().orElse("").contains("serving.worker")).toList();
+        // The isolated JVM has only the two private forecast worker subprocesses at this stage.
+        // Windows can hide child command-line metadata from ProcessHandle.Info.
+        var workers=ProcessHandle.current().children().toList();
         assertThat(workers).isNotEmpty();
-        for (var worker:workers) worker.destroyForcibly();
+        assertThat(workers.size()).isLessThanOrEqualTo(2);
+        for (var worker:workers) {
+            worker.descendants().forEach(ProcessHandle::destroyForcibly);
+            worker.destroyForcibly();
+        }
         evidence.put("interruptedWorkerProcesses",workers.size());
         seed.jdbc.execute("DROP TRIGGER test_fixture_failure ON "+jobs);
     }

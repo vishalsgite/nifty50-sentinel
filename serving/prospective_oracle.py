@@ -3,7 +3,8 @@ from datetime import datetime
 from decimal import Decimal as D
 from hashlib import sha256
 import json
-from math import log
+from math import floor, log, sin
+from pathlib import Path
 from statistics import mean, stdev
 
 from research.clock import HORIZONS, M, S
@@ -45,9 +46,14 @@ def feature_checks(checks, cut, n):
     t = cut["decision"]
     rows = cut["rows"]
     assert len(rows) == len({r["proof"]["listing"] for r in rows}) == 50
+    reference=json.loads(Path("fixtures/reference/synthetic-50-v1.json").read_bytes(),
+                         parse_float=D)["slices"][0]["members"]
+    divisor=json.loads(Path("indexrepair/protocol.json").read_bytes())["divisor"]
+    assert cut["divisor"]==divisor
     benchmark = cut["index"]["evidence"]
     assert cut["index"]["listing"] == "NIFTY_50" and len(benchmark) == 7
-    for p in benchmark:
+    for j,p in enumerate(benchmark,n-6):
+        checks.equal(p["price"],D(2615000+19*j+floor(125*sin(j*.41)+.5))/100)
         assert p["expected"] == p["source"] <= p["received"] <= p["known"] == p["published"] < t
     idx = [decimal(p["price"]) for p in benchmark]
     history(checks, cut["index"]["x"], idx[1:], n)
@@ -59,11 +65,20 @@ def feature_checks(checks, cut, n):
     checks.equal(original,1)
     for i, (row, p) in enumerate(zip(rows,prices,strict=True)):
         x, proof = row["x"], row["proof"]
+        original_member=reference[i]
+        position=original_member["position"]
+        assert [proof[k] for k in ("company","issuer","security","listing","isin","sector")] == [
+            original_member["companyId"], original_member["issuerId"],original_member["securityId"],
+            original_member["primaryListing"]["id"],original_member["isin"],original_member["sectorId"]]
+        checks.equal(proof["shares"],position["adjustedShares"])
+        checks.equal(proof["originalWeight"],position["fraction"])
         assert len(p) == n+1
         for j, quote in enumerate(row["priceEvidence"]):
             expected = cut["session"] if j==0 else cut["session"] + j*M - 2*S
             assert quote["expected"] == expected
             if p[j] is not None:
+                cents=11000+317*i+(120000 if i==49 else 0)+floor(12*sin(.45*j+.32*i)+.5)+(i%7-2)*j+(i%3)*(j%5)
+                checks.equal(p[j],D(cents)/100)
                 assert expected == quote["source"] <= quote["received"] <= quote["known"] == quote["published"] < t
         assert proof["featurePublished"] == cut["assembled"] >= t and proof["featureWindow"] == t-M
         history(checks,x,p[-6:],n)
@@ -82,6 +97,7 @@ def feature_checks(checks, cut, n):
         counters = row["priceEvidence"]
         checks.equal(x["interval_volume"],counters[n-1]["volumeCounter"]-counters[n-2]["volumeCounter"])
         if p[-1] is None:
+            assert (n,i)==(34,49)
             assert proof["reason"] == "NO_ANCHOR" and "quote.spread" not in x
         else:
             assert proof["bookRevision"] == proof["revision"]
