@@ -1,0 +1,30 @@
+{
+  "baseline": "f075ba8d075293911fdde59663d1e285f824201e",
+  "prior": "06acbafa61cdf81709b756c933f467af27f92189",
+  "registration": "eac80e9b58c69e608151ea714c6fa0d6292a2d5d",
+  "implementation": "c11f5201845d91ddf0e14d55b6017776a4f82e76",
+  "selection": "e72b80d03ce9ecfae1d8ab1700a0b3ca386eb663",
+  "blind": "cea19dd5b2b4a53130458efb977a64393b4a5b0c",
+  "evaluation": "147deb00fd3dd8c4b9116bf93368f19746267530",
+  "datasetPin": "765135ea526133a637d05aff199e276bf6673703b8c866bb37bdf4758ff8a772",
+  "trainingWitness": "1ceb15f6a20ee2ffc7f538cf08668ba6f12c15b5df226801f8fb81f5d204686c",
+  "blindWitness": "908321098c393ef234e81472abbd024705ebc6cc7a7199b5edd4f77e360e9eab",
+  "syntheticOnly": true,
+  "priorPayloadsVerified": 20,
+  "java": 138,
+  "python": 74,
+  "finalFailures": 0,
+  "evaluationSeconds": 16.62027680000756,
+  "scheduled": 5184,
+  "paired": 4752,
+  "selectedAvailable": 4928,
+  "selectedWithheld": 256,
+  "unexplained": 0,
+  "realSessions": 0,
+  "attempts": [
+    "Initial retained-model shell check omitted import of fixture grant. Corrected command restored three registrations.",
+    "Replaced the prefit tracking path based on cash changes with a separately driven index recurrence before training or validation. First source manifest hash 1da41d5cc5ac81da3d946ed074bdd0984ebac2e8d8fe4d4a0fbbffc5e17c514f.",
+    "First focused suite had seven passes and one incorrect expected quantile pair. A 12.5 percent atom at each extreme contains p10 and p90. Corrected the test and retained the original law.",
+    "Frozen holdout scored once. Null M15 gain has a negative lower bound. Tracking M15 hybrid deteriorated. Exact M5 maximum class ECE exceeds threshold."
+  ]
+}

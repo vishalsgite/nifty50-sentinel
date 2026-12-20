@@ -22,7 +22,7 @@
 | SNT-08A | Synthetic research candidate | [Point-in-time panels and verified outcomes](../snt-08a/CONSOLIDATED_ACCEPTANCE_MATRIX.md). Fourteen independent synthetic sessions, no real training or predictive evidence. |
 | SNT-08B | Synthetic modelling candidate | [Frozen benchmarks, paired ablations and final evaluation](../snt-08b/CONSOLIDATED_ACCEPTANCE_MATRIX.md). No empirical market qualification. [SNT-09A review](../snt-08b/SNT_09A_HANDOFF.md) completed for isolated implementation. |
 | SNT-09A | Synthetic constituent implementation candidate, 2026-12-19 | [Evaluation at bb8f81d](../snt-09a/FROZEN_MODEL_EVALUATION.md), [acceptance](../snt-09a/CONSOLIDATED_ACCEPTANCE_MATRIX.md) and [reproduction](../snt-09a/INSTALLER_CONFIGURATION_INVENTORY.md). No predictive promotion. |
-| SNT-09B | Not started | [Dependence-aware research prerequisites](../snt-09a/SNT_09B_HANDOFF.md). Await separate owner decision. |
+| SNT-09B | Synthetic index candidate, 2026-12-20 | [Implementation and gates](../snt-09b/CONSOLIDATED_ACCEPTANCE_MATRIX.md), [frozen evaluation](../snt-09b/FROZEN_EVALUATION.md) and [isolated SNT-10 handoff](../snt-09b/SNT_10_HANDOFF.md). No predictive authorization. |
 | SNT-10 · Serving and Service 3 integration | Not started | Enter with fixture or qualified artifacts for the corresponding release mode. Verify lane C contracts, frontend explainability, timely delivery and recipient rights. |
 | SNT-11 · Integrated qualification | Not started | Enter with the necessary gates for the selected release profile and approved operational scope. Demonstrate empirical value and measured resilience independently. |
 

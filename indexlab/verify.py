@@ -13,14 +13,17 @@ from .pipeline import restore
 from .evaluate import witnessed, rows_for
 
 
-def historical_check():
+def historical_check(local_witness=None):
     from constituent.registry import opened
     from constituent.panel import RIGHTS as prior, NOW as then
     from .models import historical
     # The accepted SNT-09A witness is independently retained in its published verification.
     with open("docs/snt-09a/evidence/verification.json","rb") as f:
         pin = json.load(f)["forecastWitness"]
-    _,previous = opened("blind",pin,prior,then)
+    _,previous = opened("blind",local_witness or pin,prior,then)
+    for record in previous:
+        with open("docs/snt-09a/evidence/"+record["name"]+".json","rb") as f:
+            require(record==json.load(f)["record"],"PRIOR_REGISTRATION")
     return {p["name"]:sum(len(v["rows"]) for h in TARGETS for v in historical(p,h,prior,then))
             for p in previous}
 
@@ -170,4 +173,4 @@ def check(record):
 
 if __name__=="__main__":
     results = {r["name"]:check(r) for r in witnessed(sys.argv[1])}
-    (HOME/"aggregate"/"verification.json").write_bytes(encode(dict(results=results,prior=historical_check())))
+    (HOME/"aggregate"/"verification.json").write_bytes(encode(dict(results=results,prior=historical_check(*sys.argv[2:]))))
