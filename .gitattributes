@@ -10,3 +10,5 @@ docs/snt-09a/evidence/*.csv text eol=lf
 docs/snt-09a/evidence/SHA256SUMS text eol=lf
 docs/snt-09b/evidence/*.csv text eol=lf
 docs/snt-09b/evidence/SHA256SUMS text eol=lf
+docs/snt-09b-r/evidence/*.csv text eol=lf
+docs/snt-09b-r/evidence/SHA256SUMS text eol=lf

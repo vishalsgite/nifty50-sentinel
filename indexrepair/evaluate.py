@@ -12,7 +12,7 @@ from indexlab.evaluate import attribution
 from research.clock import digest, encode
 from research.store import read, seal
 from .data import (CFG, HOME, RIGHTS, NOW, TARGETS, FIRST, M, database, require, header,
-                   targets, block, Q)
+                   targets, block)
 from .pipeline import restore, opened, metrics, Population, Engine, explain
 from .data import Context
 
