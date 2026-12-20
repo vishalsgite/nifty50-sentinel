@@ -61,3 +61,10 @@ sentinel:
     enabled: ${SENTINEL_BSS_ENABLED:false}
   acquisition:
     enabled: ${SENTINEL_ACQUISITION_ENABLED:false}
+  forecast:
+    enabled: ${SENTINEL_FORECAST_ENABLED:false}
+    bearer: ${SENTINEL_FORECAST_BEARER:}
+    python: ${SENTINEL_FORECAST_PYTHON:}
+    code: ${SENTINEL_FORECAST_CODE:}
+    artifacts: ${SENTINEL_FORECAST_ARTIFACTS:}
+    catalog-sha256: ${SENTINEL_FORECAST_CATALOG_SHA256:}
