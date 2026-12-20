@@ -1,6 +1,6 @@
 # Implementation and qualification crosswalk
 
-The classifications below are scoped to the stated evidence. Separate rows keep synthetic implementation, mathematical or temporal verification, real authority and downstream adoption visible.
+The classifications below describe the SNT-11A evidence. The successor [SNT-11A-R crosswalk](../snt-11a-r/README.md) covers prospective issuance and registered model compatibility. Separate rows keep synthetic implementation, mathematical or temporal verification, real authority and downstream adoption visible.
 
 | Requirement | Classification | Verified boundary or remaining evidence |
 | --- | --- | --- |

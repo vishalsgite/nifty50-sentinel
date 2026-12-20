@@ -1,0 +1,174 @@
+{
+  "baseline": "ea6d5bce76426ef47192574dea6d13f1af1b203c",
+  "completeCutObligations": 918,
+  "completeCuts": 2,
+  "custody": 54,
+  "cuts": [
+    {
+      "companyIssued": 450,
+      "cutDigest": "01a2f484162437504bb30efa99a61fc33afd26dd70e3f1000d634345328540e3",
+      "decisionEpochMicros": 1797743760000000,
+      "elapsedMinutes": 32,
+      "envelopes": 9,
+      "indexIssued": 9,
+      "indexWithheld": 0,
+      "recipientVisibilityMs": {
+        "maximum": 2735.799,
+        "minimum": 1675.164
+      }
+    },
+    {
+      "companyIssued": 450,
+      "cutDigest": "a90cf3779485f9100dd7b25b47cd836c6efc5efb30432082d3cffa8acb0271c1",
+      "decisionEpochMicros": 1797743820000000,
+      "elapsedMinutes": 33,
+      "envelopes": 9,
+      "indexIssued": 9,
+      "indexWithheld": 0,
+      "recipientVisibilityMs": {
+        "maximum": 16287.849,
+        "minimum": 1967.207
+      }
+    },
+    {
+      "companyIssued": 441,
+      "cutDigest": "251e1dade0f38c6900e0bd542f7d4dbaf10d77b2e21762dbcafa9331acc7d771",
+      "decisionEpochMicros": 1797743880000000,
+      "elapsedMinutes": 34,
+      "envelopes": 9,
+      "indexIssued": 6,
+      "indexWithheld": 3,
+      "recipientVisibilityMs": {
+        "maximum": 2037.513,
+        "minimum": 839.509
+      }
+    }
+  ],
+  "failedAttempts": [
+    {
+      "disposition": "REFUSED",
+      "reason": "Fixture preflight inherited forecast enablement before installing the technical profile. Scoped the activation to the sealed servlet fixture.",
+      "stage": "bootstrap"
+    },
+    {
+      "disposition": "REFUSED",
+      "reason": "The generic 2000-divisor fixture did not match the frozen 500-divisor contract.",
+      "stage": "model admission"
+    },
+    {
+      "disposition": "EXPORTED_FIXTURE_STRING_TOO_LONG",
+      "reason": "The reference JSON parser limit rejected the captured fixture wrapper. The bounded production parser remains unchanged.",
+      "stage": "driver"
+    },
+    {
+      "disposition": "FENCED_BEFORE_DECISION_QUOTES",
+      "reason": "The unpaced fixture exceeded the existing pending budget. Its nine bundles carried 50 cash withholdings.",
+      "stage": "warm-up"
+    },
+    {
+      "disposition": "WINDOWS_PROCESS_METADATA_UNAVAILABLE",
+      "reason": "The attempt issued the first complete cut, but Windows omitted child command-line metadata. Used the isolated JVM direct child PID boundary in the next run.",
+      "stage": "driver interruption"
+    },
+    {
+      "disposition": "RESUMED_AFTER_INTERRUPTION",
+      "reason": "The source app stopped after durable grant revocation. Restarted the sealed publisher and read-committed consumer on the same retained route, database and broker without replaying the forecasts.",
+      "stage": "recipient"
+    }
+  ],
+  "implementation": "1e9a3e269313d95e5a8ec050e20967eb1a95e95c",
+  "installedModelArtifactSha256": "124ae531da95301708dd06950b8531a72f821f50105c133f65ec395f66783c6d",
+  "interruptedWorkerProcesses": 2,
+  "issuedCompany": 1341,
+  "issuedIndex": 24,
+  "lateTargets": 3,
+  "latency": {
+    "assemblyMs": {
+      "count": 3,
+      "maximum": 714.829,
+      "minimum": 458.733
+    },
+    "cashReceiptToWitnessMs": {
+      "count": 149,
+      "maximum": 54.212,
+      "minimum": 49.06
+    },
+    "cashSourceToWitnessMs": {
+      "count": 149,
+      "maximum": 54.901,
+      "minimum": 50.106
+    },
+    "indexSourceToWitnessMs": {
+      "count": 3,
+      "maximum": 18.394,
+      "minimum": 14.186
+    },
+    "inferenceStartMs": {
+      "count": 27,
+      "maximum": 15872.814,
+      "minimum": 581.341
+    },
+    "recipientMs": {
+      "count": 27,
+      "maximum": 16287.849,
+      "minimum": 839.509
+    },
+    "sqlVisibleMs": {
+      "count": 27,
+      "maximum": 16087.009,
+      "minimum": 753.599
+    }
+  },
+  "marketDispositions": {
+    "accepted": 1751,
+    "duplicate": 0,
+    "independentlyReconciled": 1751,
+    "rejected": 0,
+    "scheduled": 1751
+  },
+  "marketObservations": 1751,
+  "maxAbsoluteDiscrepancy": 1.509548042122333e-11,
+  "noFutureMutation": true,
+  "numericalComparisons": 21501,
+  "obligations": 1377,
+  "outbox": [
+    "SENT|INVALIDATION|27",
+    "SENT|FORECAST|27"
+  ],
+  "outcomes": 0,
+  "packageDriver": "029e585cf5235e93a74ccaf1753eeeeca2c68784",
+  "packageSha256": "a5054e02aaea76ece969e3336b8dea3bdc36e2558d20844e3d7d818edabb935e",
+  "partialCuts": 1,
+  "recipientDeliveryAccounting": {
+    "deduplicatedInvalidationRedeliveries": 1,
+    "forecastDeliveries": 27,
+    "invalidationDeliveries": 28,
+    "uniqueEntries": 54
+  },
+  "recoveredJobs": 2,
+  "regression": {
+    "flywayVersion": 28,
+    "java": 145,
+    "postgresql": 16,
+    "priorEvidenceDigests": 48,
+    "python": 84,
+    "restoredModelRegistrations": 12
+  },
+  "reproductionWrapper": "ac26d71791de51de4c1420744d9da9b0b27fb501",
+  "resources": {
+    "forecastStorageBytes": 1204224,
+    "frozenStorageBytes": 819200,
+    "javaCpuMillis": 78093,
+    "javaHeapUsedBytes": 118440992
+  },
+  "restartedPublisher": true,
+  "tolerance": {
+    "absolute": 1e-08,
+    "relative": 1e-10
+  },
+  "unauthorized": 55,
+  "unauthorizedCustody": 0,
+  "withdrawals": 27,
+  "withheldCompany": 9,
+  "withheldIndex": 3
+}
