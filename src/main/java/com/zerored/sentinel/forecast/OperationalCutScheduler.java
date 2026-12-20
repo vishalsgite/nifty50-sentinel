@@ -210,6 +210,10 @@ final class OperationalCutScheduler {
         meters.timer("sentinel.operational.projection.assembly").record(nanos,TimeUnit.NANOSECONDS);
     }
 
+    UUID historyApproval(Instant now) {
+        return now.isBefore(expires)?approval:null;
+    }
+
     JsonNode read(UUID source) {
         Instant before=clock.now();
         if (!before.isBefore(expires)) return null;
