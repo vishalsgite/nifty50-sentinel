@@ -46,12 +46,13 @@ def command(*args, **kwargs):
     return subprocess.run(args,check=True,text=True,capture_output=True,**kwargs).stdout.strip()
 
 
-def descendants(pid):
+def descendants(pid, python_only=True):
     if os.name=="nt":
+        selected="if ($_.Name -like 'python*.exe') { $_.ProcessId }" if python_only else "$_.ProcessId"
         result=command("powershell","-NoProfile","-Command",
                        "$p=Get-CimInstance Win32_Process; function Find-Child([int]$owner) "
                        "{ $p | Where-Object ParentProcessId -eq $owner | ForEach-Object "
-                       "{ $_.ProcessId; Find-Child $_.ProcessId } }; Find-Child "+str(pid))
+                       "{ "+selected+"; Find-Child $_.ProcessId } }; Find-Child "+str(pid))
         return [int(x) for x in result.split()]
     return [int(p) for p in Path(f"/proc/{pid}/task/{pid}/children").read_text().split()]
 
@@ -304,7 +305,7 @@ class Run:
         assert self.result(first)["resultDigest"]==committed
         resources={}
         if os.name=="nt":
-            pids=[self.app.pid]+descendants(self.app.pid)
+            pids=[self.app.pid]+descendants(self.app.pid,python_only=False)
             snapshot=command("powershell","-NoProfile","-Command",
                 "Get-Process -Id "+",".join(map(str,pids))+" | Select-Object ProcessName,CPU,WorkingSet64,PeakWorkingSet64 | ConvertTo-Json -Compress")
             resources["processSnapshot"]=json.loads(snapshot)
