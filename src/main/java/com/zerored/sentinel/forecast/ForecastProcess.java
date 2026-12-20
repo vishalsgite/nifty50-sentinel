@@ -24,17 +24,19 @@ final class ForecastProcess implements AutoCloseable {
     private final Duration timeout;
     private final ObjectMapper json;
     private final java.util.concurrent.ExecutorService reader = Executors.newVirtualThreadPerTaskExecutor();
+    private final boolean prospective;
     private volatile Process process;
     private BufferedInputStream incoming;
     private BufferedWriter outgoing;
 
-    ForecastProcess(Path python, Path code, Path artifacts, String pin, Duration timeout, ObjectMapper json) {
+    ForecastProcess(Path python, Path code, Path artifacts, String pin, Duration timeout, ObjectMapper json, boolean prospective) {
         this.python=python;
         this.code=code;
         this.artifacts=artifacts;
         this.pin=pin;
         this.timeout=timeout;
         this.json=json;
+        this.prospective=prospective;
     }
 
     long warm() throws IOException, InterruptedException, TimeoutException {
@@ -42,6 +44,7 @@ final class ForecastProcess implements AutoCloseable {
         stop();
         var builder = new ProcessBuilder(python.toString(), "-s", "-E", "-m", "serving.worker", artifacts.toString(),pin)
                 .directory(code.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD);
+        if (prospective) builder.command().add("--prospective");
         var environment = builder.environment();
         environment.keySet().removeIf(key -> !(key.equalsIgnoreCase("SystemRoot") || key.equalsIgnoreCase("WINDIR")
                 || key.equalsIgnoreCase("PATH") || key.equalsIgnoreCase("TEMP") || key.equalsIgnoreCase("TMP")

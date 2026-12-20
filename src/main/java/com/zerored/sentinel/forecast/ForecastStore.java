@@ -24,6 +24,9 @@ final class ForecastStore {
     private final String authority;
     private final String jobs;
     private final String outcomes;
+    private final String inputs;
+    private final String sourcesCurrent;
+    private final String targetOpen;
     private final int depth;
     private final int attempts;
     private final long leaseMillis;
@@ -37,6 +40,9 @@ final class ForecastStore {
         this.authority=schema+".forecast_authority";
         this.jobs=schema+".forecast_job";
         this.outcomes=schema+".forecast_outcome_evidence";
+        this.inputs=schema+".prospective_forecast_input";
+        this.sourcesCurrent=schema+".prospective_sources_current";
+        this.targetOpen=schema+".prospective_target_open";
         this.depth=depth;
         this.attempts=attempts;
         this.leaseMillis=leaseMillis;
@@ -72,6 +78,7 @@ final class ForecastStore {
                 WHERE (id=? AND kind='MODEL') OR (id=? AND kind='CUT') ORDER BY id%s
                 """.formatted(authority,lock?" FOR SHARE":""),String.class,model,cut);
         if (grants.size()!=2 || grants.contains("WITHDRAWN")) return "WITHDRAWN";
+        if (!sourcesCurrent(cut)) return "WITHDRAWN";
         return grants.contains("SUPERSEDED")?"SUPERSEDED":"ACTIVE";
     }
 
@@ -109,23 +116,97 @@ final class ForecastStore {
                 rs.getString("state"),rs.getObject("fence",UUID.class),rs.getInt("attempt"),rs.getLong("queue_ns"),rs.getBoolean("lane_admitted"));
     }
 
+    private boolean sourcesCurrent(String cut) {
+        return Boolean.TRUE.equals(sql.queryForObject("SELECT "+sourcesCurrent+"(?)",Boolean.class,cut));
+    }
+
+    private boolean targetOpen(Work work) {
+        return Boolean.TRUE.equals(sql.queryForObject("SELECT "+targetOpen+"(?,?)",Boolean.class,work.cut(),work.horizon()));
+    }
+
+    private void targetReached(Work work) {
+        sql.update("UPDATE "+jobs+" SET state='FAILED',reason='TARGET_REACHED',lease_until=NULL WHERE id=?",work.id());
+    }
+
+    record Input(JsonNode card,String body,JsonNode proof) {}
+
+    Input input(String cut) {
+        return sql.query("SELECT a.registration::text,p.body,p.proof::text FROM "+inputs+
+                        " p JOIN "+authority+" a ON a.id=p.id WHERE p.id=? AND p.body IS NOT NULL",
+                (rs,i)->new Input(json.readTree(rs.getString(1)),rs.getString(2),json.readTree(rs.getString(3))),cut)
+                .stream().findFirst().orElse(null);
+    }
+
+    boolean frozen(String model,java.time.Instant decision) {
+        return Boolean.TRUE.equals(sql.queryForObject("SELECT EXISTS (SELECT 1 FROM "+inputs+
+                " WHERE model_id=? AND decision=?)",Boolean.class,model,decision.atOffset(java.time.ZoneOffset.UTC)));
+    }
+
+    void freeze(JsonNode card, String body, JsonNode proof, String model, java.time.Instant t, UUID edition,
+                String benchmark, List<UUID> cash, List<UUID> index, List<String> horizons) {
+        tx.executeWithoutResult(status -> {
+            sql.query("SELECT pg_advisory_xact_lock(hashtextextended(?,0))",rs->{},jobs+"/admission");
+            if (frozen(model,t)) return;
+            register(card,"CUT");
+            String id=field(card,"id");
+            sql.update("""
+                    INSERT INTO %s (id,model_id,decision,reference_edition,benchmark_source,cash_ids,index_ids,body,proof)
+                    VALUES (?,?,?,?,?,string_to_array(?,',')::uuid[],string_to_array(?,',')::uuid[],?,?::jsonb)
+                    """.formatted(inputs),id,model,t.atOffset(java.time.ZoneOffset.UTC),edition,benchmark,
+                    cash.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(",")),
+                    index.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(",")),body,proof.toString());
+            for (String h:horizons) submit(model,id,h);
+        });
+    }
+
+    void reconcileInputs(String model) {
+        sql.update("""
+                WITH closed AS (
+                    SELECT a.id FROM %1$s a JOIN %2$s p ON p.id=a.id WHERE p.model_id=? AND a.revoked_at IS NULL
+                        AND a.expires_at>clock_timestamp() AND NOT %3$s(p.id)
+                    ORDER BY p.decision LIMIT 8 FOR UPDATE OF a SKIP LOCKED
+                )
+                UPDATE %1$s a SET revoked_at=clock_timestamp() FROM closed WHERE closed.id=a.id
+                """.formatted(authority,inputs,sourcesCurrent),model);
+        sql.update("""
+                UPDATE %1$s p SET body=NULL,proof=NULL WHERE p.id IN (
+                    SELECT a.id FROM %2$s a JOIN %1$s p ON p.id=a.id
+                    WHERE p.model_id=? AND a.expires_at<=clock_timestamp() AND p.body IS NOT NULL
+                    ORDER BY a.expires_at LIMIT 8 FOR UPDATE OF p SKIP LOCKED)
+                """.formatted(inputs,authority),model);
+    }
+
     Work claim(String model,List<String> cuts,List<String> horizons) {
+        return claim(model,cuts,horizons,false);
+    }
+
+    Work claim(String model,List<String> cuts,List<String> horizons,boolean prospective) {
         return tx.execute(status -> {
             List<Work> candidates=sql.query("""
                     SELECT *, (EXTRACT(epoch FROM clock_timestamp()-scheduled_at)*1000000000)::bigint AS queue_ns
-                    FROM %s WHERE model_id=? AND cut_id=ANY(string_to_array(?,',')) AND horizon=ANY(string_to_array(?,','))
+                    FROM %s WHERE model_id=? AND (cut_id=ANY(string_to_array(?,','))
+                        OR (? AND EXISTS (SELECT 1 FROM %s p WHERE p.id=cut_id AND p.body IS NOT NULL)))
+                    AND horizon=ANY(string_to_array(?,','))
                     AND (state='PENDING' OR (state='PREPARED' AND (? OR NOT lane_admitted))
                         OR (state='RUNNING' AND lease_until<=clock_timestamp()))
                     ORDER BY (state='PREPARED') DESC,scheduled_at,id LIMIT 1 FOR UPDATE SKIP LOCKED
-                    """.formatted(jobs),ForecastStore::row,model,String.join(",",cuts),String.join(",",horizons),outbound!=null);
+                    """.formatted(jobs,inputs),ForecastStore::row,model,String.join(",",cuts),prospective,String.join(",",horizons),outbound!=null);
             if (candidates.isEmpty()) return null;
             Work job=candidates.getFirst();
             if (!authorized(job.model(),job.cut(),true)) {
                 sql.update("UPDATE "+jobs+" SET state='WITHDRAWN',reason='AUTHORITY_LOST',lease_until=NULL WHERE id=?",job.id());
                 return null;
             }
+            if (!targetOpen(job)) {
+                targetReached(job);
+                return null;
+            }
             if ("PREPARED".equals(job.state())) {
                 if (job.laneAdmitted() && !outbound.allowVisibility()) return null;
+                if (!targetOpen(job)) {
+                    targetReached(job);
+                    return null;
+                }
                 // This transaction observes a committed result before creating the visibility witness.
                 sql.update("""
                         UPDATE %s SET state=result->>'indexStatus',visible_at=clock_timestamp(),
@@ -152,6 +233,10 @@ final class ForecastStore {
             if (!owns(w)) return false;
             if (!authorized(w.model(),w.cut(),true)) {
                 withdraw(w);
+                return false;
+            }
+            if (!targetOpen(w)) {
+                targetReached(w);
                 return false;
             }
             // Compute the digest over PostgreSQL's exact canonical JSONB text, also used at authorized readback.

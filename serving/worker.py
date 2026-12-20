@@ -121,11 +121,18 @@ def serve(args):
         sys.stdout.buffer.write(encode(value)+b"\n")
         sys.stdout.buffer.flush()
     send({"ready":args.pin,"loadingNanos":time.perf_counter_ns()-start})
-    for line in iter(lambda:sys.stdin.buffer.readline(4097),b""):
+    if args.prospective:
+        from .prospective import inference
+    bound = (9 << 20) if args.prospective else 4096
+    for line in iter(lambda:sys.stdin.buffer.readline(bound+1),b""):
         try:
-            if len(line)>4096 or not line.endswith(b"\n"):
+            if len(line)>bound or not line.endswith(b"\n"):
                 break
-            send(worker.infer(json.loads(line)))
+            request = json.loads(line)
+            if args.prospective and "cutBody" in request:
+                send(inference(worker, request, time.perf_counter_ns()))
+            else:
+                send(worker.infer(request))
         except (ValueError,KeyError,PermissionError,ArithmeticError):
             send({"error":"INFERENCE_REJECTED"})
 
@@ -134,4 +141,5 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("directory",type=Path)
     cli.add_argument("pin")
+    cli.add_argument("--prospective",action="store_true")
     serve(cli.parse_args())

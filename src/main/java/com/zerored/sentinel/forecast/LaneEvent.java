@@ -14,7 +14,7 @@ import static com.zerored.sentinel.forecast.ForecastCatalog.require;
 final class LaneEvent {
     static final String VERSION="SNT-LANE-C-1";
     static final Set<String> KINDS=Set.of("FORECAST","INVALIDATION","OUTCOME");
-    static final Set<String> SOURCE_CLASSES=Set.of("SYNTHETIC_FIXTURE","HISTORICAL_REPLAY");
+    static final Set<String> SOURCE_CLASSES=Set.of("SYNTHETIC_FIXTURE","HISTORICAL_REPLAY","SYNTHETIC_PROSPECTIVE");
     static final Set<String> CLOSURES=Set.of("SOURCE_REVOKED","MODEL_REVOKED","GRANT_EXPIRED","SUPERSEDED");
     private static final Set<String> HEAD=Set.of("schema","eventId","kind","revision","forecastId","predecessor","recipient",
             "horizon","profile","decision","target","publication","recorded","expiresAt","sourceClass","model","cut",
@@ -47,6 +47,10 @@ final class LaneEvent {
         Instant publication=Instant.parse(field(e,"publication"));
         Instant recorded=Instant.parse(field(e,"recorded"));
         require(!recorded.isBefore(publication) && recorded.isBefore(Instant.parse(field(e,"expiresAt"))));
+        if ("FORECAST".equals(field(e,"kind")) && "SYNTHETIC_PROSPECTIVE".equals(field(e,"sourceClass"))) {
+            require(!publication.isBefore(ProspectiveEvidence.fromMicros(decision))
+                    && publication.isBefore(ProspectiveEvidence.fromMicros(target)));
+        }
         switch (field(e,"kind")) {
             case "FORECAST" -> {
                 require(id(recipient,job,"forecast").equals(field(e,"eventId")) && e.path("outcome").isNull());

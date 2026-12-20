@@ -28,7 +28,7 @@ final class LaneOutbox {
     private final JdbcTemplate sql;
     private final TransactionTemplate tx;
     private final ObjectMapper json;
-    private final String route,events,jobs,authority,outcomes,retries;
+    private final String route,events,jobs,authority,outcomes,retries,sourcesCurrent,targetOpen;
     private final String recipient;
     private final OffsetDateTime expires;
     private final int bound, attempts;
@@ -50,6 +50,8 @@ final class LaneOutbox {
         authority=schema+".forecast_authority";
         jobs=schema+".forecast_job";
         outcomes=schema+".forecast_outcome_evidence";
+        sourcesCurrent=schema+".prospective_sources_current";
+        targetOpen=schema+".prospective_target_open";
         tx.executeWithoutResult(status -> {
             sql.update("INSERT INTO "+route+" (topic,recipient,key_id,expires_at) VALUES (?,?,?,?) ON CONFLICT DO NOTHING",
                     topic,recipient,keyId,expires);
@@ -254,6 +256,10 @@ final class LaneOutbox {
                 SELECT revoked_at IS NULL AND successor IS NULL AND expires_at>clock_timestamp()
                    AND published_at<=clock_timestamp() FROM %s WHERE id IN (?,?) ORDER BY id FOR SHARE
                 """.formatted(authority),Boolean.class,field(event,"cut"),field(event,"model"));
-        return checks.size()==2 && checks.stream().allMatch(Boolean.TRUE::equals);
+        if (checks.size()!=2 || !checks.stream().allMatch(Boolean.TRUE::equals)) return false;
+        if (!Boolean.TRUE.equals(sql.queryForObject("SELECT "+sourcesCurrent+"(?)",Boolean.class,field(event,"cut")))) return false;
+        return (!"FORECAST".equals(field(event,"kind")) || Boolean.TRUE.equals(sql.queryForObject("SELECT "+targetOpen+"(?,?)",
+                Boolean.class,field(event,"cut"),field(event,"horizon"))));
+
     }
 }

@@ -26,7 +26,11 @@ final class ForecastValidation {
                 && ForecastCatalog.CLASSIFICATION.equals(r.path("qualification").asString())
                 && card.path("edition").equals(r.path("edition")) && "INDEX_POINTS".equals(r.path("unit").asString())
                 && r.path("companies").isArray() && r.path("companies").size()==50);
-        String source=card.path("slot").asString().equals("replay")?"HISTORICAL_REPLAY":"SYNTHETIC_FIXTURE";
+        String source=switch (card.path("slot").asString()) {
+            case "replay" -> "HISTORICAL_REPLAY";
+            case "prospective" -> "SYNTHETIC_PROSPECTIVE";
+            default -> "SYNTHETIC_FIXTURE";
+        };
         require(source.equals(r.path("sourceDisposition").asString()));
         JsonNode estimates=r.path("estimates");
         require(estimates.isObject());

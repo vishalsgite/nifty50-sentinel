@@ -39,9 +39,13 @@ final class ForecastRuntime {
     private final java.util.concurrent.ScheduledExecutorService dispatch;
     private final MeterRegistry metrics;
     private final ObjectMapper json;
+    private final boolean prospective;
+    private final java.util.concurrent.ScheduledExecutorService decisions;
 
     ForecastRuntime(Environment env, SentinelSettings sentinel, JdbcTemplate jdbc, PlatformTransactionManager manager,
-                    MeterRegistry metrics,ObjectMapper json,org.springframework.beans.factory.ObjectProvider<LanePublisher> publisher) throws IOException {
+                    MeterRegistry metrics,ObjectMapper json,org.springframework.beans.factory.ObjectProvider<LanePublisher> publisher,
+                    org.springframework.beans.factory.ObjectProvider<com.zerored.sentinel.technical.TechnicalSettings> technical,
+                    com.zerored.sentinel.reference.ReferenceQueryService references) throws IOException {
         this.metrics=metrics;
         this.json=json;
         for (String setting: Set.of("sentinel.provider.live-enabled","sentinel.bss.enabled","sentinel.messaging.enabled",
@@ -74,9 +78,15 @@ final class ForecastRuntime {
             try { return s.pending(); }
             catch (org.springframework.dao.DataAccessException | TransactionException unavailable) { return Double.NaN; }
         });
+        prospective=env.getProperty("sentinel.forecast.prospective.enabled",Boolean.class,false);
+        if (prospective) {
+            var pipeline=new ProspectivePipeline(env,sentinel,technical.getObject(),references,jdbc,manager,json,catalog,store,metrics);
+            decisions=Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform().name("sentinel-forecast-cut").factory());
+            decisions.scheduleWithFixedDelay(pipeline::tick,0,200,TimeUnit.MILLISECONDS);
+        } else decisions=null;
         dispatch=Executors.newScheduledThreadPool(concurrency,Thread.ofPlatform().name("sentinel-forecast-",0).factory());
         for (int i=0;i<concurrency;i++) {
-            var worker=new ForecastProcess(python,code,artifacts,pin,Duration.ofMillis(timeout),json);
+            var worker=new ForecastProcess(python,code,artifacts,pin,Duration.ofMillis(timeout),json,prospective);
             workers.add(worker);
             dispatch.scheduleWithFixedDelay(() -> tick(worker),0,poll,TimeUnit.MILLISECONDS);
         }
@@ -101,7 +111,7 @@ final class ForecastRuntime {
             long load=worker.warm();
             if (serving.add(worker)) warmWorkers.incrementAndGet();
             if (load>=0) metrics.timer("sentinel.forecast.artifact.load").record(load,TimeUnit.NANOSECONDS);
-            job=store.claim(catalog.modelId(),catalog.cuts().keySet().stream().toList(),catalog.horizons().stream().toList());
+            job=store.claim(catalog.modelId(),catalog.cuts().keySet().stream().toList(),catalog.horizons().stream().toList(),prospective);
             if (job==null) {
                 store.retireClosedJobs();
                 store.witnessOutcomes();
@@ -117,13 +127,19 @@ final class ForecastRuntime {
                 store.fail(job,"AUTHORITY_LOST");
                 return;
             }
-            var request=json.createObjectNode().put("protocol",ForecastCatalog.PROTOCOL)
+            var input=prospective?store.input(job.cut()):null;
+            var request=json.createObjectNode().put("protocol",input==null?ForecastCatalog.PROTOCOL:ProspectiveFeatures.VERSION)
                     .put("model",job.model()).put("cut",job.cut()).put("horizon",job.horizon());
-            var response=worker.invoke(request);
+            var wire=request;
+            if (input!=null) {
+                ForecastCatalog.require(ForecastCatalog.digest(input.body().getBytes(java.nio.charset.StandardCharsets.UTF_8)).equals(job.cut()));
+                wire=request.deepCopy().put("cutBody",input.body());
+            }
+            var response=worker.invoke(wire);
             long validation=System.nanoTime();
-            ForecastValidation.validate(response,request,catalog.cut(job.cut()),
+            ForecastValidation.validate(response,request,input==null?catalog.cut(job.cut()):input.card(),
                     ForecastCatalog.field(catalog.model().path("selected"),job.horizon()),
-                    catalog.proofs().get(job.cut()),catalog.model().path("blend").path(job.horizon()));
+                    input==null?catalog.proofs().get(job.cut()):input.proof(),catalog.model().path("blend").path(job.horizon()));
             validation=System.nanoTime()-validation;
             long inference=response.path("inferenceNanos").asLong();
             metrics.timer("sentinel.forecast.inference").record(inference,TimeUnit.NANOSECONDS);
@@ -164,6 +180,7 @@ final class ForecastRuntime {
     }
 
     @PreDestroy void close() {
+        if (decisions!=null) decisions.shutdownNow();
         dispatch.shutdownNow();
         for (var worker:workers) worker.close();
     }
