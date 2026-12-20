@@ -21,14 +21,14 @@ final class LaneOutbox {
     private record Job(UUID id,String predecessor,String horizon,String model,String cut,String state,
                        String publication,String expiry,String body,String digest,String closed,JsonNode modelCard) {}
     private record Outcome(UUID job,String subject,String revision,String predecessor,String disposition,
-                           long observed,String expiry) {}
+                           long observed,String expiry,String initial) {}
 
     @FunctionalInterface interface Sender { RecordMetadata send(String key,JsonNode event); }
 
     private final JdbcTemplate sql;
     private final TransactionTemplate tx;
     private final ObjectMapper json;
-    private final String route,events,jobs,authority,outcomes;
+    private final String route,events,jobs,authority,outcomes,retries;
     private final String recipient;
     private final OffsetDateTime expires;
     private final int bound, attempts;
@@ -41,6 +41,7 @@ final class LaneOutbox {
         this.json=json;
         this.recipient=recipient;
         this.expires=expires;
+        retries=schema+".forecast_lane_retry";
         this.bound=bound;
         this.attempts=attempts;
         lease=deadline*4+3000;
@@ -63,6 +64,10 @@ final class LaneOutbox {
 
     private void lockRoute() { sql.query("SELECT singleton FROM "+route+" FOR UPDATE",rs -> {}); }
 
+    boolean admission() {
+        return Boolean.TRUE.equals(sql.queryForObject("SELECT expires_at>clock_timestamp() FROM "+route,Boolean.class));
+    }
+
     // Called within the transaction that adds the HTTP visibility witness.
     boolean allowVisibility() {
         lockRoute();
@@ -73,7 +78,7 @@ final class LaneOutbox {
         require(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive());
         Job job=job(id);
         add(job,"FORECAST","forecast",job.state(),null,
-                earlier(Instant.parse(job.expiry()),expires.toInstant()));
+                earlier(Instant.parse(job.expiry()),expires.toInstant()),null);
     }
 
     private Job job(UUID id) {
@@ -93,7 +98,7 @@ final class LaneOutbox {
                 rs.getString("result_digest"),rs.getString("closed"),json.readTree(rs.getString("model_card"))),id);
     }
 
-    private void add(Job j,String kind,String item,String disposition,ObjectNode outcome,Instant expiry) {
+    private void add(Job j,String kind,String item,String disposition,ObjectNode outcome,Instant expiry,String reason) {
         JsonNode body=json.readTree(j.body());
         Instant now=sql.queryForObject("SELECT clock_timestamp()",OffsetDateTime.class).toInstant();
         ObjectNode e=json.createObjectNode().put("schema",LaneEvent.VERSION).put("eventId",LaneEvent.id(recipient,j.id().toString(),item))
@@ -113,12 +118,12 @@ final class LaneOutbox {
         } else e.putNull("lineage");
         if (outcome==null) e.putNull("outcome");
         else e.set("outcome",outcome);
-        String state=now.isBefore(expiry)?"PENDING":"SUPPRESSED";
+        String state=reason==null && now.isBefore(expiry)?"PENDING":"SUPPRESSED";
         sql.update("""
                 INSERT INTO %s(event_id,job_id,kind,item,payload,state,reason)
                 VALUES(?,?,?,?,?::jsonb,?,?) ON CONFLICT(event_id) DO NOTHING
                 """.formatted(events),e.path("eventId").asString(),j.id(),kind,item,e.toString(),state,
-                "SUPPRESSED".equals(state)?"AUTHORITY_EXPIRED":null);
+                "SUPPRESSED".equals(state)?(reason==null?"AUTHORITY_EXPIRED":reason):null);
     }
 
     private static Instant earlier(Instant a,Instant b) { return a.isBefore(b)?a:b; }
@@ -138,26 +143,26 @@ final class LaneOutbox {
                     """.formatted(events,jobs,authority,authority,events),UUID.class,slots);
             for (var id:closed) {
                 Job job=job(id);
-                add(job,"INVALIDATION","closed",job.closed(),null,expires.toInstant());
+                add(job,"INVALIDATION","closed",job.closed(),null,expires.toInstant(),null);
             }
             slots-=closed.size();
             if (slots<=0) return;
             List<Outcome> settlements=sql.query("""
-                    SELECT o.* FROM %s o JOIN %s f ON f.job_id=o.job_id AND f.kind='FORECAST'
-                    JOIN %s j ON j.id=f.job_id JOIN %s c ON c.id=j.cut_id JOIN %s m ON m.id=j.model_id
-                    WHERE o.witnessed_at IS NOT NULL AND c.revoked_at IS NULL AND m.revoked_at IS NULL
-                    AND c.successor IS NULL AND m.successor IS NULL AND least(m.expires_at,c.expires_at)>clock_timestamp()
+                    SELECT o.*,f.state AS initial_state FROM %s o JOIN %s f ON f.job_id=o.job_id AND f.kind='FORECAST'
+                    WHERE o.witnessed_at IS NOT NULL AND f.state IN ('SENT','FAILED','SUPPRESSED')
                     AND NOT EXISTS (SELECT 1 FROM %s done WHERE done.job_id=o.job_id AND done.item='outcome:'||o.subject||':'||o.revision)
                     ORDER BY o.witnessed_at,o.revision LIMIT ?
-                    """.formatted(outcomes,events,jobs,authority,authority,events),(rs,i)->new Outcome(rs.getObject("job_id",UUID.class),
+                    """.formatted(outcomes,events,events),(rs,i)->new Outcome(rs.getObject("job_id",UUID.class),
                             rs.getString("subject"),rs.getString("revision"),rs.getString("predecessor"),rs.getString("disposition"),
-                            rs.getLong("observed_as_of"),rs.getObject("evidence_expires_at",OffsetDateTime.class).toInstant().toString()),slots);
+                            rs.getLong("observed_as_of"),rs.getObject("evidence_expires_at",OffsetDateTime.class).toInstant().toString(),
+                            rs.getString("initial_state")),slots);
             for (var o:settlements) {
                 Job job=job(o.job());
                 var detail=json.createObjectNode().put("subject",o.subject()).put("revision",o.revision())
                         .put("predecessor",o.predecessor()).put("observedAsOf",o.observed());
                 Instant expiry=earlier(earlier(expires.toInstant(),Instant.parse(job.expiry())),Instant.parse(o.expiry()));
-                add(job,"OUTCOME","outcome:"+o.subject()+":"+o.revision(),o.disposition(),detail,expiry);
+                add(job,"OUTCOME","outcome:"+o.subject()+":"+o.revision(),o.disposition(),detail,expiry,
+                        !"SENT".equals(o.initial())?"INITIAL_NOT_DELIVERED":job.closed()==null?null:"AUTHORITY_CLOSED");
             }
         });
     }
@@ -194,6 +199,30 @@ final class LaneOutbox {
                 """.formatted(events),c.attempts()>=attempts?"FAILED":"PENDING","TRANSPORT_UNCONFIRMED",
                 Math.min(10000,200L*c.attempts()),c.revision(),c.fence());
     }
+
+    boolean operatorRetry(String eventId) {
+        return Boolean.TRUE.equals(tx.execute(status -> {
+            lockRoute();
+            if (pending()>=bound) return false;
+            var rows=sql.query("""
+                    SELECT payload::text,attempts,reason FROM %s WHERE event_id=? AND state='FAILED' FOR UPDATE
+                    """.formatted(events),(rs,i)->new OperatorRetry(json.readTree(rs.getString(1)),rs.getInt(2),rs.getString(3)),eventId);
+            if (rows.isEmpty()) return false;
+            OperatorRetry prior=rows.getFirst();
+            Instant now=sql.queryForObject("SELECT clock_timestamp()",OffsetDateTime.class).toInstant();
+            if (!now.isBefore(Instant.parse(field(prior.event(),"expiresAt")))
+                    || (!"INVALIDATION".equals(field(prior.event(),"kind")) && !active(prior.event()))) return false;
+            sql.update("INSERT INTO "+retries+"(event_id,prior_attempts,prior_reason) VALUES (?,?,?)",
+                    eventId,prior.attempts(),prior.reason());
+            sql.update("""
+                    UPDATE %s SET state='PENDING',attempts=0,fence=NULL,lease_until=NULL,
+                      reason='OPERATOR_RETRY',next_at=clock_timestamp() WHERE event_id=?
+                    """.formatted(events),eventId);
+            return true;
+        }));
+    }
+
+    private record OperatorRetry(JsonNode event,int attempts,String reason) {}
 
     void deliver(Claim c,Sender sender) {
         tx.executeWithoutResult(status -> {

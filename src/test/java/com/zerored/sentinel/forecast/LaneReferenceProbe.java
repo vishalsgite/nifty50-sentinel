@@ -68,7 +68,12 @@ public final class LaneReferenceProbe {
             var settlement=original.outcome(id,"NIFTY_50",now,now);
             require(settlement!=null && "MISSING".equals(field(settlement,"disposition")));
             var reverse=new LaneReferenceJournal(db,json,"lane_ref_reverse",recipient);
-            for (var record:rows) reverse.receive(record);
+            for (var record:rows) {
+                if (!"FORECAST".equals(field(record,"kind"))) reverse.receive(record);
+            }
+            var orphanCut=Instant.now().plusSeconds(1);
+            require(reverse.outcome(id,"NIFTY_50",orphanCut,orphanCut)==null);
+            reverse.receive(delivery);
             reverse.receive(delivery);
             var later=Instant.now().plusSeconds(1);
             require(reverse.forecast(id,"SYNTHETIC_FIXTURE",later,later)==null);

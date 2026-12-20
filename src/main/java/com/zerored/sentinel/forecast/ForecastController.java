@@ -90,6 +90,14 @@ final class ForecastController {
                 .put("ready",ready).put("pending",pending).put("qualification",ForecastCatalog.CLASSIFICATION));
     }
 
+    @PostMapping("/lane/retry/{event}")
+    ResponseEntity<Void> retryLane(@PathVariable String event) {
+        if (!event.matches("[0-9a-f]{64}") || runtime.lane==null || !runtime.lane.outbox.operatorRetry(event)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"LANE_RETRY_INELIGIBLE");
+        }
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/authority/{id}/revoke") ResponseEntity<Void> revoke(@PathVariable String id) {
         if (!runtime.catalog.modelId().equals(id) && !runtime.catalog.cuts().containsKey(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"UNKNOWN_AUTHORITY");

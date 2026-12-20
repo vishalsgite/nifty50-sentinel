@@ -134,13 +134,27 @@ final class LaneReferenceJournal {
 
     JsonNode outcome(String job,String subject,Instant knowledgeCut,Instant now) throws SQLException {
         try (var p=db.prepareStatement("""
-                SELECT payload FROM %s WHERE forecast_id=?::uuid AND kind='OUTCOME'
-                AND payload#>>'{outcome,subject}'=? AND knowledge<?
-                ORDER BY revision DESC LIMIT 1
+                WITH RECURSIVE lineage AS (
+                    SELECT o.payload,o.revision FROM %1$s o
+                    WHERE o.forecast_id=?::uuid AND o.kind='OUTCOME'
+                      AND o.payload#>>'{outcome,subject}'=? AND o.knowledge<?
+                      AND o.payload#>>'{outcome,predecessor}' IS NULL
+                      AND EXISTS (SELECT 1 FROM %1$s f WHERE f.forecast_id=o.forecast_id
+                            AND f.kind='FORECAST' AND f.revision<o.revision AND f.knowledge<?)
+                    UNION ALL
+                    SELECT next.payload,next.revision FROM %1$s next JOIN lineage parent
+                    ON next.payload#>>'{outcome,predecessor}'=parent.payload#>>'{outcome,revision}'
+                    WHERE next.forecast_id=?::uuid AND next.kind='OUTCOME'
+                      AND next.payload#>>'{outcome,subject}'=? AND next.knowledge<? AND next.revision>parent.revision
+                ) SELECT payload FROM lineage ORDER BY revision DESC LIMIT 1
                 """.formatted(entries))) {
             p.setString(1,job);
             p.setString(2,subject);
             p.setObject(3,utc(knowledgeCut));
+            p.setObject(4,utc(knowledgeCut));
+            p.setString(5,job);
+            p.setString(6,subject);
+            p.setObject(7,utc(knowledgeCut));
             var event=first(p);
             return event!=null && Instant.parse(field(event,"expiresAt")).isAfter(now)?event:null;
         } finally { db.commit(); }

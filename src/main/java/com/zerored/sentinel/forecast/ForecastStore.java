@@ -16,7 +16,7 @@ import tools.jackson.databind.ObjectMapper;
 import static com.zerored.sentinel.forecast.ForecastCatalog.field;
 
 final class ForecastStore {
-    record Work(UUID id,String cut,String model,String horizon,String state,UUID fence,int attempt,long queueNanos) {}
+    record Work(UUID id,String cut,String model,String horizon,String state,UUID fence,int attempt,long queueNanos,boolean laneAdmitted) {}
 
     private final JdbcTemplate sql;
     private final TransactionTemplate tx;
@@ -91,11 +91,11 @@ final class ForecastStore {
             if (depth<=pending()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"FORECAST_QUEUE_FULL");
             UUID id=UUID.randomUUID();
             sql.update("""
-                    INSERT INTO %s (id,model_id,cut_id,horizon,profile,state,predecessor)
-                    VALUES (?,?,?,?,'MARKET_ONLY','PENDING',
+                    INSERT INTO %s (id,model_id,cut_id,horizon,profile,state,lane_admitted,predecessor)
+                    VALUES (?,?,?,?,'MARKET_ONLY','PENDING',?,
                         (SELECT j.id FROM %s j JOIN %s m ON m.successor=? AND m.id=j.model_id
                           WHERE j.cut_id=? AND j.horizon=?))
-                    """.formatted(jobs,jobs,authority),id,model,cut,horizon,model,cut,horizon);
+                    """.formatted(jobs,jobs,authority),id,model,cut,horizon,outbound!=null&&outbound.admission(),model,cut,horizon);
             return id;
         });
     }
@@ -106,7 +106,7 @@ final class ForecastStore {
 
     private static Work row(ResultSet rs,int index) throws SQLException {
         return new Work(rs.getObject("id",UUID.class),rs.getString("cut_id"),rs.getString("model_id"),rs.getString("horizon"),
-                rs.getString("state"),rs.getObject("fence",UUID.class),rs.getInt("attempt"),rs.getLong("queue_ns"));
+                rs.getString("state"),rs.getObject("fence",UUID.class),rs.getInt("attempt"),rs.getLong("queue_ns"),rs.getBoolean("lane_admitted"));
     }
 
     Work claim(String model,List<String> cuts,List<String> horizons) {
@@ -114,9 +114,10 @@ final class ForecastStore {
             List<Work> candidates=sql.query("""
                     SELECT *, (EXTRACT(epoch FROM clock_timestamp()-scheduled_at)*1000000000)::bigint AS queue_ns
                     FROM %s WHERE model_id=? AND cut_id=ANY(string_to_array(?,',')) AND horizon=ANY(string_to_array(?,','))
-                    AND (state IN ('PENDING','PREPARED') OR (state='RUNNING' AND lease_until<=clock_timestamp()))
+                    AND (state='PENDING' OR (state='PREPARED' AND (? OR NOT lane_admitted))
+                        OR (state='RUNNING' AND lease_until<=clock_timestamp()))
                     ORDER BY (state='PREPARED') DESC,scheduled_at,id LIMIT 1 FOR UPDATE SKIP LOCKED
-                    """.formatted(jobs),ForecastStore::row,model,String.join(",",cuts),String.join(",",horizons));
+                    """.formatted(jobs),ForecastStore::row,model,String.join(",",cuts),String.join(",",horizons),outbound!=null);
             if (candidates.isEmpty()) return null;
             Work job=candidates.getFirst();
             if (!authorized(job.model(),job.cut(),true)) {
@@ -124,13 +125,13 @@ final class ForecastStore {
                 return null;
             }
             if ("PREPARED".equals(job.state())) {
-                if (outbound!=null && !outbound.allowVisibility()) return null;
+                if (job.laneAdmitted() && !outbound.allowVisibility()) return null;
                 // This transaction observes a committed result before creating the visibility witness.
                 sql.update("""
                         UPDATE %s SET state=result->>'indexStatus',visible_at=clock_timestamp(),
                         reason=result->>'indexReason',lease_until=NULL WHERE id=?
                         """.formatted(jobs),job.id());
-                if (outbound!=null) outbound.visible(job.id());
+                if (job.laneAdmitted()) outbound.visible(job.id());
                 return job;
             }
             if (job.attempt()>=attempts) {
@@ -142,7 +143,7 @@ final class ForecastStore {
                     UPDATE %s SET state='RUNNING',attempt=attempt+1,fence=?,started_at=clock_timestamp(),
                        lease_until=clock_timestamp()+?*interval '1 millisecond' WHERE id=?
                     """.formatted(jobs),token,leaseMillis,job.id());
-            return new Work(job.id(),job.cut(),job.model(),job.horizon(),"RUNNING",token,job.attempt()+1,job.queueNanos());
+            return new Work(job.id(),job.cut(),job.model(),job.horizon(),"RUNNING",token,job.attempt()+1,job.queueNanos(),job.laneAdmitted());
         });
     }
 
@@ -198,7 +199,7 @@ final class ForecastStore {
                     (rs,i) -> new View(rs.getString("cut_id"),rs.getString("model_id"),rs.getString("horizon"),
                             rs.getString("state"),rs.getInt("attempt"),rs.getString("scheduled_at"),rs.getString("visible_at"),
                             rs.getString("predecessor"),rs.getString("reason"),rs.getString("result"),rs.getString("result_digest"),
-                            rs.getLong("inference_nanos"),rs.getLong("validation_nanos")),id);
+                            rs.getLong("inference_nanos"),rs.getLong("validation_nanos"),rs.getBoolean("lane_admitted")),id);
             if (matches.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"UNKNOWN_FORECAST");
             View v=matches.getFirst();
             String grant=grantStatus(v.model(),v.cut(),true);
@@ -208,6 +209,7 @@ final class ForecastStore {
                     .put("reason",eligible?v.reason():"AUTHORITY_LOST").put("attempt",v.attempt())
                     .put("scheduledAt",v.scheduled()).put("publishedAt",v.visible()).put("predecessor",v.predecessor())
                     .put("inferenceNanos",v.inferenceNanos()).put("validationNanos",v.validationNanos())
+                    .put("publicationIntent",v.laneAdmitted()?"RECIPIENT_ADMITTED":"LOCAL_ONLY")
                     .put("protocol",ForecastCatalog.PROTOCOL).put("qualification",ForecastCatalog.CLASSIFICATION);
             if (!result) return envelope;
             if (!eligible) throw new ResponseStatusException(HttpStatus.GONE,"AUTHORITY_LOST");
@@ -275,5 +277,5 @@ final class ForecastStore {
     }
 
     private record View(String cut,String model,String horizon,String state,int attempt,String scheduled,String visible,
-                        String predecessor,String reason,String result,String digest,long inferenceNanos,long validationNanos) {}
+                        String predecessor,String reason,String result,String digest,long inferenceNanos,long validationNanos,boolean laneAdmitted) {}
 }

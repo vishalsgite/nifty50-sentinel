@@ -92,7 +92,9 @@ final class LanePublisher {
         metrics.gauge("sentinel.forecast.lane.backlog",outbox,v -> {
             try { return v.pending(); } catch (RuntimeException unavailable) { return Double.NaN; }
         });
-        executor.scheduleWithFixedDelay(this::tick,0,bound(env,"poll-ms",100,25,2000),TimeUnit.MILLISECONDS);
+        if (env.getProperty(PREFIX+"publish",Boolean.class,true)) {
+            executor.scheduleWithFixedDelay(this::tick,0,bound(env,"poll-ms",100,25,2000),TimeUnit.MILLISECONDS);
+        }
     }
 
     private static int bound(Environment env,String key,int fallback,int min,int max) {

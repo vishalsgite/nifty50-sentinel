@@ -34,6 +34,7 @@ import com.zerored.sentinel.config.SentinelSettings;
 final class ForecastRuntime {
     final ForecastStore store;
     final ForecastCatalog catalog;
+    final LanePublisher lane;
     private final ArrayList<ForecastProcess> workers = new ArrayList<>();
     private final java.util.concurrent.ScheduledExecutorService dispatch;
     private final MeterRegistry metrics;
@@ -65,7 +66,7 @@ final class ForecastRuntime {
         metrics.timer("sentinel.forecast.catalog.load").record(System.nanoTime()-assembly,TimeUnit.NANOSECONDS);
         var tx=new TransactionTemplate(manager);
         tx.setTimeout(5);
-        LanePublisher lane=publisher.getIfAvailable();
+        lane=publisher.getIfAvailable();
         store=new ForecastStore(jdbc,tx,json,sentinel.storage().schema(),queue,attempts,lease,lane==null?null:lane.outbox);
         store.register(catalog.model(),"MODEL");
         for (var cut:catalog.cuts().values()) store.register(cut,"CUT");
