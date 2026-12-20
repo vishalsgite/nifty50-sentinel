@@ -4,6 +4,8 @@ The twelve published SNT-00 research documents retain their original contents an
 
 ## Repository guides
 
+- [SNT-11A operational qualification](snt-11a/CONSOLIDATED_ACCEPTANCE_MATRIX.md), [requirement crosswalk](snt-11a/REQUIREMENT_CROSSWALK.md) and [SNT-11B entry checklist](snt-11a/INSTALLER_AND_SNT11B_ENTRY.md)
+
 - [SNT-10B downstream publication](snt-10b/CONSOLIDATED_ACCEPTANCE_MATRIX.md), [Feature Engineering boundary](snt-10b/LANE_C_COMPATIBILITY.md) and [SNT-11A handoff](snt-10b/INSTALLER_AND_HANDOFF.md)
 
 - [SNT-10A private forecasting](snt-10a/CONSOLIDATED_ACCEPTANCE_MATRIX.md), [packaged qualification](snt-10a/QUALIFICATION_AND_PERFORMANCE.md) and [handoff](snt-10a/SNT_10B_HANDOFF.md)
