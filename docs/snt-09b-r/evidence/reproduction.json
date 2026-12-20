@@ -1,0 +1,1 @@
+{"F01":{"admitted":["quote.imbalance","quote.spread"],"decision":1830313020000000,"expiry":1811808000000000,"join":1809129600000000,"recheck":"SOURCE_EXPIRED","source":1830313018000000},"F02":{"unchangedAnchor":25000,"vsIndex":[0.0,-0.10000000000000009]},"F03":{"finiteLabelSelected":true,"status":"INSUFFICIENT_HISTORY"},"F04":"UNEXPECTED_ENDPOINT_FAULT"}
