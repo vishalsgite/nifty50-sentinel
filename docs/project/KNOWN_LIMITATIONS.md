@@ -1,5 +1,7 @@
 # Known limitations and qualification gates
 
+[SNT-09B-R](../snt-09b-r/CONSOLIDATED_ACCEPTANCE_MATRIX.md) closes four reproduced defects only in indexrepair. Historical SNT-09B retains incorrect book authority, raw index lookup, finite-label admission and endpoint abort behavior. Its model records are replay-only. The corrected holdout is spent and fails promotion. Real authority, enrichment, statistical power, live timeliness and production capacity remain gated.
+
 [SNT-09B](../snt-09b/CONSOLIDATED_ACCEPTANCE_MATRIX.md) has consumed its three synthetic evaluation blocks. The independent tracking fixture showed no selected primary advantage. The exact M5 selection missed calibration. Real provider rights, paired reconstruction, live clocks and timing, enriched profiles, predictive promotion and production serving remain open. No automatic SNT-10 entry.
 
 [SNT-09A](../snt-09a/CONSOLIDATED_ACCEPTANCE_MATRIX.md) exercised three generated constituent panels. The 12 final sessions per path are spent. All primary comparisons missed the Brier and paired lower-bound requirements. Per-name losses, calibration, true availability, capacity, source rights and real predictive qualification remain open. Financial and GMIE predictors were withheld. No basket forecast or production approval.

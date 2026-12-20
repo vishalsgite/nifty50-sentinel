@@ -4,6 +4,8 @@ The twelve published SNT-00 research documents retain their original contents an
 
 ## Repository guides
 
+- [SNT-09B-R corrected authority and outcome contracts](snt-09b-r/CONSOLIDATED_ACCEPTANCE_MATRIX.md), [population reconciliation](snt-09b-r/POPULATION_ACCOUNTING.md) and [handoff](snt-09b-r/SNT_10_HANDOFF.md)
+
 - [SNT-09B dependence-aware index research](snt-09b/ARCHITECTURE_AND_SCOPE.md), [frozen results](snt-09b/FROZEN_EVALUATION.md) and [acceptance](snt-09b/CONSOLIDATED_ACCEPTANCE_MATRIX.md)
 
 - [SNT-09A constituent research](snt-09a/SNT_09A_ARCHITECTURE.md), [frozen synthetic evaluation](snt-09a/FROZEN_MODEL_EVALUATION.md) and [acceptance](snt-09a/CONSOLIDATED_ACCEPTANCE_MATRIX.md)

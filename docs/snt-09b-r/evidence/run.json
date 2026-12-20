@@ -1,0 +1,33 @@
+{
+  "baseline": "b40e4b5d357f5bf7e86fef57ad86f371554562c0",
+  "registration": "147ef11aea4fa44f579ecc3b6fa77456dfbf2825",
+  "implementation": "02359fc64bdad1643475e8842c1fde4ad44a727e",
+  "fit": "22f94ca596b3ac6d895830d386d4e8c26803c24f",
+  "blind": "89dc88d5853dc3182710b6aa6b2943ecdd53140f",
+  "verified": "c85eb07fd9ca6d11dbfdc887ad87922eb6e822c8",
+  "input": "c6d36736f018c457fe577642a47b4f91680a62b72cba35b4c7e6a754b462a11d",
+  "trainWitness": "fe823e54e7f941d773392c121a057a42a3e78c956634c5279ff00eeea1b4b432",
+  "blindWitness": "cb88bf0fd749c00cd49ae5685292a99a9a55121de31c8a85c0b9913e16f4f089",
+  "synthetic": true,
+  "javaPassed": 138,
+  "pythonPassed": 80,
+  "priorHashes": 30,
+  "registrations": 9,
+  "replayedInputs": true,
+  "scheduled": 5184,
+  "selectedIssued": 4506,
+  "selectedWithheld": 678,
+  "selectedIssuedMature": 4416,
+  "selectedMissingOutcome": 90,
+  "withheldMature": 486,
+  "paired": 3966,
+  "attributable": 3936,
+  "unexplained": 0,
+  "scoreSeconds": 19.20488610000757,
+  "attempts": [
+    "Initial dataset launcher syntax error fixed before generation. Two preflight faults fell between requested horizons and moved to applicable M60 endpoints before fitting.",
+    "Initial future mutation positive control hit a company already missing required history and stayed masked. Retargeted to an unaffected listing. Hidden mutation remained masked. No change to the ordinary synthetic paths.",
+    "Initial fit stopped on a missing IDS import before registration. Corrected and trained under unchanged protocol. A manifest export initially omitted the encoder import. Both receipts were sealed before scoring.",
+    "Removed unused Q import in evaluation before first score. One final evaluation without tuning. No primary promotion."
+  ]
+}
