@@ -70,3 +70,5 @@ sentinel:
     catalog-sha256: ${SENTINEL_FORECAST_CATALOG_SHA256:}
     outbound:
       enabled: ${SENTINEL_FORECAST_OUTBOUND_ENABLED:false}
+  operational-qualification:
+    enabled: ${SENTINEL_OPERATIONAL_QUALIFICATION_ENABLED:false}
