@@ -4,6 +4,8 @@ The twelve published SNT-00 research documents retain their original contents an
 
 ## Repository guides
 
+- [SNT-10A private forecasting](snt-10a/CONSOLIDATED_ACCEPTANCE_MATRIX.md), [packaged qualification](snt-10a/QUALIFICATION_AND_PERFORMANCE.md) and [handoff](snt-10a/SNT_10B_HANDOFF.md)
+
 - [SNT-09B-R corrected authority and outcome contracts](snt-09b-r/CONSOLIDATED_ACCEPTANCE_MATRIX.md), [population reconciliation](snt-09b-r/POPULATION_ACCOUNTING.md) and [handoff](snt-09b-r/SNT_10_HANDOFF.md)
 
 - [SNT-09B dependence-aware index research](snt-09b/ARCHITECTURE_AND_SCOPE.md), [frozen results](snt-09b/FROZEN_EVALUATION.md) and [acceptance](snt-09b/CONSOLIDATED_ACCEPTANCE_MATRIX.md)

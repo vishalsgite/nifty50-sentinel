@@ -1,0 +1,331 @@
+{
+  "baseline": "11f895a2309954c7cdf5fbbffe3418739a1590f5",
+  "bootJarSha256": "9b754117ffd60a3fdeebc837351aaa731f17c87cf8a71eb36aabbd5f1f7321e8",
+  "catalogSha256": "8578c8892c706a818ca78f164f818d247d18c8de19240e831b6dc3e774e95025",
+  "counts": {
+    "companyIssued": 891,
+    "companyWithheld": 9,
+    "indexIssued": 9,
+    "indexWithheld": 9,
+    "numericalForecasts": 981
+  },
+  "flywayApplied": 24,
+  "historicalPayloads": 42,
+  "implementation": "945ba7bfff126ba85a4e06a818b61c4c356dee71",
+  "independent": {
+    "cashLaws": 891,
+    "laws": 90,
+    "maxCashPriceError": 6.88199497389519e-16,
+    "maxPointError": 2.1316282072803006e-14,
+    "maxVarianceError": 1.8189894035458565e-12
+  },
+  "javaTests": 138,
+  "metrics": {
+    "artifact.load": [
+      {
+        "statistic": "COUNT",
+        "value": 2.0
+      },
+      {
+        "statistic": "TOTAL_TIME",
+        "value": 0.6256642
+      },
+      {
+        "statistic": "MAX",
+        "value": 0.4473665
+      }
+    ],
+    "catalog.load": [
+      {
+        "statistic": "COUNT",
+        "value": 1.0
+      },
+      {
+        "statistic": "TOTAL_TIME",
+        "value": 0.0383262
+      },
+      {
+        "statistic": "MAX",
+        "value": 0.0383262
+      }
+    ],
+    "inference": [
+      {
+        "statistic": "COUNT",
+        "value": 25.0
+      },
+      {
+        "statistic": "TOTAL_TIME",
+        "value": 0.7011524
+      },
+      {
+        "statistic": "MAX",
+        "value": 0.0822214
+      }
+    ],
+    "persistence": [
+      {
+        "statistic": "COUNT",
+        "value": 24.0
+      },
+      {
+        "statistic": "TOTAL_TIME",
+        "value": 0.4797546
+      },
+      {
+        "statistic": "MAX",
+        "value": 0.0499412
+      }
+    ],
+    "publication": [
+      {
+        "statistic": "COUNT",
+        "value": 22.0
+      }
+    ],
+    "queue.wait": [
+      {
+        "statistic": "COUNT",
+        "value": 25.0
+      },
+      {
+        "statistic": "TOTAL_TIME",
+        "value": 21.364266
+      },
+      {
+        "statistic": "MAX",
+        "value": 11.072375
+      }
+    ],
+    "validation": [
+      {
+        "statistic": "COUNT",
+        "value": 25.0
+      },
+      {
+        "statistic": "TOTAL_TIME",
+        "value": 0.0167213
+      },
+      {
+        "statistic": "MAX",
+        "value": 0.0059987
+      }
+    ]
+  },
+  "offlineFixtureBuildMillis": 4820.6169,
+  "outcomeRevisionsWitnessed": 2,
+  "population": {
+    "complete": 459,
+    "logicalJobs": 24,
+    "partial": 459
+  },
+  "postgresImage": "postgres@sha256:dd2bf3ce2dc83a81674cf7f217fcfd8a5009a4b325dda5b843bfee82a06cff6f",
+  "pythonTests": 84,
+  "qualificationHarness": "3f3888b7eca0079317e1e54283860ee4f0975482",
+  "resources": {
+    "processSnapshot": [
+      {
+        "CPU": 0,
+        "PeakWorkingSet64": 8011776,
+        "ProcessName": "conhost",
+        "WorkingSet64": 8011776
+      },
+      {
+        "CPU": 0.015625,
+        "PeakWorkingSet64": 8097792,
+        "ProcessName": "conhost",
+        "WorkingSet64": 8097792
+      },
+      {
+        "CPU": 32.296875,
+        "PeakWorkingSet64": 320004096,
+        "ProcessName": "java",
+        "WorkingSet64": 275861504
+      },
+      {
+        "CPU": 0.03125,
+        "PeakWorkingSet64": 11108352,
+        "ProcessName": "java",
+        "WorkingSet64": 10203136
+      },
+      {
+        "CPU": 0.40625,
+        "PeakWorkingSet64": 66650112,
+        "ProcessName": "python",
+        "WorkingSet64": 42409984
+      },
+      {
+        "CPU": 0,
+        "PeakWorkingSet64": 4403200,
+        "ProcessName": "python",
+        "WorkingSet64": 4403200
+      }
+    ]
+  },
+  "restoredRegistrations": 12,
+  "sqlReconciliation": {
+    "attemptExhaustedJobs": 1,
+    "failed": 51,
+    "issued": 1102,
+    "issuedCompanies": 1090,
+    "issuedIndex": 12,
+    "scheduled": 1224,
+    "unexplained": 0,
+    "visible": 22,
+    "withdrawn": 51,
+    "withdrewBeforePersistenceJobs": 1,
+    "withheld": 20,
+    "withheldCompanies": 10,
+    "withheldIndex": 10
+  },
+  "timings": [
+    {
+      "horizon": "M1",
+      "inferenceNanos": 39383100,
+      "slot": "complete",
+      "validationNanos": 3297100,
+      "wallMillis": 66.66759999643546
+    },
+    {
+      "horizon": "M3",
+      "inferenceNanos": 82221400,
+      "slot": "complete",
+      "validationNanos": 5998700,
+      "wallMillis": 43.24329999508336
+    },
+    {
+      "horizon": "M5",
+      "inferenceNanos": 22610200,
+      "slot": "complete",
+      "validationNanos": 875900,
+      "wallMillis": 283.1661999953212
+    },
+    {
+      "horizon": "M10",
+      "inferenceNanos": 19273100,
+      "slot": "complete",
+      "validationNanos": 644600,
+      "wallMillis": 393.17310000478756
+    },
+    {
+      "horizon": "M15",
+      "inferenceNanos": 17012600,
+      "slot": "complete",
+      "validationNanos": 543100,
+      "wallMillis": 287.50099999888334
+    },
+    {
+      "horizon": "M25",
+      "inferenceNanos": 16158800,
+      "slot": "complete",
+      "validationNanos": 243700,
+      "wallMillis": 283.80239999387413
+    },
+    {
+      "horizon": "M30",
+      "inferenceNanos": 17417600,
+      "slot": "complete",
+      "validationNanos": 1032300,
+      "wallMillis": 292.04220000247005
+    },
+    {
+      "horizon": "M60",
+      "inferenceNanos": 16970100,
+      "slot": "complete",
+      "validationNanos": 701300,
+      "wallMillis": 219.14339999784715
+    },
+    {
+      "horizon": "REMAINING_SESSION",
+      "inferenceNanos": 16028000,
+      "slot": "complete",
+      "validationNanos": 1256500,
+      "wallMillis": 292.0053999987431
+    },
+    {
+      "horizon": "M1",
+      "inferenceNanos": 15353200,
+      "slot": "partial",
+      "validationNanos": 205800,
+      "wallMillis": 280.1162999967346
+    },
+    {
+      "horizon": "M3",
+      "inferenceNanos": 22015200,
+      "slot": "partial",
+      "validationNanos": 230800,
+      "wallMillis": 260.6807999982266
+    },
+    {
+      "horizon": "M5",
+      "inferenceNanos": 56368100,
+      "slot": "partial",
+      "validationNanos": 556400,
+      "wallMillis": 283.54410000611097
+    },
+    {
+      "horizon": "M10",
+      "inferenceNanos": 53322100,
+      "slot": "partial",
+      "validationNanos": 1081900,
+      "wallMillis": 289.2686999985017
+    },
+    {
+      "horizon": "M15",
+      "inferenceNanos": 47165100,
+      "slot": "partial",
+      "validationNanos": 558600,
+      "wallMillis": 297.5148999976227
+    },
+    {
+      "horizon": "M25",
+      "inferenceNanos": 55118700,
+      "slot": "partial",
+      "validationNanos": 224400,
+      "wallMillis": 358.6122999986401
+    },
+    {
+      "horizon": "M30",
+      "inferenceNanos": 25655600,
+      "slot": "partial",
+      "validationNanos": 200400,
+      "wallMillis": 267.25879999867175
+    },
+    {
+      "horizon": "M60",
+      "inferenceNanos": 16630300,
+      "slot": "partial",
+      "validationNanos": 190000,
+      "wallMillis": 291.358799993759
+    },
+    {
+      "horizon": "REMAINING_SESSION",
+      "inferenceNanos": 16538900,
+      "slot": "partial",
+      "validationNanos": 181700,
+      "wallMillis": 258.7703000026522
+    }
+  ],
+  "verified": [
+    "duplicate",
+    "concurrent_submission",
+    "overload",
+    "prepared_restart",
+    "worker_restart",
+    "database_restart",
+    "result_immutability",
+    "outcome_witness",
+    "revoked_reads",
+    "wrong_horizon",
+    "wrong_model",
+    "unsupported_profiles",
+    "unauthenticated",
+    "historical_replay",
+    "expired_fence",
+    "revoked_during_inference",
+    "database_interruption_active_lease",
+    "selected_withheld_with_direct_diagnostics",
+    "retry_exhaustion",
+    "mature_to_missing_outcome_revision"
+  ]
+}

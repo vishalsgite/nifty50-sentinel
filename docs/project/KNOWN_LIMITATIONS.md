@@ -1,5 +1,7 @@
 # Known limitations and qualification gates
 
+[SNT-10A](../snt-10a/CONSOLIDATED_ACCEPTANCE_MATRIX.md) qualifies a default-disabled broker-free fixture service. Prospective source-state authority, actual outcome entitlement, production model promotion, financial and GMIE predictive inputs, independent Service 3 integration and sustained serving latency remain open. The prototype uses an installation-wide private bearer and a trusted PostgreSQL curator for settlement evidence.
+
 [SNT-09B-R](../snt-09b-r/CONSOLIDATED_ACCEPTANCE_MATRIX.md) closes four reproduced defects only in indexrepair. Historical SNT-09B retains incorrect book authority, raw index lookup, finite-label admission and endpoint abort behavior. Its model records are replay-only. The corrected holdout is spent and fails promotion. Real authority, enrichment, statistical power, live timeliness and production capacity remain gated.
 
 [SNT-09B](../snt-09b/CONSOLIDATED_ACCEPTANCE_MATRIX.md) has consumed its three synthetic evaluation blocks. The independent tracking fixture showed no selected primary advantage. The exact M5 selection missed calibration. Real provider rights, paired reconstruction, live clocks and timing, enriched profiles, predictive promotion and production serving remain open. No automatic SNT-10 entry.
