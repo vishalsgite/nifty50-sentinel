@@ -2,7 +2,7 @@
 from collections import Counter
 import numpy as np
 
-from indexlab.models import Batch, cash, primitive, direct_fit, direct_params, residuals
+from indexlab.models import IDS, Batch, cash, primitive, direct_fit, direct_params, residuals
 from research.clock import Event, D
 from .data import (book_features, event_anchor, roster, CFG, FIRST, NOW, RIGHTS, Context, EDITION, M, TARGETS, binding, digest, require)
 
