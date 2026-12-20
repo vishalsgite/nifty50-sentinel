@@ -89,6 +89,8 @@ class Run:
         self.model=self.catalog["model"]["id"]
         self.cuts={c["slot"]:c["id"] for c in self.catalog["cuts"]}
         self.app=None
+        self.code=Path.cwd()
+        self.extra_env={}
         self.logs=0
 
     def database(self):
@@ -114,11 +116,12 @@ class Run:
         config=dict(DB_URL=f"jdbc:postgresql://127.0.0.1:{self.dbport}/{self.name}", DB_USER="postgres",
                     DB_PASSWORD=self.password, DB_NAME=self.name, PORT=str(self.port), DB_POOL_TIMEOUT_MS="750",
                     REFERENCE_READ_BEARER=self.bearer, FORECAST_ENABLED="true", FORECAST_BEARER=self.bearer, FORECAST_PYTHON=sys.executable,
-                    FORECAST_CODE=str(Path.cwd()), FORECAST_ARTIFACTS=str((artifacts or self.args.artifacts).resolve()),
+                    FORECAST_CODE=str(self.code), FORECAST_ARTIFACTS=str((artifacts or self.args.artifacts).resolve()),
                     FORECAST_CATALOG_SHA256=self.pin)
         env.update({"SENTINEL_"+k:v for k,v in config.items()})
         env.update(dict(SENTINEL_FORECAST_QUEUE="2",SENTINEL_FORECAST_LEASE_MS="11000",
                         SENTINEL_FORECAST_TIMEOUT_MS="5000",SENTINEL_FORECAST_POLL_MS="50"))
+        env.update(self.extra_env)
         flags=subprocess.CREATE_NO_WINDOW if os.name=="nt" else 0
         self.app=subprocess.Popen(["java","-jar",self.args.jar],env=env,stdout=self.log,stderr=subprocess.STDOUT,
                                   creationflags=flags)

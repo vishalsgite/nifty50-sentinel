@@ -18,9 +18,12 @@ class ForecastValidationTest {
         return new JsonMapper().readTree(Files.readAllBytes(Path.of(System.getProperty("sentinel.forecast.probe"))));
     }
 
-    private void validate(JsonNode input,JsonNode response) {
+    private void validate(JsonNode input,JsonNode response) throws Exception {
+        var catalog=ForecastCatalog.load(new JsonMapper(),Path.of(input.path("directory").asString()),
+                input.path("pin").asString(),java.util.Set.of("M1"));
         ForecastValidation.validate(response,input.path("request"),input.path("card"),
-                input.path("model").path("selected").path("M1").asString());
+                input.path("model").path("selected").path("M1").asString(),
+                catalog.proofs().get(input.path("card").path("id").asString()),input.path("model").path("blend").path("M1"));
     }
 
     private void mutation(Consumer<ObjectNode> change) throws Exception {
@@ -28,8 +31,7 @@ class ForecastValidationTest {
         validate(input,input.path("response"));
         JsonNode altered=input.path("response").deepCopy();
         change.accept((ObjectNode)altered.path("result"));
-        if (Boolean.getBoolean("sentinel.forecast.reproduce")) assertDoesNotThrow(() -> validate(input,altered));
-        else assertThrows(IllegalArgumentException.class,() -> validate(input,altered));
+        assertThrows(IllegalArgumentException.class,() -> validate(input,altered));
     }
 
     @Test void rosterSubstitution() throws Exception {

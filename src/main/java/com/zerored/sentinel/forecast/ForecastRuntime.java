@@ -120,7 +120,8 @@ final class ForecastRuntime {
             var response=worker.invoke(request);
             long validation=System.nanoTime();
             ForecastValidation.validate(response,request,catalog.cut(job.cut()),
-                    ForecastCatalog.field(catalog.model().path("selected"),job.horizon()));
+                    ForecastCatalog.field(catalog.model().path("selected"),job.horizon()),
+                    catalog.proofs().get(job.cut()),catalog.model().path("blend").path(job.horizon()));
             validation=System.nanoTime()-validation;
             long inference=response.path("inferenceNanos").asLong();
             metrics.timer("sentinel.forecast.inference").record(inference,TimeUnit.NANOSECONDS);

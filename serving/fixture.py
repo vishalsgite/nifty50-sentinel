@@ -16,6 +16,7 @@ from indexrepair.data import CFG, NOW, RIGHTS, Context, features, roster, eviden
 from research.clock import S
 from indexrepair.pipeline import opened
 from .registration import environment, restore
+from .input_proof import proof
 from research.clock import digest, encode
 
 
@@ -85,7 +86,7 @@ def export(root, pin, seed):
         validate_lineage(cut)
     horizon = list(CFG["horizons"])
     env = environment()
-    contents = dict(model=dict(version="SNT10A-MODEL-1", registration=record["model"], environment=env,
+    contents = dict(model=dict(version="SNT10A-MODEL-1", registration=record["model"], environment=env, validation="SNT10A-R-PROOF-1",
                                fits=fits, choices=choices))
     expires = (datetime.now(timezone.utc)+timedelta(days=2)).isoformat()
     approved = datetime.now(timezone.utc).isoformat()
@@ -96,7 +97,7 @@ def export(root, pin, seed):
     model_id = publish("model", contents["model"])
     cards = []
     for name, cut in zip(("partial","complete","partial-direct","replay"), cuts, strict=True):
-        payload = dict(version="SNT10A-SOURCE-1", cut=cut, roster=roster(cut["session"]),
+        payload = dict(version="SNT10A-SOURCE-2", proof=proof(cut), cut=cut, roster=roster(cut["session"]),
                        grant=digest(RIGHTS), researchExpiry=RIGHTS.expires)
         cards.append(dict(id=publish(name, payload), slot=name, decision=cut["decision"], session=cut["session"], sessionEnd=cut["session"]+160*60*S,
                           expires=expires, edition=cut["edition"], published=approved, kind="SYNTHETIC_FIXTURE",
@@ -104,7 +105,10 @@ def export(root, pin, seed):
     model = dict(id=model_id, slot="model", version="SNT10A-MODEL-1", schema=CFG["schema"], artifact=record["model"],
                  train=record["dataset"], calibration={h:digest(fits[h]["admission"]["calibration"]) for h in horizon},
                  training={h:digest(fits[h]["admission"]["train"]) for h in horizon},
-                 family=CFG["cashModel"], selected={h:choices[h]["selected"] for h in horizon},
+                 family=CFG["cashModel"],
+                 blend={h:dict(reference=choices[h]["references"]["brier"],mass=choices[h]["bottomMass"],
+                               trackingMean=sum(vector[-1] for vector in fits[h]["vectors"])/len(fits[h]["vectors"])) for h in horizon},
+                 selected={h:choices[h]["selected"] for h in horizon},
                  reference=cuts[-1]["edition"], horizons=horizon, profile="MARKET_ONLY", approval="PRIVATE_SYNTHETIC",
                  published=approved, expires=expires, environment=env, predecessor=None)
     print(publish("catalog", dict(version="SNT10A-1", model=model, cuts=cards)))

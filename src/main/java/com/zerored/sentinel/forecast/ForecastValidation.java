@@ -10,7 +10,7 @@ import static com.zerored.sentinel.forecast.ForecastCatalog.require;
 final class ForecastValidation {
     private ForecastValidation() {}
 
-    static void validate(JsonNode envelope,JsonNode request,JsonNode card,String selected) {
+    static void validate(JsonNode envelope,JsonNode request,JsonNode card,String selected,JsonNode proof,JsonNode blend) {
         require(request.equals(envelope.path("binding")) && envelope.path("inferenceNanos").isIntegralNumber());
         JsonNode r=envelope.path("result");
         long decision=card.path("decision").asLong();
@@ -37,6 +37,7 @@ final class ForecastValidation {
             double price=positive(r.path("anchor"));
             distribution(law,price,true);
         }
+        ForecastBinding.validate(r,request,card,proof,blend);
         var listings=new HashSet<String>();
         var sectors=new HashMap<String,Double>();
         double contribution=0, predictedWeight=0, observedWeight=0, total=0;
@@ -135,18 +136,18 @@ final class ForecastValidation {
         }
     }
 
-    private static double number(JsonNode n) {
+    static double number(JsonNode n) {
         require(n!=null && n.isNumber() && Double.isFinite(n.asDouble()));
         return n.asDouble();
     }
 
-    private static double positive(JsonNode node) {
+    static double positive(JsonNode node) {
         double x=number(node);
         require(x>0);
         return x;
     }
 
-    private static void near(double a,double b) {
+    static void near(double a,double b) {
         require(Math.abs(a-b)<=Math.max(1e-8,1e-10*Math.max(Math.abs(a),Math.abs(b))));
     }
 }

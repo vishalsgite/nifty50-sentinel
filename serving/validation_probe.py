@@ -13,7 +13,7 @@ def main(root, output):
     cut=next(card for card in worker.catalog["cuts"] if card["slot"]=="complete")
     model=worker.catalog["model"]
     request=dict(protocol="SNT10A-1",cut=cut["id"],model=model["id"],horizon="M1")
-    output.write_bytes(encode(dict(response=worker.infer(request),request=request,card=cut,model=model,pin=pin)))
+    output.write_bytes(encode(dict(response=worker.infer(request),request=request,card=cut,model=model,pin=pin,directory=str(root.resolve()))))
 
 
 if __name__=="__main__":

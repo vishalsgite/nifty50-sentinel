@@ -37,16 +37,19 @@ class Worker:
                 and self.model["profile"]=="MARKET_ONLY" and self.model["schema"]==CFG["schema"]
                 and set(self.model["horizons"])==set(TARGETS) and live(self.model),"MODEL_POLICY")
         m = checked(root,"model",self.model["id"],32<<20)
-        require(m["version"]==self.model["version"] and m["registration"]==self.model["artifact"]
+        require(m["version"]==self.model["version"] and m["registration"]==self.model["artifact"] and m["validation"]=="SNT10A-R-PROOF-1"
                 and m["environment"]==self.model["environment"]==environment()
                 and set(m["fits"])==set(m["choices"])==set(TARGETS),"MODEL_REGISTRATION")
         for h,fit in m["fits"].items():
             require(fit["horizon"]==h and fit["edition"]==self.model["reference"]
                     and m["choices"][h]["selected"]==self.model["selected"][h]
+                    and self.model["blend"][h]==dict(reference=m["choices"][h]["references"]["brier"],mass=m["choices"][h]["bottomMass"],
+                          trackingMean=sum(vector[-1] for vector in fit["vectors"])/len(fit["vectors"]))
                     and digest(fit["admission"]["train"])==self.model["training"][h]
                     and digest(fit["admission"]["calibration"])==self.model["calibration"][h],"MODEL_BINDING")
         self.fits,self.choices = m["fits"],m["choices"]
         self.cuts = {}
+        self.schemas = {}
         for card in self.catalog["cuts"]:
             slot = card["slot"]
             require(slot in {"complete","partial","partial-direct","replay"} and card["id"] not in self.cuts
@@ -54,12 +57,13 @@ class Worker:
             source = checked(root,slot,card["id"],2<<20)
             cut = source["cut"]
             members = roster(cut["session"])
-            require(source["version"]=="SNT10A-SOURCE-1" and digest(members)==digest(source["roster"])
+            require(source["version"]=="SNT10A-SOURCE-2" and digest(members)==digest(source["roster"])
                     and cut["phase"]==CFG["schema"] and cut["authority"]==digest(Context(RIGHTS,NOW))
                     and source["grant"]==card["grant"]==digest(RIGHTS) and source["researchExpiry"]==RIGHTS.expires
                     and cut["edition"]==card["edition"]==self.model["reference"]
                     and cut["decision"]==card["decision"] and cut["session"]==card["session"],"SOURCE_AUTHORITY")
             validate_lineage(cut)
+            self.schemas[card["id"]]=source["proof"]["featureSchema"]
             self.cuts[card["id"]] = (card,Batch([cut]),members)
 
     def infer(self, req):
@@ -85,6 +89,7 @@ class Worker:
                                                          dict(price=D(int(D(str(ix["price"]))*100))/100))
         require(quote is None or quote.revision==ix["revision"],"INDEX_PROOF")
         result.update(sourceGrant=card["grant"], sourceSchema=card["sourceSchema"],
+                      featureSchema=self.schemas[req["cut"]], weightEdition=cut["edition"],
                       syntheticReplayClock=NOW, referenceDigest=digest(members), sourceCut=req["cut"],
                       indexObservation=dict(source=quote.source,exchange=quote.exchange,received=quote.received,
                           known=quote.durable,published=quote.published,expires=quote.expires) if quote else None)

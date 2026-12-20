@@ -15,7 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-record ForecastCatalog(JsonNode model, Map<String,JsonNode> cuts, Set<String> horizons) {
+record ForecastCatalog(JsonNode model, Map<String,JsonNode> cuts, Set<String> horizons, Map<String,JsonNode> proofs) {
     static final String PROTOCOL = "SNT10A-1";
     static final String PROFILE = "MARKET_ONLY";
     static final String CLASSIFICATION = "PRIVATE_SYNTHETIC";
@@ -39,6 +39,7 @@ record ForecastCatalog(JsonNode model, Map<String,JsonNode> cuts, Set<String> ho
             require(TARGETS.containsKey(horizon) && !field(model.path("selected"),horizon).isBlank());
         }
         var cuts = new LinkedHashMap<String,JsonNode>();
+        var proofs = new LinkedHashMap<String,JsonNode>();
         require(catalog.path("cuts").isArray() && catalog.path("cuts").size() <= 4);
         for (var cut : catalog.path("cuts")) {
             card(cut);
@@ -47,10 +48,28 @@ record ForecastCatalog(JsonNode model, Map<String,JsonNode> cuts, Set<String> ho
                     && field(cut,"sourceSchema").equals(field(model,"schema"))
                     && cut.path("decision").isIntegralNumber() && cut.path("session").isIntegralNumber()
                     && cut.path("decision").asLong() > cut.path("session").asLong());
-            require(cuts.putIfAbsent(field(cut,"id"),cut)==null);
+            String id=field(cut,"id");
+            require(cuts.putIfAbsent(id,cut)==null);
+            String slot=field(cut,"slot");
+            require(Set.of("complete","partial","partial-direct","replay").contains(slot));
+            byte[] bytes;
+            try (var stream=Files.newInputStream(directory.resolve(slot+".json"))) {
+                bytes=stream.readNBytes(2_097_153);
+            }
+            require(bytes.length<=2_097_152 && digest(bytes).equals(id));
+            var source=json.readTree(bytes);
+            var proof=source.path("proof");
+            require("SNT10A-SOURCE-2".equals(field(source,"version"))
+                    && cut.path("grant").equals(source.path("grant"))
+                    && "SNT10A-R-PROOF-1".equals(field(proof,"version"))
+                    && proof.path("companies").isArray() && proof.path("companies").size()==50
+                    && source.path("cut").path("decision").equals(cut.path("decision"))
+                    && source.path("cut").path("session").equals(cut.path("session"))
+                    && source.path("cut").path("edition").equals(cut.path("edition")));
+            proofs.put(id,proof);
         }
         require(!cuts.isEmpty());
-        return new ForecastCatalog(model, Map.copyOf(cuts),Set.copyOf(horizons));
+        return new ForecastCatalog(model, Map.copyOf(cuts),Set.copyOf(horizons),Map.copyOf(proofs));
     }
 
     private static void card(JsonNode card) {
