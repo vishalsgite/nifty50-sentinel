@@ -25,7 +25,7 @@ def fixture(out):
     source = source.replace(position, '        boolean synchronizedCut=true;')
     source = source.replace('        boolean withGmie=synchronizedCut||args.length==2&&"gmie".equals(args[1]);',
                             '        boolean withGmie=false;')
-    source = source.replace('/60+4)*60','/60+2)*60')
+    source = source.replace('/60+4)*60','/60+3)*60')
     source = source.replace('cut.minusSeconds(warmed?180:900)', 'cut.minusSeconds(1920)')
     source = source.replace('sessionFrom,cut.plusSeconds(5400)', 'sessionFrom,sessionFrom.plusSeconds(9600)')
     source = source.replace('Map.entry("sentinel.calculations.technical",true),Map.entry("sentinel.calculations.financial",true)',
@@ -35,7 +35,7 @@ def fixture(out):
             settings.put("sentinel.forecast.outbound.enabled",true);
 """ + setup, 1)
     source = source.replace(marker, """                if ("prospective".equals(args[1])) {
-                    ProspectivePackage.exercise(files,seed,http,root,operator,wire,topic,cut);
+                    ProspectivePackage.exercise(files,seed,http,root,operator,wire,topic,cut,runtime);
                     heartbeat.shutdownNow();
                     return;
                 }

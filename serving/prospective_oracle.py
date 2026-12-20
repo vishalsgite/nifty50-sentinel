@@ -104,6 +104,26 @@ def feature_checks(checks, cut, n):
         checks.equal(x["points"],decimal(proof["shares"])*(p[n-1]-p[n-6])/decimal(cut["divisor"]))
 
 
+def distribution(checks, law, anchor, index):
+    probabilities=law["probabilities"]
+    assert all(0 <= p <= 1 for p in probabilities)
+    checks.equal(sum(probabilities),1)
+    quantiles=law["quantiles"]
+    assert quantiles == sorted(quantiles) and min(quantiles)>-1
+    prices=law["levels"] if index else law["priceQuantiles"]
+    band=law["bandPoints"]/anchor if index else law["band"]
+    low,high=probabilities[0],1-probabilities[2]
+    for q,p,rank in zip(quantiles,prices,(.05,.10,.50,.90,.95),strict=True):
+        checks.equal(p,anchor*(1+q))
+        assert q >= -band-1e-12 or rank <= low+1e-12
+        assert q <= -band+1e-12 or rank >= low-1e-12
+        assert q <= band+1e-12 or rank >= high-1e-12
+        assert q >= band-1e-12 or rank <= high+1e-12
+    if index:
+        assert law["central80"] == prices[1:4:2]
+        assert law["central90"] == prices[::4]
+
+
 def qualified_result(checks, body, cut, cut_id, n):
     assert body["sourceDisposition"] == "SYNTHETIC_PROSPECTIVE" and body["inputs"] == body["sourceCut"] == cut_id
     assert body["referenceDigest"] == cut["referenceDigest"] and body["sourceGrant"] == cut["grant"]
@@ -116,9 +136,8 @@ def qualified_result(checks, body, cut, cut_id, n):
         anchor = decimal(c["anchor"])
         assert c["revision"] == proof["revision"]
         law = c["distribution"]
-        checks.equal(sum(law["probabilities"]),1)
+        distribution(checks,law,float(anchor),False)
         checks.equal(law["meanPrice"],anchor*(1+decimal(law["mean"])))
-        assert law["quantiles"] == sorted(law["quantiles"])
         point=anchor*decimal(proof["shares"])/decimal(cut["divisor"])*decimal(law["mean"])
         points.append(point)
         checks.equal(c["expectedPoints"],point)
@@ -131,9 +150,8 @@ def qualified_result(checks, body, cut, cut_id, n):
         assert all(c["effectiveWeight"] is None for c in body["companies"])
         checks.equal(body["missingPredicted"],next(decimal(r["proof"]["originalWeight"]) for r in cut["rows"] if r["proof"]["anchor"] is None))
     for law in body["estimates"].values():
-        checks.equal(sum(law["probabilities"]),1)
+        distribution(checks,law,body["anchor"],True)
         checks.equal(law["meanLevel"],decimal(body["anchor"])+decimal(law["meanPoints"]))
-        assert law["quantiles"] == sorted(law["quantiles"])
 
 
 def utc_micros(iso):
@@ -145,7 +163,8 @@ def verify_package(raw, received, jar, states):
     checks = Comparisons()
     custody = {(row["kind"], row["payload"]["forecastId"]):row for row in received}
     assert len(custody) == len(received) == 54, (len(custody), len(received))
-    latencies = {"assemblyMs":[], "inferenceStartMs":[], "sqlVisibleMs":[], "recipientMs":[]}
+    latencies = {key:[] for key in ("cashSourceToWitnessMs","cashReceiptToWitnessMs","indexSourceToWitnessMs",
+                                   "assemblyMs","inferenceStartMs","sqlVisibleMs","recipientMs")}
     issued = withheld = index_count = 0
     for n in (32,33,34):
         sample = raw[f"step{n}"]
@@ -155,6 +174,14 @@ def verify_package(raw, received, jar, states):
         feature_checks(checks,cut,n)
         assert {j["horizon"] for j in sample["jobs"]} == set(HORIZONS)
         t=cut["decision"]
+        for row in cut["rows"]:
+            p=row["priceEvidence"][-1]
+            if "revision" not in p:
+                continue
+            latencies["cashSourceToWitnessMs"].append((p["known"]-p["source"])/1000)
+            latencies["cashReceiptToWitnessMs"].append((p["known"]-p["received"])/1000)
+        ix=cut["index"]["observation"]
+        latencies["indexSourceToWitnessMs"].append((ix["known"]-ix["source"])/1000)
         latencies["assemblyMs"].append((cut["assembled"]-t)/1000)
         for j in sample["jobs"]:
             body = j["result"]

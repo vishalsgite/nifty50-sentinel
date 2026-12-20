@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.zerored.sentinel.market.FixtureBroker;
+import com.zerored.sentinel.market.MarketRuntime;
 import com.zerored.sentinel.reference.ReferenceData.Scope;
 import tools.jackson.databind.JsonNode;
 
@@ -29,7 +30,7 @@ final class ProspectivePackage {
     private static final tools.jackson.databind.ObjectMapper JSON=new tools.jackson.databind.json.JsonMapper();
 
     static void exercise(Path files,MarketQaSupport seed,HttpClient http,String root,String operator,FixtureBroker.Socket wire,
-                         String topic,Instant first) throws Exception {
+                         String topic,Instant first,MarketRuntime runtime) throws Exception {
         var start=first.minusSeconds(1920);
         var evidence=JSON.createObjectNode();
         int events=0;
@@ -37,6 +38,12 @@ final class ProspectivePackage {
             var at=step==0?start:start.plusSeconds(step*60L-2);
             if (step==33) blockPrepare(seed,start.plusSeconds(33L*60));
             waitUntil(at);
+            if (step<31) {
+                // Keep warm-up inside the installed publisher backpressure budget.
+                int previous=events;
+                await(()->seed.journal.backlog(Scope.SYNTHETIC).acknowledged()>=previous,Duration.ofSeconds(10),"warm market drain");
+            }
+            assertThat(runtime.status().acquisition()).describedAs(runtime.status().toString()).isEqualTo("RUNNING");
             int count=step==34?49:50;
             byte[][] packets=new byte[count][];
             for (int i=0;i<count;i++) packets[i]=quote(i,step,at,0);
@@ -84,8 +91,8 @@ final class ProspectivePackage {
                 seed.table("forecast_authority")+" WHERE id=?",Boolean.class,firstId)),Duration.ofSeconds(20),"cut revoked");
         assertThat(issued(seed,first)).isEqualTo(evidence.path("step32"));
         var resources=evidence.putObject("resources");
-        var runtime=Runtime.getRuntime();
-        resources.put("javaHeapUsedBytes",runtime.totalMemory()-runtime.freeMemory());
+        var heap=Runtime.getRuntime();
+        resources.put("javaHeapUsedBytes",heap.totalMemory()-heap.freeMemory());
         ProcessHandle.current().info().totalCpuDuration().ifPresent(cpu->resources.put("javaCpuMillis",cpu.toMillis()));
         resources.put("frozenStorageBytes",seed.jdbc.queryForObject("SELECT pg_total_relation_size(?::regclass)",
                 Long.class,seed.table("prospective_forecast_input")));
