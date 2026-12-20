@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:veryathis:sentinel:lane-c:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema","eventId","kind","revision","forecastId","predecessor","recipient","horizon","profile","decision","target","publication","recorded","expiresAt","sourceClass","model","cut","digest","disposition","forecastJson","outcome","lineage","outOfFold","trainingEligible"],
+  "properties": {
+    "schema": {"const": "SNT-LANE-C-1"},
+    "eventId": {"$ref":"#/$defs/digest"},
+    "kind": {"enum":["FORECAST","INVALIDATION","OUTCOME"]},
+    "revision": {"type":"integer","minimum":1},
+    "forecastId": {"type":"string","format":"uuid"},
+    "predecessor": {"type":["string","null"],"format":"uuid"},
+    "recipient": {"type":"string","pattern":"^fixture-[a-z0-9-]{3,48}$"},
+    "horizon": {"enum":["M1","M3","M5","M10","M15","M25","M30","M60","REMAINING_SESSION"]},
+    "profile": {"const":"MARKET_ONLY"},
+    "decision": {"type":"integer","minimum":1},
+    "target": {"type":"integer","minimum":1},
+    "publication": {"type":"string","format":"date-time"},
+    "recorded": {"type":"string","format":"date-time"},
+    "expiresAt": {"type":"string","format":"date-time"},
+    "sourceClass": {"enum":["SYNTHETIC_FIXTURE","HISTORICAL_REPLAY"]},
+    "model": {"$ref":"#/$defs/digest"},
+    "cut": {"$ref":"#/$defs/digest"},
+    "digest": {"$ref":"#/$defs/digest"},
+    "disposition": {"enum":["ISSUED","WITHHELD","SOURCE_REVOKED","MODEL_REVOKED","GRANT_EXPIRED","SUPERSEDED","MATURE","MISSING","UNQUALIFIED"]},
+    "forecastJson": {"type":["string","null"],"contentMediaType":"application/json"},
+    "lineage": {"type":["object","null"]},
+    "outcome": {"type":["object","null"]},
+    "outOfFold": {"const":false},
+    "trainingEligible": {"const":false}
+  },
+  "$defs": {"digest":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
+  "allOf": [
+    {"if":{"properties":{"kind":{"const":"FORECAST"}}},"then":{"properties":{"forecastJson":{"type":"string"},"lineage":{"type":"object","required":["training","calibration","modelRegistration","featureSchema","reference","inputRevision","sourceGrant"],"additionalProperties":{"$ref":"#/$defs/digest"}},"outcome":{"type":"null"},"disposition":{"enum":["ISSUED","WITHHELD"]}}}},
+    {"if":{"properties":{"kind":{"const":"INVALIDATION"}}},"then":{"properties":{"forecastJson":{"type":"null"},"lineage":{"type":"null"},"outcome":{"type":"null"},"disposition":{"enum":["SOURCE_REVOKED","MODEL_REVOKED","GRANT_EXPIRED","SUPERSEDED"]}}}},
+    {"if":{"properties":{"kind":{"const":"OUTCOME"}}},"then":{"properties":{"forecastJson":{"type":"null"},"lineage":{"type":"null"},"outcome":{"type":"object","required":["revision","predecessor","observedAsOf","subject"],"additionalProperties":false,"properties":{"revision":{"$ref":"#/$defs/digest"},"predecessor":{"type":["string","null"]},"observedAsOf":{"type":"integer"},"subject":{"type":"string"}}},"disposition":{"enum":["MATURE","MISSING","UNQUALIFIED"]}}}}
+  ]
+}
