@@ -102,7 +102,7 @@ class Run:
         self.wait_db()
 
     def wait_db(self):
-        await_value(lambda:subprocess.run(["docker","exec",self.name,"pg_isready","-U","postgres","-d",self.name],
+        await_value(lambda:subprocess.run(["docker","exec",self.name,"pg_isready","-h","127.0.0.1","-U","postgres","-d",self.name],
                     capture_output=True).returncode==0,"database ready")
 
     def sql(self,sql):

@@ -61,6 +61,14 @@ final class ForecastController {
         return runtime.store.read(id,true,listing);
     }
 
+    @GetMapping("/{id}/explainability") JsonNode explain(@PathVariable UUID id) {
+        return ForecastExplainability.project(json,runtime.store,id,null);
+    }
+
+    @GetMapping("/{id}/explainability/{subject}") JsonNode explainSubject(@PathVariable UUID id,@PathVariable String subject) {
+        return ForecastExplainability.project(json,runtime.store,id,subject);
+    }
+
     @GetMapping("/catalog") JsonNode catalog() {
         var view=json.createObjectNode().put("qualification",ForecastCatalog.CLASSIFICATION);
         view.set("model",runtime.catalog.model());
