@@ -1,0 +1,134 @@
+{
+  "jarSha256": "6d1100125c11de80aeeee48e98f54cfc8262de0d6543125eb2691903d35a6ae3",
+  "marketKafkaIdentityWitness": true,
+  "observedCase": [
+    "SNT07 ALIGNED basketPublished=2026-12-20T02:07:27.400674Z assemblyAndReadMs=1554.6693 indexChange=27 points=25 residual=2 panel=153 axis=54",
+    "SNT11A OPERATIONAL observed company, sector and benchmark projections with exact withholding",
+    "SNT07 BASKET 150 exact observations, 3 profiles, correction, withdrawal, restart and revocation"
+  ],
+  "postgreSQLFixture": "TIMESCALE_POSTGRES_16",
+  "regressionJar": "6d1100125c11de80aeeee48e98f54cfc8262de0d6543125eb2691903d35a6ae3",
+  "resolvedPackageAttempt": "Expired GMIE read after restart was classified independently from application recovery",
+  "scope": "OPERATING_OBSERVED_PROJECTION_WITH_MODEL_WITHHOLDING",
+  "summary": {
+    "companyCounts": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "cuts": [
+      {
+        "disposition": "CONTEXT_ONLY",
+        "n": 3,
+        "profile": "GMIE_SYNTHETIC"
+      },
+      {
+        "disposition": "WITHHELD",
+        "n": 3,
+        "profile": "MARKET_ONLY"
+      },
+      {
+        "disposition": "CONTEXT_ONLY",
+        "n": 1,
+        "profile": "FINANCIAL"
+      }
+    ],
+    "forecastIssued": 0,
+    "horizons": [
+      "M1",
+      "M10",
+      "M15",
+      "M25",
+      "M3",
+      "M30",
+      "M5",
+      "M60",
+      "REMAINING_SESSION"
+    ],
+    "laneRows": 0,
+    "lateSourceWitnesses": 7,
+    "marketObservationRows": 150,
+    "marketOutboxRows": 150,
+    "maxAssemblyMillis": 804.3203,
+    "obligations": [
+      {
+        "authority_disposition": "MODEL_COMPATIBILITY_UNPROVED",
+        "n": 1200,
+        "timing_disposition": "NOT_KNOWN_BY_DECISION"
+      },
+      {
+        "authority_disposition": "MODEL_COMPATIBILITY_UNPROVED",
+        "n": 150,
+        "timing_disposition": "LATE_FOR_TARGET"
+      },
+      {
+        "authority_disposition": "SOURCE_MISSING",
+        "n": 24,
+        "timing_disposition": "NOT_KNOWN_BY_DECISION"
+      },
+      {
+        "authority_disposition": "SOURCE_MISSING",
+        "n": 3,
+        "timing_disposition": "LATE_FOR_TARGET"
+      }
+    ],
+    "projectedMarkets": [
+      {
+        "assembly_nanos": 40525500,
+        "market_boundary": "2026-12-20T02:06:00+00:00",
+        "profile": "MARKET_ONLY",
+        "recorded_at": "2026-12-20T02:07:38.877182+00:00",
+        "source_witness": "2026-12-20T02:07:38.751418+00:00"
+      },
+      {
+        "assembly_nanos": 804320300,
+        "market_boundary": "2026-12-20T02:07:00+00:00",
+        "profile": "GMIE_SYNTHETIC",
+        "recorded_at": "2026-12-20T02:07:28.558664+00:00",
+        "source_witness": "2026-12-20T02:07:27.400674+00:00"
+      },
+      {
+        "assembly_nanos": 468109600,
+        "market_boundary": "2026-12-20T02:07:00+00:00",
+        "profile": "GMIE_SYNTHETIC",
+        "recorded_at": "2026-12-20T02:07:54.210655+00:00",
+        "source_witness": "2026-12-20T02:07:53.44083+00:00"
+      },
+      {
+        "assembly_nanos": 480193300,
+        "market_boundary": "2026-12-20T02:07:00+00:00",
+        "profile": "GMIE_SYNTHETIC",
+        "recorded_at": "2026-12-20T02:08:04.779724+00:00",
+        "source_witness": "2026-12-20T02:08:03.986067+00:00"
+      },
+      {
+        "assembly_nanos": 407088400,
+        "market_boundary": "2026-12-20T02:07:00+00:00",
+        "profile": "FINANCIAL",
+        "recorded_at": "2026-12-20T02:08:14.501423+00:00",
+        "source_witness": "2026-12-20T02:08:13.838055+00:00"
+      },
+      {
+        "assembly_nanos": 47830500,
+        "market_boundary": "2026-12-20T02:07:00+00:00",
+        "profile": "MARKET_ONLY",
+        "recorded_at": "2026-12-20T02:08:17.525812+00:00",
+        "source_witness": "2026-12-20T02:08:17.193751+00:00"
+      },
+      {
+        "assembly_nanos": 35286700,
+        "market_boundary": "2026-12-20T02:07:00+00:00",
+        "profile": "MARKET_ONLY",
+        "recorded_at": "2026-12-20T02:08:28.161453+00:00",
+        "source_witness": "2026-12-20T02:08:27.971751+00:00"
+      }
+    ],
+    "retainedProjectionFinance": 200,
+    "retainedProjectionGmie": 3,
+    "uniqueMarketBoundaries": 2
+  }
+}

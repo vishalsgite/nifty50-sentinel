@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shutil
 import subprocess
 import uuid
 import xml.etree.ElementTree as ET
@@ -171,7 +172,10 @@ class OperationalRun(LaneRun):
         log=self.out/"predecessor-tests.log"
         with log.open("wb") as stream:
             # mvn.cmd is the installer-supplied Maven launcher on Windows.
-            cmd=["mvn","-B","-ntp","-o","-Ppostgres-it","-Dtest="+tests,"test"]
+            maven=shutil.which("mvn")
+            if maven is None:
+                raise RuntimeError("Maven launcher is unavailable")
+            cmd=[maven,"-B","-ntp","-o","-Ppostgres-it","-Dtest="+tests,"test"]
             result=subprocess.run(cmd,env=env,stdout=stream,stderr=subprocess.STDOUT,timeout=300)
         import re
         text=log.read_text(encoding="utf-8",errors="replace")

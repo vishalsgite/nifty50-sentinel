@@ -1,0 +1,257 @@
+{
+  "appliedMigrations": 27,
+  "baseline": "83195575602bbdc34ff32d4ec1ad1b66f3ac1e83",
+  "baselineRoute": {
+    "baselineLocalExported": true,
+    "failedInitial": 1,
+    "outcomesSuppressed": 0,
+    "publisherPauseResume": false,
+    "rejectedRecipientReplacement": false,
+    "successorDelivered": 0,
+    "witnessedOutcomes": 2
+  },
+  "basketDecimalOracle": "PASS",
+  "correctedRoute": {
+    "baselineLocalExported": false,
+    "failedInitial": 1,
+    "outcomesSuppressed": 2,
+    "publisherPauseResume": true,
+    "rejectedRecipientReplacement": true,
+    "successorDelivered": 1,
+    "witnessedOutcomes": 2
+  },
+  "defaultJava": 143,
+  "defaultPython": 84,
+  "featureEngineeringReference": "9a1c90cee241f92a82e0e03fce9583ee37050ecd",
+  "financialDecimalOracle": "PASS",
+  "historicalPayloads": 44,
+  "historicalRegistrations": 12,
+  "jarSha256": "6d1100125c11de80aeeee48e98f54cfc8262de0d6543125eb2691903d35a6ae3",
+  "operationalProjection": "cc564c2d1465acba846b295214f63dbfb10d4d00",
+  "predecessorSql": {
+    "errors": 0,
+    "failed": 0,
+    "passed": 16,
+    "skipped": 0
+  },
+  "proofBearingCustody": {
+    "all50Expected": 459,
+    "all50Issued": 459,
+    "consumerDuplicates": 2,
+    "forecastJobs": 13,
+    "horizonCosts": [
+      {
+        "horizon": "M1",
+        "inferenceNanos": 90083300,
+        "observedUpperBoundMillis": 7719.0199,
+        "validationNanos": 1291200
+      },
+      {
+        "horizon": "M3",
+        "inferenceNanos": 87258700,
+        "observedUpperBoundMillis": 8454.4224,
+        "validationNanos": 2578600
+      },
+      {
+        "horizon": "M5",
+        "inferenceNanos": 112424300,
+        "observedUpperBoundMillis": 9223.7477,
+        "validationNanos": 2247500
+      },
+      {
+        "horizon": "M10",
+        "inferenceNanos": 71121000,
+        "observedUpperBoundMillis": 9882.7563,
+        "validationNanos": 3186400
+      },
+      {
+        "horizon": "M15",
+        "inferenceNanos": 123183100,
+        "observedUpperBoundMillis": 10588.2016,
+        "validationNanos": 19381000
+      },
+      {
+        "horizon": "M25",
+        "inferenceNanos": 95092000,
+        "observedUpperBoundMillis": 11168.3549,
+        "validationNanos": 1394000
+      },
+      {
+        "horizon": "M30",
+        "inferenceNanos": 79184300,
+        "observedUpperBoundMillis": 11973.522,
+        "validationNanos": 1480800
+      },
+      {
+        "horizon": "M60",
+        "inferenceNanos": 79143000,
+        "observedUpperBoundMillis": 12779.4463,
+        "validationNanos": 4822400
+      },
+      {
+        "horizon": "REMAINING_SESSION",
+        "inferenceNanos": 76092600,
+        "observedUpperBoundMillis": 13441.08,
+        "validationNanos": 1576000
+      }
+    ],
+    "independentCustody": {
+      "FORECAST": 12,
+      "INVALIDATION": 13,
+      "OUTCOME": 2
+    },
+    "outbox": {
+      "FORECAST:SENT": 12,
+      "FORECAST:SUPPRESSED": 1,
+      "INVALIDATION:SENT": 13,
+      "OUTCOME:SENT": 2
+    },
+    "recipientRejected": 28,
+    "referenceProbe": [
+      "strict_clock",
+      "reverse_order",
+      "dedup",
+      "scope",
+      "expiry",
+      "independent_join",
+      "shared_lineage",
+      "outcome_correction",
+      "incompatible_schema"
+    ],
+    "resourceSnapshot": [
+      {
+        "cpu": "10.35%",
+        "memory": "101.8MiB / 7.602GiB"
+      },
+      {
+        "cpu": "4.40%",
+        "memory": "314.7MiB / 7.602GiB"
+      }
+    ],
+    "selection": "FROZEN",
+    "sourceProfile": "SYNTHETIC_ONLY",
+    "timing": [
+      {
+        "anchorNanos": 90083300,
+        "brokerAck": "2026-12-20T02:03:04.942848+00:00",
+        "claimed": "2026-12-20T02:03:00.330312+00:00",
+        "consumerKnowledge": "2026-12-20 02:03:05.146974+00",
+        "horizon": "M1",
+        "outboxCreated": "2026-12-20T02:03:00.641204+00:00",
+        "persisted": "2026-12-20T02:03:00.503775+00:00",
+        "publisherClaimed": "2026-12-20T02:03:04.818748+00:00",
+        "scheduled": "2026-12-20T02:02:58.707077+00:00",
+        "validationNanos": 1291200,
+        "visible": "2026-12-20T02:03:00.6061+00:00"
+      },
+      {
+        "anchorNanos": 71121000,
+        "brokerAck": "2026-12-20T02:03:03.641077+00:00",
+        "claimed": "2026-12-20T02:02:59.197913+00:00",
+        "consumerKnowledge": "2026-12-20 02:03:04.46521+00",
+        "horizon": "M10",
+        "outboxCreated": "2026-12-20T02:02:59.448421+00:00",
+        "persisted": "2026-12-20T02:02:59.335565+00:00",
+        "publisherClaimed": "2026-12-20T02:03:02.031155+00:00",
+        "scheduled": "2026-12-20T02:02:58.627587+00:00",
+        "validationNanos": 3186400,
+        "visible": "2026-12-20T02:02:59.419393+00:00"
+      },
+      {
+        "anchorNanos": 123183100,
+        "brokerAck": "2026-12-20T02:03:04.19135+00:00",
+        "claimed": "2026-12-20T02:02:58.662071+00:00",
+        "consumerKnowledge": "2026-12-20 02:03:04.64474+00",
+        "horizon": "M15",
+        "outboxCreated": "2026-12-20T02:02:59.080105+00:00",
+        "persisted": "2026-12-20T02:02:58.919104+00:00",
+        "publisherClaimed": "2026-12-20T02:02:59.148681+00:00",
+        "scheduled": "2026-12-20T02:02:58.580217+00:00",
+        "validationNanos": 19381000,
+        "visible": "2026-12-20T02:02:59.011565+00:00"
+      },
+      {
+        "anchorNanos": 95092000,
+        "brokerAck": "2026-12-20T02:03:05.220797+00:00",
+        "claimed": "2026-12-20T02:03:00.722359+00:00",
+        "consumerKnowledge": "2026-12-20 02:03:05.314718+00",
+        "horizon": "M25",
+        "outboxCreated": "2026-12-20T02:03:01.010964+00:00",
+        "persisted": "2026-12-20T02:03:00.881439+00:00",
+        "publisherClaimed": "2026-12-20T02:03:05.129059+00:00",
+        "scheduled": "2026-12-20T02:02:58.728311+00:00",
+        "validationNanos": 1394000,
+        "visible": "2026-12-20T02:03:00.97946+00:00"
+      },
+      {
+        "anchorNanos": 87258700,
+        "brokerAck": "2026-12-20T02:03:04.389149+00:00",
+        "claimed": "2026-12-20T02:02:59.529983+00:00",
+        "consumerKnowledge": "2026-12-20 02:03:04.818768+00",
+        "horizon": "M3",
+        "outboxCreated": "2026-12-20T02:02:59.853533+00:00",
+        "persisted": "2026-12-20T02:02:59.728365+00:00",
+        "publisherClaimed": "2026-12-20T02:03:04.300278+00:00",
+        "scheduled": "2026-12-20T02:02:58.652285+00:00",
+        "validationNanos": 2578600,
+        "visible": "2026-12-20T02:02:59.822141+00:00"
+      },
+      {
+        "anchorNanos": 79184300,
+        "brokerAck": "2026-12-20T02:03:05.40296+00:00",
+        "claimed": "2026-12-20T02:03:01.100863+00:00",
+        "consumerKnowledge": "2026-12-20 02:03:05.496985+00",
+        "horizon": "M30",
+        "outboxCreated": "2026-12-20T02:03:01.362106+00:00",
+        "persisted": "2026-12-20T02:03:01.240004+00:00",
+        "publisherClaimed": "2026-12-20T02:03:05.335445+00:00",
+        "scheduled": "2026-12-20T02:02:58.753962+00:00",
+        "validationNanos": 1480800,
+        "visible": "2026-12-20T02:03:01.335095+00:00"
+      },
+      {
+        "anchorNanos": 112424300,
+        "brokerAck": "2026-12-20T02:03:04.651948+00:00",
+        "claimed": "2026-12-20T02:02:59.958325+00:00",
+        "consumerKnowledge": "2026-12-20 02:03:04.953881+00",
+        "horizon": "M5",
+        "outboxCreated": "2026-12-20T02:03:00.256111+00:00",
+        "persisted": "2026-12-20T02:03:00.143945+00:00",
+        "publisherClaimed": "2026-12-20T02:03:04.507016+00:00",
+        "scheduled": "2026-12-20T02:02:58.677972+00:00",
+        "validationNanos": 2247500,
+        "visible": "2026-12-20T02:03:00.231308+00:00"
+      },
+      {
+        "anchorNanos": 79143000,
+        "brokerAck": "2026-12-20T02:03:05.613887+00:00",
+        "claimed": "2026-12-20T02:03:01.440762+00:00",
+        "consumerKnowledge": "2026-12-20 02:03:05.70335+00",
+        "horizon": "M60",
+        "outboxCreated": "2026-12-20T02:03:01.720103+00:00",
+        "persisted": "2026-12-20T02:03:01.597993+00:00",
+        "publisherClaimed": "2026-12-20T02:03:05.519058+00:00",
+        "scheduled": "2026-12-20T02:02:58.776916+00:00",
+        "validationNanos": 4822400,
+        "visible": "2026-12-20T02:03:01.696278+00:00"
+      },
+      {
+        "anchorNanos": 76092600,
+        "brokerAck": "2026-12-20T02:03:05.827537+00:00",
+        "claimed": "2026-12-20T02:03:01.805756+00:00",
+        "consumerKnowledge": "2026-12-20 02:03:05.89056+00",
+        "horizon": "REMAINING_SESSION",
+        "outboxCreated": "2026-12-20T02:03:02.064779+00:00",
+        "persisted": "2026-12-20T02:03:01.947928+00:00",
+        "publisherClaimed": "2026-12-20T02:03:05.740291+00:00",
+        "scheduled": "2026-12-20T02:02:58.800464+00:00",
+        "validationNanos": 1576000,
+        "visible": "2026-12-20T02:03:02.038142+00:00"
+      }
+    ],
+    "unexplained": 0
+  },
+  "protectedMigrations": 25,
+  "recipientLifecycle": "0bcaa3525ea628eba44fe094da0cbfa6b8686ba5",
+  "reproduction": "bd1a69ec212f1161172071f6e84ac7a5dc93186b"
+}
