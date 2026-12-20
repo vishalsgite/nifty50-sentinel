@@ -1,0 +1,7 @@
+# Explainability and point-in-time joining
+
+The existing private bearer protects /api/private/v1/forecasts/{id}/explainability and its company, index and sector subject routes. The index view retains reference price, expected level and movement, selected forecast or withholding, alternatives, probabilities, intervals, coverage, company and sector contribution, and the tracking or unallocated bridge. Company details retain issuer, security, listing, sector, current anchor, technical and feature revisions, movement uncertainty and expected index contribution. The sector view retains effective members, weighted coverage and their point contributions.
+
+Prior reference price, outcome value, fundamentals, valuation, news and sentiment remain explicitly unavailable in the qualified fixture. Arithmetic contribution reflects exposure and forecast return. It carries no claim about causal attribution or predictor importance.
+
+The independent A+B+C join aligns feature event time with the forecast decision and requires the publisher and consumer knowledge clocks to precede downstream knowledge. It rejects a late observation, a feature after the decision or duplicated upstream lineage. Historical replay has a separate selection class. Outcomes stay outside the feature join. Future Lane C effectiveness studies need the same eligible populations and independent matured targets for A+B and A+B+C, with properly held-out upstream predictions.

@@ -1,0 +1,7 @@
+# Outbox and consumer lifecycle
+
+Flyway V25 adds one scoped route and its private SQL outbox. The transaction that witnesses a qualified committed forecast stages the publication obligation. A bounded backlog delays a visibility witness when it reaches capacity. A fenced lease rechecks authority and expiry before publishing in a Kafka transaction. A separate SQL acknowledgement records partition and offset. Kafka and SQL lack a shared transaction, so a broker commit followed by failed SQL acknowledgement can repeat the same logical event. An independent read-committed consumer deduplicates it after durable staging and before offset commit.
+
+The publisher records pending, sending, sent, suppressed and failed states. Lease expiry reconciles process and connection interruptions. Retries are bounded. The route creates bounded revocation, supersession, expiry and outcome obligations from durable provenance. Closed forecasts awaiting delivery are suppressed. Closure events omit the original body, and consumers fence expired results locally.
+
+Disabling publication pauses the outbox. Rollback preserves V25, route identity, event IDs and consumer receipts. Resume with the same installed route or perform a separately reviewed recipient migration. Use stable IDs when reconciling timeouts. Permanently failed delivery requires operator review. Earlier knowledge, outcome maturation and a diagnostic alternative carry no authority to revive a revoked forecast.

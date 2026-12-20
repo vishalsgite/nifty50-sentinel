@@ -1,0 +1,323 @@
+{
+  "all50Expected": 459,
+  "all50Issued": 459,
+  "baseline": "b8ee07a10f619c2b21a6afa0f6d12d00d1b93c19",
+  "bootJarSha256": "29d478c3bdaf718850953b2f94dbef8674474851e441f25d586d7496505b6b53",
+  "consumerDuplicates": 2,
+  "contract": "0e91b4d12b1575133d0210858157123e4d52088b",
+  "correctness": "9c4d522cb1a7f72ed9f85e26d3edf5e25b859898",
+  "durableOutbox": "00d2b46c8e9f022e67fe340bc721433a956081f0",
+  "expiryAndSupersession": {
+    "expiredInBacklog": 1,
+    "forecastDeliveries": 0,
+    "forecastDigestPreserved": true,
+    "invalidationDeliveries": 1,
+    "reason": "GRANT_EXPIRED",
+    "successorIssued": 1,
+    "superseded": 1
+  },
+  "featureEngineeringReference": "9a1c90cee241f92a82e0e03fce9583ee37050ecd",
+  "fixtureSeed": 981749,
+  "flywayApplied": 25,
+  "forecastJobs": 13,
+  "historicalRegistrations": 12,
+  "horizonCosts": [
+    {
+      "horizon": "M1",
+      "inferenceNanos": 42060100,
+      "observedUpperBoundMillis": 3535.7097,
+      "validationNanos": 1104300
+    },
+    {
+      "horizon": "M3",
+      "inferenceNanos": 74407300,
+      "observedUpperBoundMillis": 4361.0453,
+      "validationNanos": 12123500
+    },
+    {
+      "horizon": "M5",
+      "inferenceNanos": 33407200,
+      "observedUpperBoundMillis": 4731.0366,
+      "validationNanos": 3299800
+    },
+    {
+      "horizon": "M10",
+      "inferenceNanos": 23781700,
+      "observedUpperBoundMillis": 5066.2541,
+      "validationNanos": 1571800
+    },
+    {
+      "horizon": "M15",
+      "inferenceNanos": 21598100,
+      "observedUpperBoundMillis": 5411.6204,
+      "validationNanos": 2383500
+    },
+    {
+      "horizon": "M25",
+      "inferenceNanos": 53414400,
+      "observedUpperBoundMillis": 5723.9053,
+      "validationNanos": 2511700
+    },
+    {
+      "horizon": "M30",
+      "inferenceNanos": 24113000,
+      "observedUpperBoundMillis": 6067.0553,
+      "validationNanos": 2242700
+    },
+    {
+      "horizon": "M60",
+      "inferenceNanos": 23211400,
+      "observedUpperBoundMillis": 6404.063,
+      "validationNanos": 654900
+    },
+    {
+      "horizon": "REMAINING_SESSION",
+      "inferenceNanos": 34930600,
+      "observedUpperBoundMillis": 6719.2208,
+      "validationNanos": 1052600
+    }
+  ],
+  "independentCustody": {
+    "FORECAST": 12,
+    "INVALIDATION": 13,
+    "OUTCOME": 2
+  },
+  "javaPassed": 141,
+  "logicalObligations": {
+    "authoritySuppressedBeforeDelivery": 51,
+    "localCompanyIssued": 648,
+    "localCompanyWithheld": 2,
+    "localIndexIssued": 11,
+    "localIndexWithheld": 2,
+    "localScheduled": 663,
+    "missing": 0,
+    "wireCompanyAndIndexObligations": 612
+  },
+  "outbox": {
+    "FORECAST:SENT": 12,
+    "FORECAST:SUPPRESSED": 1,
+    "INVALIDATION:SENT": 13,
+    "OUTCOME:SENT": 2
+  },
+  "packagedCorrectness": {
+    "invalidResponses": 3,
+    "persisted": 0,
+    "validControlCompanies": 50,
+    "validControlIndex": 1,
+    "visible": 0
+  },
+  "preservedEvidencePayloads": 43,
+  "privateCatalogSha256": "9ca3d07e45621bd02c08e55bad29595297c844fc5db1b34295461417f922c312",
+  "pythonPassed": 84,
+  "recipientRejected": 28,
+  "reference": "1697ccfef4298c1a06258c46964ceab641d7a96d",
+  "referenceProbe": [
+    "strict_clock",
+    "reverse_order",
+    "dedup",
+    "scope",
+    "expiry",
+    "independent_join",
+    "shared_lineage",
+    "outcome_correction",
+    "incompatible_schema"
+  ],
+  "reproduction": "a11c78ecc3fb88410951cd29b6298c52a9a822fb",
+  "resourceSnapshot": [
+    {
+      "cpu": "5.37%",
+      "memory": "79.59MiB / 7.602GiB"
+    },
+    {
+      "cpu": "6.45%",
+      "memory": "307.5MiB / 7.602GiB"
+    }
+  ],
+  "selection": "FROZEN",
+  "sourceProfile": "SYNTHETIC_ONLY",
+  "timing": [
+    {
+      "anchorNanos": 42060100,
+      "brokerAck": "2026-12-20T01:28:46.802258+00:00",
+      "claimed": "2026-12-20T01:28:45.159857+00:00",
+      "consumerKnowledge": "2026-12-20 01:28:46.859681+00",
+      "horizon": "M1",
+      "outboxCreated": "2026-12-20T01:28:45.331202+00:00",
+      "persisted": "2026-12-20T01:28:45.235866+00:00",
+      "publisherClaimed": "2026-12-20T01:28:46.743983+00:00",
+      "scheduled": "2026-12-20T01:28:44.189976+00:00",
+      "validationNanos": 1104300,
+      "visible": "2026-12-20T01:28:45.312157+00:00"
+    },
+    {
+      "anchorNanos": 23781700,
+      "brokerAck": "2026-12-20T01:28:46.506717+00:00",
+      "claimed": "2026-12-20T01:28:44.730048+00:00",
+      "consumerKnowledge": "2026-12-20 01:28:46.671027+00",
+      "horizon": "M10",
+      "outboxCreated": "2026-12-20T01:28:44.876182+00:00",
+      "persisted": "2026-12-20T01:28:44.789669+00:00",
+      "publisherClaimed": "2026-12-20T01:28:46.460427+00:00",
+      "scheduled": "2026-12-20T01:28:44.157184+00:00",
+      "validationNanos": 1571800,
+      "visible": "2026-12-20T01:28:44.862019+00:00"
+    },
+    {
+      "anchorNanos": 21598100,
+      "brokerAck": "2026-12-20T01:28:46.652099+00:00",
+      "claimed": "2026-12-20T01:28:44.946189+00:00",
+      "consumerKnowledge": "2026-12-20 01:28:46.749286+00",
+      "horizon": "M15",
+      "outboxCreated": "2026-12-20T01:28:45.093431+00:00",
+      "persisted": "2026-12-20T01:28:45.00226+00:00",
+      "publisherClaimed": "2026-12-20T01:28:46.590989+00:00",
+      "scheduled": "2026-12-20T01:28:44.173686+00:00",
+      "validationNanos": 2383500,
+      "visible": "2026-12-20T01:28:45.078243+00:00"
+    },
+    {
+      "anchorNanos": 53414400,
+      "brokerAck": "2026-12-20T01:28:46.945933+00:00",
+      "claimed": "2026-12-20T01:28:45.429577+00:00",
+      "consumerKnowledge": "2026-12-20 01:28:47.001693+00",
+      "horizon": "M25",
+      "outboxCreated": "2026-12-20T01:28:45.601536+00:00",
+      "persisted": "2026-12-20T01:28:45.517735+00:00",
+      "publisherClaimed": "2026-12-20T01:28:46.892079+00:00",
+      "scheduled": "2026-12-20T01:28:44.205969+00:00",
+      "validationNanos": 2511700,
+      "visible": "2026-12-20T01:28:45.590646+00:00"
+    },
+    {
+      "anchorNanos": 74407300,
+      "brokerAck": "2026-12-20T01:28:46.232304+00:00",
+      "claimed": "2026-12-20T01:28:44.164304+00:00",
+      "consumerKnowledge": "2026-12-20 01:28:46.527815+00",
+      "horizon": "M3",
+      "outboxCreated": "2026-12-20T01:28:44.430831+00:00",
+      "persisted": "2026-12-20T01:28:44.309236+00:00",
+      "publisherClaimed": "2026-12-20T01:28:44.471935+00:00",
+      "scheduled": "2026-12-20T01:28:44.124538+00:00",
+      "validationNanos": 12123500,
+      "visible": "2026-12-20T01:28:44.398832+00:00"
+    },
+    {
+      "anchorNanos": 24113000,
+      "brokerAck": "2026-12-20T01:28:47.094206+00:00",
+      "claimed": "2026-12-20T01:28:45.678392+00:00",
+      "consumerKnowledge": "2026-12-20 01:28:47.159794+00",
+      "horizon": "M30",
+      "outboxCreated": "2026-12-20T01:28:45.836384+00:00",
+      "persisted": "2026-12-20T01:28:45.74086+00:00",
+      "publisherClaimed": "2026-12-20T01:28:47.032699+00:00",
+      "scheduled": "2026-12-20T01:28:44.219074+00:00",
+      "validationNanos": 2242700,
+      "visible": "2026-12-20T01:28:45.820726+00:00"
+    },
+    {
+      "anchorNanos": 33407200,
+      "brokerAck": "2026-12-20T01:28:46.377392+00:00",
+      "claimed": "2026-12-20T01:28:44.49699+00:00",
+      "consumerKnowledge": "2026-12-20 01:28:46.597452+00",
+      "horizon": "M5",
+      "outboxCreated": "2026-12-20T01:28:44.657168+00:00",
+      "persisted": "2026-12-20T01:28:44.572111+00:00",
+      "publisherClaimed": "2026-12-20T01:28:46.320295+00:00",
+      "scheduled": "2026-12-20T01:28:44.139368+00:00",
+      "validationNanos": 3299800,
+      "visible": "2026-12-20T01:28:44.639256+00:00"
+    },
+    {
+      "anchorNanos": 23211400,
+      "brokerAck": "2026-12-20T01:28:47.23536+00:00",
+      "claimed": "2026-12-20T01:28:45.906321+00:00",
+      "consumerKnowledge": "2026-12-20 01:28:47.290236+00",
+      "horizon": "M60",
+      "outboxCreated": "2026-12-20T01:28:46.046813+00:00",
+      "persisted": "2026-12-20T01:28:45.954172+00:00",
+      "publisherClaimed": "2026-12-20T01:28:47.171976+00:00",
+      "scheduled": "2026-12-20T01:28:44.234051+00:00",
+      "validationNanos": 654900,
+      "visible": "2026-12-20T01:28:46.034227+00:00"
+    },
+    {
+      "anchorNanos": 34930600,
+      "brokerAck": "2026-12-20T01:28:47.371862+00:00",
+      "claimed": "2026-12-20T01:28:46.123343+00:00",
+      "consumerKnowledge": "2026-12-20 01:28:47.421089+00",
+      "horizon": "REMAINING_SESSION",
+      "outboxCreated": "2026-12-20T01:28:46.28732+00:00",
+      "persisted": "2026-12-20T01:28:46.189542+00:00",
+      "publisherClaimed": "2026-12-20T01:28:47.313185+00:00",
+      "scheduled": "2026-12-20T01:28:44.247822+00:00",
+      "validationNanos": 1052600,
+      "visible": "2026-12-20T01:28:46.269471+00:00"
+    }
+  ],
+  "timingSummaryMs": {
+    "brokerAckToConsumerKnowledge": {
+      "count": 9,
+      "maximum": 295.511,
+      "median": 65.588,
+      "minimum": 49.227
+    },
+    "claimToResultWrite": {
+      "count": 9,
+      "maximum": 144.932,
+      "median": 66.199,
+      "minimum": 47.851
+    },
+    "firstScheduleToCompleteCut": 3296.551,
+    "outboxWriteToPublisherClaim": {
+      "count": 9,
+      "maximum": 1663.127,
+      "median": 1290.543,
+      "minimum": 41.104
+    },
+    "publisherClaimToBrokerAck": {
+      "count": 9,
+      "maximum": 1760.369,
+      "median": 58.677,
+      "minimum": 46.29
+    },
+    "resultWriteToWitness": {
+      "count": 9,
+      "maximum": 89.596,
+      "median": 76.291,
+      "minimum": 67.145
+    },
+    "scheduleToClaim": {
+      "count": 9,
+      "maximum": 1875.521,
+      "median": 969.881,
+      "minimum": 39.766
+    },
+    "scheduleToConsumerKnowledge": {
+      "count": 9,
+      "maximum": 3173.267,
+      "median": 2669.705,
+      "minimum": 2403.277
+    },
+    "visibilityWriteToOutboxWrite": {
+      "count": 9,
+      "maximum": 31.999,
+      "median": 15.658,
+      "minimum": 10.89
+    }
+  },
+  "unexplained": 0,
+  "withdrawalTimingMs": {
+    "revocationToConsumerWitness": {
+      "count": 13,
+      "maximum": 20121.252,
+      "median": 734.803,
+      "minimum": 131.363
+    },
+    "revocationToOutbox": {
+      "count": 13,
+      "maximum": 207.211,
+      "median": 60.762,
+      "minimum": 21.083
+    }
+  }
+}
