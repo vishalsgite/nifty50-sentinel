@@ -1,0 +1,174 @@
+{
+  "baselineReproduction": {
+    "method": "Read-only retained V28 isolated PostgreSQL reconciliation",
+    "slots": [
+      {
+        "cutRows": 1,
+        "elapsedMinute": 32,
+        "jobRows": 9,
+        "visibleJobs": 9
+      },
+      {
+        "cutRows": 1,
+        "elapsedMinute": 33,
+        "jobRows": 9,
+        "visibleJobs": 0
+      },
+      {
+        "cutRows": 0,
+        "disposition": "ABSENT",
+        "elapsedMinute": 34,
+        "jobRows": 0,
+        "pastDeadline": true,
+        "visibleJobs": 0
+      }
+    ]
+  },
+  "databaseOutagePackage": {
+    "V29RecoveryWithoutLateForecast": true,
+    "failedAssemblySlots": 2,
+    "nonFrozenObligations": 1377,
+    "outageSlots": 1,
+    "packageSha256": "9849b13f4f6890bfb567c39e034f5600fd1ab7044200ce112313be35c905873b",
+    "slots": [
+      {
+        "attempt": true,
+        "companies": 50,
+        "cut": false,
+        "decision": 1797745080,
+        "enrolled": true,
+        "horizons": 9,
+        "index": 1,
+        "status": "AUTHORITY_UNAVAILABLE",
+        "terminal": true
+      },
+      {
+        "attempt": false,
+        "companies": 50,
+        "cut": false,
+        "decision": 1797745140,
+        "enrolled": true,
+        "horizons": 9,
+        "index": 1,
+        "status": "MISSED_DEADLINE",
+        "terminal": true
+      },
+      {
+        "attempt": true,
+        "companies": 50,
+        "cut": false,
+        "decision": 1797745200,
+        "enrolled": true,
+        "horizons": 9,
+        "index": 1,
+        "status": "AUTHORITY_UNAVAILABLE",
+        "terminal": true
+      }
+    ]
+  },
+  "implementationCommit": "14924a5088f41f88c9c3245da04149b854891b80",
+  "inventory": {
+    "entries": 3570,
+    "normalizedSourceDigests": true
+  },
+  "openGates": {
+    "actualFeatureEngineeringAdoption": true,
+    "financialAndGmiePredictiveEnrichment": true,
+    "independentRealIndex": true,
+    "laneCStaticSchemaProspectiveEnumAlignment": true,
+    "liveActivation": true,
+    "productionCapacity": true,
+    "realMarketPredictiveEffectiveness": true,
+    "realSourceRights": true
+  },
+  "preservation": {
+    "originalMigrationRangePreserved": "V1?V28",
+    "publishedPriorManifestEntries": 111,
+    "researchAndServingIntegrationsChecked": 49,
+    "sealedRegistrations": 12
+  },
+  "prospectivePackage": {
+    "completeCutObligations": 918,
+    "completeCuts": 2,
+    "custody": 54,
+    "interruptedWorkerProcesses": 2,
+    "issuedCompany": 1341,
+    "issuedIndex": 24,
+    "latency": {
+      "assemblyMs": {
+        "count": 3,
+        "maximum": 1433.046,
+        "minimum": 700.271
+      },
+      "cashReceiptToWitnessMs": {
+        "count": 149,
+        "maximum": 101.76,
+        "minimum": 54.152
+      },
+      "cashSourceToWitnessMs": {
+        "count": 149,
+        "maximum": 104.618,
+        "minimum": 54.933
+      },
+      "indexSourceToWitnessMs": {
+        "count": 3,
+        "maximum": 28.662,
+        "minimum": 15.806
+      },
+      "inferenceStartMs": {
+        "count": 27,
+        "maximum": 15966.003,
+        "minimum": 1174.592
+      },
+      "recipientMs": {
+        "count": 27,
+        "maximum": 16159.136,
+        "minimum": 1535.65
+      },
+      "sqlVisibleMs": {
+        "count": 27,
+        "maximum": 16076.458,
+        "minimum": 1402.212
+      }
+    },
+    "marketObservations": 1751,
+    "maxAbsoluteDiscrepancy": 1.509548042122333e-11,
+    "noFutureMutation": true,
+    "numericalComparisons": 21501,
+    "obligations": 1377,
+    "outbox": [
+      "SENT|INVALIDATION|27",
+      "SENT|FORECAST|27"
+    ],
+    "packageSha256": "9849b13f4f6890bfb567c39e034f5600fd1ab7044200ce112313be35c905873b",
+    "partialCuts": 1,
+    "recoveredJobs": 2,
+    "resources": {
+      "forecastStorageBytes": 1212416,
+      "frozenStorageBytes": 827392,
+      "javaCpuMillis": 101703,
+      "javaHeapUsedBytes": 120425760
+    },
+    "scheduledDecisionRows": 3,
+    "scheduledObligations": 1377,
+    "tolerance": {
+      "absolute": 1e-08,
+      "relative": 1e-10
+    },
+    "withdrawals": 27,
+    "withheldCompany": 9,
+    "withheldIndex": 3
+  },
+  "regression": {
+    "javaPassed": 145,
+    "postgres": {
+      "errors": 0,
+      "failed": 0,
+      "passed": 17,
+      "skipped": 0
+    },
+    "pythonPassed": 84
+  },
+  "reviewedBaseline": "f86684d91fc17622918a3e2c8ff07039d20d1355",
+  "schemaVersion": 1
+}

@@ -1,5 +1,7 @@
 # Known limitations and qualification gates
 
+[SNT-11A-F](../snt-11a-f/README.md) closes missed scheduled decision accounting after authorized schedule enrollment. Live, real-source, predictive and production gates remain open. The [Veryathis audit handoff](../snt-11a-f/AUDIT_HANDOFF.md) records the Lane C prospective classification gap in the static JSON Schema and separately scopes the Feature Engineering work.
+
 [SNT-11A-R](../snt-11a-r/QUALIFICATION.md) uses a separately versioned prospective synthetic protocol. Real-market sampling and predictive calibration, source entitlements, actual upstream and downstream production interoperability, live operations and production capacity remain open.
 
 [SNT-11A](../snt-11a/CONSOLIDATED_ACCEPTANCE_MATRIX.md) adds a broker-free projection of witnessed company/basket state and exact rolling withholding. The [exact quote-history inspection](../snt-11a/EXACT_PRICE_HISTORY.md) covers cash and independent index lags. The complete operational model-input adapter remains incomplete. Proof-bearing synthetic inference and recipient custody qualify separately. Live authority, production capacity, real predictive effectiveness and actual Feature Engineering adoption remain open.

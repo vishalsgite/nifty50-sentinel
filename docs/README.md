@@ -4,6 +4,8 @@ The twelve published SNT-00 research documents retain their original contents an
 
 ## Repository guides
 
+- [SNT-11A-F synthetic engineering freeze and Veryathis audit handoff](snt-11a-f/README.md)
+
 - [SNT-11A-R prospective synthetic integration](snt-11a-r/README.md) and [qualification](snt-11a-r/QUALIFICATION.md)
 
 - [SNT-11A operational qualification](snt-11a/CONSOLIDATED_ACCEPTANCE_MATRIX.md), [requirement crosswalk](snt-11a/REQUIREMENT_CROSSWALK.md) and [SNT-11B entry checklist](snt-11a/INSTALLER_AND_SNT11B_ENTRY.md)

@@ -2,6 +2,8 @@
 
 The classifications below describe the SNT-11A evidence. The successor [SNT-11A-R crosswalk](../snt-11a-r/README.md) covers prospective issuance and registered model compatibility. Separate rows keep synthetic implementation, mathematical or temporal verification, real authority and downstream adoption visible.
 
+The [SNT-11A-F supplement](../snt-11a-f/README.md) qualifies automatic missed-slot accounting for enrolled synthetic schedules and supplies the [machine-readable implementation inventory](../snt-11a-f/evidence/inventory.json). Other rows below retain their evidence boundaries.
+
 | Requirement | Classification | Verified boundary or remaining evidence |
 | --- | --- | --- |
 | SNT-00 / PR-01 / G1 synthetic reference | Implemented and isolated verified | SNT-01 effective-dated identities, 50 cash members, aliases, precise edition and synthetic token reuse |

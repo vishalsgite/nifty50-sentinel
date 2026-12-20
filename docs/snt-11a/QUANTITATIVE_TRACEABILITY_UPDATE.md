@@ -2,6 +2,8 @@
 
 The original public [traceability inventory](../snt-04r-05r/ORIGINAL_QUANTITATIVE_SPECIFICATION_TRACEABILITY.md) contains 173 PDF rows and eight Sentinel product additions. Its specifications and existing qualifications remain unchanged. The owner PDF stays in private custody. A conservative classification records the available evidence without claiming fresh per-formula qualification. Across the phase, expanded source clocks and contextual valuation references do not establish additional financial or predictive definitions.
 
+The [SNT-11A-F inventory](../snt-11a-f/INVENTORY.md) relates the retained quantitative rows to current implementation contracts. Existing quantitative dispositions remain in force.
+
 | ID | Original owner | Original disposition | Current evidence classification | Boundary |
 | --- | --- | --- | --- | --- |
 | Q-01-01 | S1/reference | External owner | Deferred to separately owned downstream work | Preserve the original owner and disposition. No implementation credit assigned to Sentinel. |
