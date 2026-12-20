@@ -99,9 +99,17 @@ class ProspectiveRun(OperationalRun):
                        'payload',payload) ORDER BY revision),'[]'::json)
               FROM lane_ref.entry WHERE knowledge IS NOT NULL
         """))
+        slots = json.loads(self.sql(f"""SELECT json_agg(json_build_object('status',d.disposition,
+            'companies',d.company_subjects,'index',d.index_subjects,'horizons',cardinality(d.horizons),
+            'jobs',(SELECT count(*) FROM {schema}.forecast_job j WHERE j.cut_id=d.cut_id)))
+            FROM {schema}.prospective_decision d"""))
+        assert slots == [dict(status="FROZEN",companies=50,index=1,horizons=9,jobs=9)] * 3, slots
         from .prospective_oracle import verify_package
-        return verify_package(raw, received, sha256(Path(self.args.jar).read_bytes()).hexdigest(),
+        result=verify_package(raw, received, sha256(Path(self.args.jar).read_bytes()).hexdigest(),
                               self.sql(f"SELECT state||'|'||kind||'|'||count(*) FROM {schema}.forecast_lane_outbox GROUP BY state,kind"))
+        return result | dict(scheduledDecisionRows=len(slots), scheduledObligations=sum(
+            (s["companies"]+s["index"])*s["horizons"] for s in slots))
+
 
 
 def main():

@@ -24,6 +24,14 @@ import static com.zerored.sentinel.forecast.ProspectiveEvidence.micros;
 import static com.zerored.sentinel.forecast.ProspectiveFeatures.quoteAt;
 
 final class ProspectiveAssembly {
+    static final class AuthorityUnavailable extends IllegalArgumentException {
+        AuthorityUnavailable(String reason) { super(reason); }
+    }
+
+    private static void authority(boolean valid,String reason) {
+        if (!valid) throw new AuthorityUnavailable(reason);
+    }
+
     record Frozen(ObjectNode body,List<UUID> market,List<UUID> index,UUID edition,Instant expiry) {}
     private record Company(Member member,BigDecimal shares,List<ProspectiveEvidence.Cash> prices,ObjectNode features,
                            ObjectNode proof,String technicalRevision) {}
@@ -65,12 +73,13 @@ final class ProspectiveAssembly {
         int n=Math.toIntExact(elapsed);
         var cut=new ReferenceQuery.Cut(ReferenceData.Scope.SYNTHETIC,t,t);
         var ref=refs.universe(cut);
-        require(ref.status()==ReferenceQuery.Status.AVAILABLE
+        authority(ref.status()==ReferenceQuery.Status.AVAILABLE
                 && ref.qualification()==ReferenceQuery.Qualification.SYNTHETIC_FIXTURE && ref.data().size()==50
                 && ref.indexId().equals("NIFTY_50") && !session.from().isBefore(ref.membership().effectiveFrom())
-                && calendar.qualifiedFor(cut.scope(),ref.membership().calendar(),session.from(),session.to(),t,asOf));
+                && calendar.qualifiedFor(cut.scope(),ref.membership().calendar(),session.from(),session.to(),t,asOf),"PROSPECTIVE_REFERENCE_UNAVAILABLE");
         var weight=ref.membership().weights();
-        require(weight.status()==ReferenceQuery.Status.AVAILABLE && weight.reference().divisor().compareTo(divisor)==0);
+        authority(weight.status()==ReferenceQuery.Status.AVAILABLE && weight.reference().divisor()!=null
+                && weight.reference().divisor().compareTo(divisor)==0,"REGISTERED_WEIGHT_BASIS_UNAVAILABLE");
         UUID edition=ref.provenance().editionId();
         Instant expiry=earlier(approvalExpiry,ref.provenance().approvalExpiresAt());
         var qualified=new HashMap<UUID,Member>();
@@ -201,7 +210,7 @@ final class ProspectiveAssembly {
         require(quantity.compareTo(p.adjustedShares())==0 && quantity.compareTo(expected.path("shares").decimalValue())==0
                 && p.fraction().compareTo(expected.path("originalWeight").decimalValue())==0);
         var changes=refs.actions(cut,m.securityId());
-        require(changes.status()==ReferenceQuery.Status.AVAILABLE);
+        authority(changes.status()==ReferenceQuery.Status.AVAILABLE,"CORPORATE_ACTION_AUTHORITY_UNAVAILABLE");
         var heads=new HashMap<UUID,ReferenceData.CorporateAction>();
         for (var action:changes.data()) if (action.publishedThrough().isBefore(t)) {
             heads.merge(action.id(),action,(a,b)->a.revision()>b.revision()?a:b);

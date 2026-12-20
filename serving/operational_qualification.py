@@ -164,7 +164,7 @@ class OperationalRun(LaneRun):
         for dest,source in (("SENTINEL_HISTORY_IT_USER","SENTINEL_IT_DB_USER"),
                             ("SENTINEL_HISTORY_IT_PASSWORD","SENTINEL_IT_DB_PASSWORD")):
             env[dest]=env[source]
-        tests=("FinancialPostgresIT,HistoryPostgresIT,TechnicalLedgerIT,CompanyIntelligencePostgresIT,"
+        tests=("FinancialPostgresIT,HistoryPostgresIT,TechnicalLedgerIT,CompanyIntelligencePostgresIT,ProspectiveScheduleIT,"
                "CalculationClosureIT#completedSourceRequeuedForWithdrawalHasFourNewOutcomes"
                "+historicalWindowsRetainTheEarliestDirtyCutWhenTheirEndCoalesces"
                "+delayedWithdrawalCommitCannotRewriteAnEarlierKnowledgeCut"

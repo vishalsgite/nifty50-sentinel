@@ -7,6 +7,8 @@ import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -20,7 +22,10 @@ import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
@@ -29,14 +34,18 @@ import tools.jackson.databind.node.ObjectNode;
 import static com.zerored.sentinel.forecast.ForecastCatalog.require;
 import static com.zerored.sentinel.forecast.ProspectiveEvidence.micros;
 
+import com.zerored.sentinel.forecast.ProspectiveSchedule.Failure;
+import com.zerored.sentinel.forecast.ProspectiveSchedule.Slot;
+
 /** Owns the trusted, automatic freeze. Forecast HTTP submission still recognizes only installed fixture IDs. */
 final class ProspectivePipeline {
     private static final String PREFIX="sentinel.forecast.prospective.";
     private final ForecastCatalog catalog;
     private final ForecastStore store;
-    private final MarketCalendar calendar;
+    private final ProspectiveSchedule schedule;
     private final ProspectiveAssembly assembly;
-    private final Set<Integer> decisions;
+    private final Map<Instant,Slot> slots;
+    private final List<String> horizons;
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     private final TransactionTemplate read;
@@ -64,17 +73,31 @@ final class ProspectivePipeline {
         UUID approval=UUID.fromString(env.getRequiredProperty(PREFIX+"approval"));
         require(!approval.equals(new UUID(0,0)));
         expiry=Instant.parse(env.getRequiredProperty(PREFIX+"expires-at"));
-        require(now.isBefore(expiry) && expiry.isBefore(now.plus(Duration.ofHours(8))));
+        require(expiry.isBefore(now.plus(Duration.ofHours(8))));
         String benchmark=env.getRequiredProperty("sentinel.technical.benchmark-source");
         String cashRights=env.getRequiredProperty(PREFIX+"cash-rights");
         require(benchmark.matches("synthetic-[A-Za-z0-9_.-]{1,60}") && cashRights.matches("[A-Za-z0-9_.-]{1,64}"));
         UUID authority=UUID.fromString(env.getRequiredProperty("sentinel.technical.benchmark-authority"));
-        calendar=MarketCalendar.load(technical.calendarFile(),technical.calendarSha256());
-        decisions=Arrays.stream(env.getProperty(PREFIX+"elapsed-minutes","32,40,48,56,64,72,80,88").split(","))
+        MarketCalendar calendar=MarketCalendar.load(technical.calendarFile(),technical.calendarSha256());
+        Set<Integer> decisions=Arrays.stream(env.getProperty(PREFIX+"elapsed-minutes","32,40,48,56,64,72,80,88").split(","))
                 .map(Integer::valueOf).collect(Collectors.toUnmodifiableSet());
         require(!decisions.isEmpty() && decisions.stream().allMatch(n->n>=32&&n<=88));
         String grant=ForecastCatalog.digest((approval+"/"+expiry+"/"+cashRights+"/"+benchmark+"/"+authority)
                 .getBytes(StandardCharsets.UTF_8));
+        horizons=catalog.horizons().stream().sorted().toList();
+        String binding=ForecastCatalog.digest((grant+"/"+technical.calendarSha256()+"/"+String.join(",",horizons)
+                +"/"+decisions.stream().sorted().toList()).getBytes(StandardCharsets.UTF_8));
+        var writes=new TransactionTemplate(manager);
+        writes.setTimeout(5);
+        schedule=new ProspectiveSchedule(jdbc,writes,config.storage().schema(),catalog.modelId(),binding);
+        require(now.isBefore(expiry) || schedule.enrolled());
+        slots=calendar.windowsBetween(now.minusSeconds(9600),expiry.plusSeconds(9600)).stream()
+                .filter(w -> (w.phase()==Phase.CONTINUOUS || w.phase()==Phase.SPECIAL_CONTINUOUS)
+                        && w.from().equals(w.from().truncatedTo(ChronoUnit.MINUTES)) && w.to().equals(w.from().plusSeconds(9600)))
+                .flatMap(w->decisions.stream().map(m->new Slot(w.from().plusSeconds(m*60L),w)))
+                .filter(slot->!slot.decision().isBefore(now.truncatedTo(ChronoUnit.MINUTES)) && slot.decision().isBefore(expiry))
+                .collect(Collectors.toUnmodifiableMap(Slot::decision,Function.identity()));
+        schedule.enroll(List.copyOf(slots.values()),expiry,technical.calendarSha256(),horizons);
         assembly=new ProspectiveAssembly(json,refs,new ProspectiveEvidence(jdbc,config.storage().schema(),json),calendar,
                 technical.calendarSha256(),benchmark,authority,cashRights,catalog,grant);
         read=new TransactionTemplate(manager);
@@ -87,29 +110,37 @@ final class ProspectivePipeline {
         try {
             Instant now=now();
             if (!now.isBefore(reconciled.plusSeconds(1))) {
+                schedule.reconcile();
                 store.reconcileInputs(catalog.modelId());
                 reconciled=now;
             }
             if (!now.isBefore(expiry)) return;
             Instant t=now.truncatedTo(ChronoUnit.MINUTES);
             if (t.equals(sealed) || now.isBefore(t.plusMillis(125)) || now.isAfter(t.plusSeconds(20))) return;
-            var segment=calendar.windowsBetween(t.minusSeconds(86400),t.plusSeconds(86400)).stream()
-                    .filter(w -> (w.phase()==Phase.CONTINUOUS || w.phase()==Phase.SPECIAL_CONTINUOUS)
-                            && w.from().equals(w.from().truncatedTo(ChronoUnit.MINUTES)) && w.to().equals(w.from().plusSeconds(9600))
-                            && t.isAfter(w.from()) && t.isBefore(w.to())
-                            && decisions.contains((int)Duration.between(w.from(),t).toMinutes())).findFirst().orElse(null);
-            if (segment==null) return;
-            if (store.frozen(catalog.modelId(),t)) {
-                sealed=t;
-                return;
+            Slot slot=slots.get(t);
+            if (slot==null) return;
+            Instant attempt=schedule.begin(t);
+            if (attempt==null) return;
+            try {
+                long started=System.nanoTime();
+                var frozen=read.execute(status->assembly.assemble(slot.session(),t,now,expiry));
+                var assembled=now();
+                if (!assembled.isBefore(frozen.expiry())) {
+                    schedule.failed(t,attempt,Failure.AUTHORITY_UNAVAILABLE);
+                    return;
+                }
+                if (freeze(frozen,t,assembled,attempt)) {
+                    sealed=t;
+                    metrics.timer("sentinel.forecast.prospective.assembly").record(Duration.ofNanos(System.nanoTime()-started));
+                }
+            } catch (RuntimeException failure) {
+                try {
+                    schedule.failed(t,attempt,classify(failure));
+                } catch (DataAccessException | TransactionException unavailable) {
+                    failure.addSuppressed(unavailable);
+                }
+                throw failure;
             }
-            long started=System.nanoTime();
-            var frozen=read.execute(status->assembly.assemble(segment,t,now,expiry));
-            var assembled=now();
-            if (!assembled.isBefore(t.plusSeconds(30)) || !assembled.isBefore(frozen.expiry())) return;
-            freeze(frozen,t,assembled);
-            sealed=t;
-            metrics.timer("sentinel.forecast.prospective.assembly").record(Duration.ofNanos(System.nanoTime()-started));
         } catch (RuntimeException unavailable) {
             // The cutoff is fixed. A retry never uses receipts after it.
             metrics.counter("sentinel.forecast.prospective.failure","type",unavailable.getClass().getSimpleName()).increment();
@@ -121,7 +152,18 @@ final class ProspectivePipeline {
         }
     }
 
-    private void freeze(ProspectiveAssembly.Frozen frozen, Instant t, Instant assembled) {
+    private static Failure classify(RuntimeException failure) {
+        if (failure instanceof ProspectiveAssembly.AuthorityUnavailable) return Failure.AUTHORITY_UNAVAILABLE;
+        if (failure instanceof ResponseStatusException status) {
+            if (status.getStatusCode().value()==429) return Failure.QUEUE_UNAVAILABLE;
+            if (status.getStatusCode().value()==403) return Failure.AUTHORITY_UNAVAILABLE;
+        }
+        if (failure instanceof org.springframework.dao.QueryTimeoutException) return Failure.SOURCE_UNAVAILABLE;
+        if (failure instanceof DataAccessException || failure instanceof TransactionException) return Failure.RUNTIME_UNAVAILABLE;
+        return Failure.WITHHELD;
+    }
+
+    private boolean freeze(ProspectiveAssembly.Frozen frozen, Instant t, Instant assembled, Instant attempt) {
         var body=frozen.body().put("assembled",micros(assembled));
         boolean full=true;
         for (var row:body.path("rows")) {
@@ -159,8 +201,8 @@ final class ProspectivePipeline {
                 .put("grant",body.path("grant").asString()).put("sourceSchema",ProspectiveFeatures.VERSION)
                 .put("edition",body.path("edition").asString()).put("decision",micros(t))
                 .put("session",body.path("session").asLong()).put("sessionEnd",body.path("sessionEnd").asLong());
-        store.freeze(card,new String(bytes,StandardCharsets.UTF_8),proof,catalog.modelId(),t,frozen.edition(),
-                index.path("source").asString(),frozen.market(),frozen.index(),catalog.horizons().stream().sorted().toList());
+        return schedule.freeze(t,attempt,id,()->store.freeze(card,new String(bytes,StandardCharsets.UTF_8),proof,
+                catalog.modelId(),t,frozen.edition(),index.path("source").asString(),frozen.market(),frozen.index(),horizons));
     }
 
     private Instant now() {
