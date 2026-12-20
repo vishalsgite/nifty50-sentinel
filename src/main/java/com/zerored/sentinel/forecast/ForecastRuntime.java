@@ -40,7 +40,7 @@ final class ForecastRuntime {
     private final ObjectMapper json;
 
     ForecastRuntime(Environment env, SentinelSettings sentinel, JdbcTemplate jdbc, PlatformTransactionManager manager,
-                    MeterRegistry metrics,ObjectMapper json) throws IOException {
+                    MeterRegistry metrics,ObjectMapper json,org.springframework.beans.factory.ObjectProvider<LanePublisher> publisher) throws IOException {
         this.metrics=metrics;
         this.json=json;
         for (String setting: Set.of("sentinel.provider.live-enabled","sentinel.bss.enabled","sentinel.messaging.enabled",
@@ -65,7 +65,8 @@ final class ForecastRuntime {
         metrics.timer("sentinel.forecast.catalog.load").record(System.nanoTime()-assembly,TimeUnit.NANOSECONDS);
         var tx=new TransactionTemplate(manager);
         tx.setTimeout(5);
-        store=new ForecastStore(jdbc,tx,json,sentinel.storage().schema(),queue,attempts,lease);
+        LanePublisher lane=publisher.getIfAvailable();
+        store=new ForecastStore(jdbc,tx,json,sentinel.storage().schema(),queue,attempts,lease,lane==null?null:lane.outbox);
         store.register(catalog.model(),"MODEL");
         for (var cut:catalog.cuts().values()) store.register(cut,"CUT");
         metrics.gauge("sentinel.forecast.queue",store,s -> {

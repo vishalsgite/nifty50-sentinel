@@ -68,3 +68,5 @@ sentinel:
     code: ${SENTINEL_FORECAST_CODE:}
     artifacts: ${SENTINEL_FORECAST_ARTIFACTS:}
     catalog-sha256: ${SENTINEL_FORECAST_CATALOG_SHA256:}
+    outbound:
+      enabled: ${SENTINEL_FORECAST_OUTBOUND_ENABLED:false}

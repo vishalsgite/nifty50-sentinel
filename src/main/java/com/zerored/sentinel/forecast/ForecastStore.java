@@ -27,9 +27,10 @@ final class ForecastStore {
     private final int depth;
     private final int attempts;
     private final long leaseMillis;
+    private final LaneOutbox outbound;
 
     ForecastStore(JdbcTemplate sql, TransactionTemplate tx, ObjectMapper json, String schema, int depth,
-                  int attempts, long leaseMillis) {
+                  int attempts, long leaseMillis,LaneOutbox outbound) {
         this.sql=sql;
         this.tx=tx;
         this.json=json;
@@ -39,6 +40,7 @@ final class ForecastStore {
         this.depth=depth;
         this.attempts=attempts;
         this.leaseMillis=leaseMillis;
+        this.outbound=outbound;
     }
 
     void register(JsonNode card,String kind) {
@@ -122,11 +124,13 @@ final class ForecastStore {
                 return null;
             }
             if ("PREPARED".equals(job.state())) {
+                if (outbound!=null && !outbound.allowVisibility()) return null;
                 // This transaction observes a committed result before creating the visibility witness.
                 sql.update("""
                         UPDATE %s SET state=result->>'indexStatus',visible_at=clock_timestamp(),
                         reason=result->>'indexReason',lease_until=NULL WHERE id=?
                         """.formatted(jobs),job.id());
+                if (outbound!=null) outbound.visible(job.id());
                 return job;
             }
             if (job.attempt()>=attempts) {
