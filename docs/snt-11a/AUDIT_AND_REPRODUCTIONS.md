@@ -1,0 +1,7 @@
+# Entry audit and route findings
+
+Both canonical checkouts were clean. Sentinel main was 83195575602bbdc34ff32d4ec1ad1b66f3ac1e83, and the read-only Feature Engineering main was 9a1c90cee241f92a82e0e03fce9583ee37050ecd. The accepted Sentinel package was preserved under var and verified against the SNT-10B jar digest.
+
+The baseline package reproduced two lifecycle defects in a dedicated PostgreSQL fixture with no broker listening at the selected loopback address. First, a local-only submission reached PREPARED with outbound disabled. A restart with outbound enabled created a recipient obligation at visibility. Second, an exhausted initial forecast still caused both witnessed outcome revisions to enter the outbound transport path. Invalidation was staged independently. The harness used the sealed package, real SQL triggers and a frozen synthetic fixture. No producer connected to an external service.
+
+The source audit also found a separate engineering boundary. SNT-07 carries observed basket attribution and calculation references with actual publication clocks. The SNT-09B-R registration requires an exact six-observation history grid, explicit feature definitions and particular roster, session, divisor and reference authority. SNT-10B verifies these inputs through a private fixture proof. Installing a late operational observation under that proof, translating an observed interval into a model window, or bypassing the phase guard would change the accepted semantics.
