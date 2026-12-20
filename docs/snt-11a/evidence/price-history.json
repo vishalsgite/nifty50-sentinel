@@ -1,0 +1,62 @@
+{
+  "absoluteTolerance": 1e-15,
+  "featureVersion": "SNT11A-EXACT-PRICE-HISTORY-1",
+  "fixtureSourceSha256": {
+    "serving/fixtures/PriceHistoryPackage.java": "84b26219ab28e999fe2c8c5985a40747cd8744562897f4acaa857db7fa7980d2",
+    "serving/price_history_qualification.py": "99921a6b0134973de501097756c1119b3eda0acf4620334963d7d22170db393b"
+  },
+  "implementationRevision": "30b43355f8cb457f7d7e38182024afb2c53b59b4",
+  "journalAndKafka": 350,
+  "latePacketSubstitution": "REJECTED",
+  "packageSha256": "dad519c21d14addd39b95276771b04ff295be875a873430b7bf784440d58c012",
+  "regression": {
+    "javaPassed": 145,
+    "postgresPassed": 16,
+    "protectedHistoricalEvidence": 44,
+    "protectedHistoricalRegistrations": 12,
+    "pythonPassed": 84
+  },
+  "relativeTolerance": 1e-13,
+  "restartEquivalentAfterWithdrawals": true,
+  "retainedPreflightFailures": [
+    {
+      "reason": "Private fixture bearer was omitted; the existing activation guard refused startup.",
+      "scope": "packaged test setup"
+    },
+    {
+      "reason": "Maven clean removed the synthetic Java-generated momentum corpus. The documented Java fixture build restored it before the repeat.",
+      "scope": "Python test setup"
+    }
+  ],
+  "scope": "Synthetic exact quote history. No model inference or recipient forecast delivery.",
+  "stageObservations": {
+    "firstDecisionToInspectionStartMillis": 23.405,
+    "latestCashSourceToSqlWitnessMillis": {
+      "max": 61.597,
+      "min": 58.317,
+      "population": 50
+    },
+    "latestIndexSourceToSqlWitnessMillis": 20.19,
+    "secondDecisionToInspectionStartMillis": 1138.656
+  },
+  "windows": {
+    "complete": {
+      "numericComparisons": 306,
+      "observations": 306,
+      "qualified": 51,
+      "withheld": 0
+    },
+    "late": {
+      "numericComparisons": 294,
+      "observations": 294,
+      "qualified": 49,
+      "withheld": 2
+    },
+    "withdrawal": {
+      "numericComparisons": 294,
+      "observations": 294,
+      "qualified": 49,
+      "withheld": 2
+    }
+  }
+}

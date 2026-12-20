@@ -1,6 +1,6 @@
 # Known limitations and qualification gates
 
-[SNT-11A](../snt-11a/CONSOLIDATED_ACCEPTANCE_MATRIX.md) adds a broker-free projection of witnessed company/basket state and exact rolling withholding. The operational model-input adapter remains incomplete. Proof-bearing synthetic inference and recipient custody qualify separately. Live authority, production capacity, real predictive effectiveness and actual Feature Engineering adoption remain open.
+[SNT-11A](../snt-11a/CONSOLIDATED_ACCEPTANCE_MATRIX.md) adds a broker-free projection of witnessed company/basket state and exact rolling withholding. The [exact quote-history inspection](../snt-11a/EXACT_PRICE_HISTORY.md) covers cash and independent index lags. The complete operational model-input adapter remains incomplete. Proof-bearing synthetic inference and recipient custody qualify separately. Live authority, production capacity, real predictive effectiveness and actual Feature Engineering adoption remain open.
 
 [SNT-10B](../snt-10b/CONSOLIDATED_ACCEPTANCE_MATRIX.md) qualifies Sentinel-owned broker-free outbox and a private reference consumer. Actual Feature Engineering adoption, operational source and outcome authority, production TLS/ACLs and custody, financial and GMIE enrichment, real predictive uplift and production performance remain open.
 

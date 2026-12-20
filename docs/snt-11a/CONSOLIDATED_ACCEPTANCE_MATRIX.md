@@ -4,7 +4,7 @@
 
 | Qualification | Status |
 | --- | --- |
-| Operational source-to-forecast engineering | Partial. Broker-free witnessed source projection and rolling diagnostic obligations. The prospective, model-compatible input tensor, causal issuance and operational forecast delivery remain open |
+| Operational source-to-forecast engineering | Partial. Broker-free witnessed source projection, exact market price history and rolling diagnostic obligations. The prospective, model-compatible input tensor, causal issuance and operational forecast delivery remain open |
 | Technical correctness | Existing warmed independent numerical oracles and qualified package references reproduced. Full multi-session operational RVOL and cross-session correction coverage remain incomplete |
 | Financial correctness | Linked synthetic financial values and qualification reasons, prepared-state and restatement regression. Full catalogue, historical and entitled source evidence remain open |
 | GMIE and company-state correctness | Synchronized local synthetic company/sector fixture, receipt clocks, expiry and revision handling. Actual packaged peer and live rights remain open |

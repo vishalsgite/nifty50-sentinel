@@ -13,6 +13,7 @@ mvn -B -ntp -o '-Dsentinel.research.series=true' '-Dsentinel.research.statistica
 $env:SENTINEL_TEST_FORECAST_INSTALLATION='var/11a-install-review'
 & $py -m unittest research.test_research research.test_boundary research.baseline.test_corpus research.baseline.test_metrics research.baseline.test_models constituent.test_law constituent.test_panel indexlab.test_index indexrepair.test_repair serving.test_worker
 & $py -m serving.operational_qualification var/11a-install-review var/11a-ops-review
+& $py -m serving.price_history_qualification var/11a-install-review var/11a-history-review
 & $py -m serving.operational_lifecycle var/11a-install-review var/11a-route-review
 & $py -m serving.lane_qualification var/11a-install-review var/11a-lane-review
 & $py -m serving.operational_qualification var/11a-install-review var/11a-capacity-review --capacity --seconds 8

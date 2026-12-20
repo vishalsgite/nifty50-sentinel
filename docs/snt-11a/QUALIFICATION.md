@@ -24,3 +24,7 @@ The separate proof-bearing 50-plus-index cut measured 7.310 s from first fresh s
 The package qualifies a schema-faithful local GMIE fixture. Actual peer-package interoperability remains open. The source-to-model compatibility gap, genuine financial/GMIE predictive use, live rights and provider access, actual Feature Engineering adoption and production performance remain open.
 
 [Operational aggregate](evidence/operational-projection.json) ? [Recipient and regression aggregate](evidence/recipient-and-regression.json) ? [Capacity](PERFORMANCE_AND_CAPACITY.md) ? [Checksums](evidence/SHA256SUMS)
+
+## Exact price-history follow-up
+
+The [sealed price-history fixture](EXACT_PRICE_HISTORY.md) extends the verified source path to the six-quote grid for all 50 cash listings and the independent index. It independently reconciles 350 cash market events, covers two actual consecutive decision boundaries, and tests late quotes, market withdrawal, benchmark withdrawal and restart. The original operating, inference, recipient and capacity samples retain their recorded scope. The price-history view is read after the decision and does not represent a full predictor tensor available for prospective inference.

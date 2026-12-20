@@ -5,6 +5,8 @@
 | SENTINEL_OPERATIONAL_QUALIFICATION_ENABLED | Defaults to false. Requires the integration profile, basket and technical fixture settings, owned loopback storage and disabled provider, BSS, ordinary messaging, acquisition and forecast output |
 | SENTINEL_OPERATIONAL_QUALIFICATION_APPROVAL | Nonzero fixture approval UUID persisted with each source. Deployment must record the issuer and authorization separately |
 | SENTINEL_OPERATIONAL_QUALIFICATION_EXPIRES_AT | Required UTC expiry less than eight hours at activation |
+| SENTINEL_OPERATIONAL_QUALIFICATION_PRICE_HISTORY_ENABLED | Defaults to false. Optional authenticated inspection of exact cash and independent index quote grids. Requires the existing isolated operational qualification and basket profile |
+| SENTINEL_OPERATIONAL_QUALIFICATION_PRICE_HISTORY_MAX_AGE_MINUTES | Defaults to 15. Accepts 1?60 minutes. One read transaction at a time with a 10-second database deadline. Use the existing approved calendar, reference, benchmark and access settings |
 | SENTINEL_OPERATIONAL_QUALIFICATION_HORIZONS | Optional exact horizon list. Defaults to the nine existing names |
 | SENTINEL_FORECAST_OUTBOUND_PUBLISH | Defaults to true only when the existing outbound fixture is enabled. Set false to pause transport while maintaining atomic obligations |
 | Private access | Existing separate owner/reader settings and authenticated result and retry routes. Never expose synthetic custody on public endpoints |
